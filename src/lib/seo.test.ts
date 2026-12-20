@@ -20,7 +20,9 @@ describe('buildCanonicalUrl', () => {
     });
 
     it('drops the query string and the fragment, so a filtered page indexes as the page itself', () => {
-        expect(buildCanonicalUrl('/projects?tags=iot#chickpeaai', SITE)).toBe('https://lochana-marasinghe.com/projects');
+        expect(buildCanonicalUrl('/projects?tags=iot#chickpeaai', SITE)).toBe(
+            'https://lochana-marasinghe.com/projects',
+        );
     });
 
     it('keeps the bare domain even when the page was reached through another host', () => {

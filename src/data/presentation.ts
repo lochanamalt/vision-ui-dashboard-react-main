@@ -43,13 +43,7 @@ export const presentations: readonly Presentation[] = [
     },
     {
         kind: PRESENTATION_KIND.poster,
-        authors: [
-            'Lochana Marasinghe',
-            'Arron H. Carter',
-            'Michael O. Pumphrey',
-            'Vishal Jeyam',
-            'Sindhuja Sankaran',
-        ],
+        authors: ['Lochana Marasinghe', 'Arron H. Carter', 'Michael O. Pumphrey', 'Vishal Jeyam', 'Sindhuja Sankaran'],
         title: 'IoT Powered Phenomics: Continuous Crop Performance Monitoring in Wheat Breeding',
         event: 'WSU Plant Science Symposium',
         year: 2025,

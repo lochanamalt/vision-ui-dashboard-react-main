@@ -5,12 +5,7 @@
  * `/achievements#agathon-2025`).
  */
 export type AchievementId =
-    | 'three-minute-thesis-2026'
-    | 'agathon-2025'
-    | 'sky-of-icarus-2019'
-    | 'hackadev-2018'
-    | 'hackx-2018'
-    | 'xbotix-2017';
+    'three-minute-thesis-2026' | 'agathon-2025' | 'sky-of-icarus-2019' | 'hackadev-2018' | 'hackx-2018' | 'xbotix-2017';
 
 /** A placing in a competition, worded as the CV words it. */
 export interface Achievement {

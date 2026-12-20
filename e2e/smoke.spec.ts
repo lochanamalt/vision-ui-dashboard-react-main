@@ -11,7 +11,7 @@ import { DARK_THEME, LIGHT_THEME, THEME_STORAGE_KEY, type Theme } from '../src/l
 const publishedSections = findPublishedSections();
 const THEMES = [LIGHT_THEME, DARK_THEME] as const;
 /** The bare domain every canonical and link preview URL points at, whichever host the page was served from. */
-const SITE_URL = 'https://nipunthennakoon.dev';
+const SITE_URL = 'https://lochana-marasinghe.com';
 // Written out rather than imported, so the tests check the size the spec asks for, not whatever the code says.
 const LINK_PREVIEW_IMAGE_SIZE = { width: 1200, height: 630 };
 // A PNG's IHDR chunk always comes first, after the 8-byte signature and its own 8-byte header, and opens with the
@@ -29,13 +29,14 @@ const STACKED_WIDTHS = [320, 899, 900, 1279];
 const SIDE_BY_SIDE_WIDTHS = [1280, 1440, 1920];
 const PROFILE_WIDTHS = [...STACKED_WIDTHS, ...SIDE_BY_SIDE_WIDTHS];
 const GREETING_FONT_SIZE_REM = 1.5;
-const HEADLINE = 'Software Engineer | Full-Stack · Mobile · Computer Vision';
+const HEADLINE = 'PhD Candidate | Agricultural Automation · IoT · Computer Vision';
 /** Long enough for the headline to finish typing, with room to spare on a slow machine. */
 const TYPING_TIMEOUT_MS = 10_000;
 const SUMMARY =
-    'I design and ship full-stack, mobile and computer vision software with Python, TypeScript, Java, Kotlin and ' +
-    'Swift. My latest, AWN CropAI, is an award-winning mobile app that uses thermal imaging and computer vision to ' +
-    'help apple and grape growers in the U.S. spot heat stress early and protect their crops.';
+    'I build IoT sensing and computer vision systems that help breeders and growers monitor crops in the field and ' +
+    'in storage. As a PhD candidate in the Phenomics Lab at Washington State University, I deployed lightweight deep ' +
+    'learning models on field camera networks for wheat breeding and a LiDAR system for early detection of potato ' +
+    'rot in commercial storage.';
 /**
  * What a 1440×900 laptop screen leaves the page once the browser's own toolbars are drawn; short enough to fall under
  * the `--height-small` breakpoint.
@@ -43,28 +44,22 @@ const SUMMARY =
 const SHORT_LAPTOP_VIEWPORT = { width: 1440, height: 754 };
 /** A full HD screen, taller than the Profile at every width it is shown beside the side panel. */
 const TALL_DESKTOP_VIEWPORT = { width: 1920, height: 1080 };
-const FOCUS_AREA_ICON_NAMES = ['Frontend', 'Backend', 'Android', 'iOS', 'Computer Vision'] as const;
+const FOCUS_AREA_ICON_NAMES = ['Agricultural Automation', 'IoT', 'Computer Vision'] as const;
 /** The Contact links, in the order they are shown. */
 const CONTACT_LINKS = [
-    { name: 'Email', handle: 'nipunsampath@gmail.com', url: 'mailto:nipunsampath@gmail.com' },
-    { name: 'LinkedIn', handle: 'nipun-sampath', url: 'https://www.linkedin.com/in/nipun-sampath' },
-    { name: 'GitHub', handle: 'nipunsampath', url: 'https://github.com/nipunsampath' },
-    { name: 'Medium', handle: '@nipunsampath', url: 'https://medium.com/@nipunsampath' },
-    {
-        name: 'Stack Overflow',
-        handle: 'nipun-thennakoon',
-        url: 'https://stackoverflow.com/users/7992142/nipun-thennakoon',
-    },
+    { name: 'Email', handle: 'lochana.marasingha@wsu.edu', url: 'mailto:lochana.marasingha@wsu.edu' },
+    { name: 'LinkedIn', handle: 'lochana-marasinghe', url: 'https://www.linkedin.com/in/lochana-marasinghe' },
+    { name: 'GitHub', handle: 'lochanamalt', url: 'https://github.com/lochanamalt' },
 ] as const;
-/** The Contact links the Contact Section lists: the Resume's own, without Medium and Stack Overflow. */
-const CONTACT_SECTION_LINKS = CONTACT_LINKS.slice(0, 3);
+/** The Contact links the Contact Section lists: all of the CV's own. */
+const CONTACT_SECTION_LINKS = CONTACT_LINKS;
 const CONTACT_INTRO =
-    'I’m actively exploring full-time roles in AgTech and would love to connect. Send me a message here or reach out ' +
-    'through any of the links below.';
+    'I’d be glad to hear about research collaborations, agricultural technology, or anything on this site. Send me a ' +
+    'message here or reach out through the links below.';
 /** Digits grouped like a phone number, with or without a country code, such as +1 509 555 0123 or (509) 555-0123. */
 const PHONE_NUMBER_PATTERN = /(?:\+\d{1,3}[\s.-]?)?\(?\d{2,4}\)?[\s.-]?\d{3}[\s.-]?\d{3,4}\b/;
 /** A Role and one technology in its tech stack, to ask for that technology's name. */
-const SAMPLE_TECH_STACK_CHIP = { roleId: 'wso2', technology: 'OSGi' } as const satisfies {
+const SAMPLE_TECH_STACK_CHIP = { roleId: 'codegen-senior', technology: 'Spring Boot' } as const satisfies {
     readonly roleId: RoleId;
     readonly technology: Technology;
 };
@@ -73,52 +68,62 @@ const SAMPLE_TECH_STACK_CHIP = { roleId: 'wso2', technology: 'OSGi' } as const s
 const TECH_STACK_BELOW_WIDTHS = [320, 899, 900, 1439];
 /** Widths where each Role's tech stack has a column beside it. */
 const TECH_STACK_BESIDE_WIDTHS = [1440, 1920];
-/** Java EE's tech stack chip shares the Java logo's orange in the light theme. */
+/** Java EE's tech stack chip shares the Java logo's orange, which stands out on a dark chip as it is. */
 const JAVA_ORANGE = 'rgb(231, 111, 0)';
+/** PHP's brand purple, which stands out on a dark chip as it is. */
+const PHP_PURPLE = 'rgb(119, 123, 180)';
 /** What search results and Link previews show for each Section. */
 const SEARCH_LISTINGS: Readonly<Record<SectionId, SearchListing>> = {
     profile: {
-        title: `Nipun Thennakoon · ${HEADLINE}`,
+        title: `Lochana Marasinghe · ${HEADLINE}`,
         description:
-            'Nipun Thennakoon is a software engineer building full-stack, mobile and computer vision software, ' +
-            'including the award-winning application: AWN CropAI.',
+            'Lochana Marasinghe is a PhD candidate at Washington State University building IoT sensing and computer ' +
+            'vision systems for agriculture.',
     },
     experience: {
-        title: 'Experience · Nipun Thennakoon',
-        description: 'Nipun Thennakoon’s work experience: each Role, what it involved and the tech stack it used.',
-    },
-    projects: {
-        title: 'Projects · Nipun Thennakoon',
+        title: 'Experience · Lochana Marasinghe',
         description:
-            'Software Nipun Thennakoon has built, by Project type and Tag, each with its tech stack and links.',
-    },
-    achievements: {
-        title: 'Achievements · Nipun Thennakoon',
-        description:
-            'Nipun Thennakoon’s awards, competition results and certifications, each with its issuer and year.',
+            'Lochana Marasinghe’s research and industry experience: each Role, what it involved and the tech stack it ' +
+            'used.',
     },
     publications: {
-        title: 'Publications · Nipun Thennakoon',
-        description: 'Nipun Thennakoon’s publications, each with its venue and review status.',
+        title: 'Publications · Lochana Marasinghe',
+        description: 'Lochana Marasinghe’s publications, each with its review status and, once published, its journal.',
+    },
+    presentations: {
+        title: 'Presentations · Lochana Marasinghe',
+        description: 'Lochana Marasinghe’s oral, poster and field day presentations, each with where it was given.',
+    },
+    projects: {
+        title: 'Projects · Lochana Marasinghe',
+        description:
+            'Systems Lochana Marasinghe has built, by Project type and Tag, each with its tech stack and links.',
+    },
+    achievements: {
+        title: 'Achievements · Lochana Marasinghe',
+        description: 'Lochana Marasinghe’s competition results, each with where it was held and its year.',
+    },
+    service: {
+        title: 'Service · Lochana Marasinghe',
+        description: 'Lochana Marasinghe’s academic service, leadership and outreach.',
     },
     skills: {
-        title: 'Skills · Nipun Thennakoon',
-        description: 'The languages, frameworks and tools Nipun Thennakoon works with, grouped by category.',
+        title: 'Skills · Lochana Marasinghe',
+        description: 'The tools, hardware, languages and concepts Lochana Marasinghe works with, grouped by category.',
     },
     education: {
-        title: 'Education · Nipun Thennakoon',
-        description: 'Nipun Thennakoon’s education: each qualification with its institution, place and dates.',
+        title: 'Education · Lochana Marasinghe',
+        description: 'Lochana Marasinghe’s education: each qualification with its institution, place and dates.',
     },
     contact: {
-        title: 'Contact · Nipun Thennakoon',
-        description: 'Get in touch with Nipun Thennakoon: send a message, or reach out by email, LinkedIn or GitHub.',
+        title: 'Contact · Lochana Marasinghe',
+        description: 'Get in touch with Lochana Marasinghe: send a message, or reach out by email, LinkedIn or GitHub.',
     },
 };
-const HIGHLIGHT_TITLES = ['4+ years', 'ASABE AE50 Award – 2026'] as const;
+const HIGHLIGHT_TITLES = ['3 years in industry', '4.00 CGPA'] as const;
 const HIGHLIGHT_DESCRIPTIONS = [
-    'Building production software, from enterprise identity platforms and trading systems to mobile computer vision.',
-    "Awarded by the American Society of Agricultural and Biological Engineers for AWN CropAI, one of the year's top " +
-        'innovations in agriculture.',
+    'Building production web software as a software engineer before moving into agricultural research.',
+    'In a Ph.D. in Biological and Agricultural Engineering at Washington State University.',
 ] as const;
 
 /** The theme switch for the current layout: the side panel's on desktop, the Top Navigation Bar's on mobile. */
@@ -256,7 +261,7 @@ test.describe('search and Link previews', () => {
     });
 
     test('drops the query string from the canonical URL of a filtered page', async ({ page }) => {
-        await page.goto('/projects?tags=mobile');
+        await page.goto('/projects?tags=iot');
 
         expect((await readHeadTags(page)).canonical).toBe(`${SITE_URL}/projects`);
     });
@@ -316,15 +321,15 @@ test.describe('search and Link previews', () => {
     });
 });
 
-test('Download Resume is visible and downloads the Resume under its own filename', async ({ page }) => {
+test('Download CV is visible and downloads the CV under its own filename', async ({ page }) => {
     await page.goto('/');
 
-    const resumeLink = page.getByRole('link', { name: /Resume$/ }).filter({ visible: true });
-    await expect(resumeLink).toHaveCount(1);
+    const cvLink = page.getByRole('link', { name: /CV$/ }).filter({ visible: true });
+    await expect(cvLink).toHaveCount(1);
     // Headless Chromium downloads PDFs regardless; real browsers open them inline without this attribute.
-    await expect(resumeLink).toHaveAttribute('download');
-    const [download] = await Promise.all([page.waitForEvent('download'), resumeLink.click()]);
-    expect(download.suggestedFilename()).toBe('Nipun_Thennakoon_Resume.pdf');
+    await expect(cvLink).toHaveAttribute('download');
+    const [download] = await Promise.all([page.waitForEvent('download'), cvLink.click()]);
+    expect(download.suggestedFilename()).toBe('Lochana_Academic_CV.pdf');
 });
 
 test.describe('Profile', () => {
@@ -332,7 +337,7 @@ test.describe('Profile', () => {
         await page.goto('/');
 
         const heading = page.getByRole('heading', { level: 1 });
-        await expect(heading).toHaveText('Nipun Thennakoon', { useInnerText: true });
+        await expect(heading).toHaveText('Lochana Marasinghe', { useInnerText: true });
         const greeting = page.getByText("Hi, I'm", { exact: true });
         await expect(greeting).toBeVisible();
         const [greetingBox, headingBox] = await Promise.all([findBox(greeting), findBox(heading)]);
@@ -399,12 +404,12 @@ test.describe('Profile', () => {
 
         const photo = findProfilePhoto(page);
         await expect(photo).toBeVisible();
-        await expect(photo).toHaveAccessibleName(/Mount Rainier/);
+        await expect(photo).toHaveAccessibleName(/smiling/);
         await expect(photo).toHaveAttribute('src', /^\/_astro\/.+\.webp$/);
     });
 
     test('does not ship the original Photo', async ({ request }) => {
-        const response = await request.get('/nipun.jpg');
+        const response = await request.get('/photo.png');
 
         expect(response.status()).toBe(404);
     });
@@ -529,7 +534,7 @@ test.describe('Profile', () => {
         });
     });
 
-    test('shows exactly two Highlights: years building software and the AE50 award', async ({ page }) => {
+    test('shows exactly two Highlights: years in industry and the Ph.D. CGPA', async ({ page }) => {
         await page.goto('/');
 
         const highlights = findProfileHighlights(page);
@@ -537,18 +542,15 @@ test.describe('Profile', () => {
         await expect(highlights.locator('span')).toHaveText([...HIGHLIGHT_DESCRIPTIONS]);
     });
 
-    test('offers email, LinkedIn, GitHub, Stack Overflow and My Projects as Profile actions, in that order', async ({
-        page,
-    }) => {
+    test('offers email, LinkedIn, GitHub and My Projects as Profile actions, in that order', async ({ page }) => {
         await page.goto('/');
 
         const links = findProfileActions(page).getByRole('link');
-        await expect(links).toHaveText(['Email', 'LinkedIn', 'GitHub', 'Stack Overflow', 'My Projects']);
+        await expect(links).toHaveText(['Email', 'LinkedIn', 'GitHub', 'My Projects']);
         const expectedUrls = [
-            'mailto:nipunsampath@gmail.com',
-            'https://www.linkedin.com/in/nipun-sampath',
-            'https://github.com/nipunsampath',
-            'https://stackoverflow.com/users/7992142/nipun-thennakoon',
+            'mailto:lochana.marasingha@wsu.edu',
+            'https://www.linkedin.com/in/lochana-marasinghe',
+            'https://github.com/lochanamalt',
             '/projects',
         ];
         for (const [index, url] of expectedUrls.entries()) {
@@ -593,9 +595,9 @@ const openProfileAt = async (page: Page, width: number): Promise<void> => {
     await page.goto('/');
 };
 
-const findProfilePhoto = (page: Page): Locator => page.getByRole('img', { name: /^Nipun Thennakoon / });
+const findProfilePhoto = (page: Page): Locator => page.getByRole('img', { name: /^Lochana Marasinghe / });
 
-const findProfileSummary = (page: Page): Locator => page.getByText(/^I design and ship /);
+const findProfileSummary = (page: Page): Locator => page.getByText(/^I build IoT sensing /);
 
 const findProfileHighlights = (page: Page): Locator => page.getByRole('region', { name: 'Highlights' });
 
@@ -640,19 +642,10 @@ const expectShownCount = async (page: Page, count: string): Promise<void> => {
 };
 
 test.describe('Publications', () => {
-    test('shows every Publication with its review status and venue type, never overstated', async ({ page }) => {
+    test('shows every Publication with its review status exactly as the CV states it', async ({ page }) => {
         await page.goto('/publications');
 
-        const expectedTags = [
-            ['Under review', 'Journal'],
-            ['Under review', 'Journal'],
-            ['Under review', 'Journal'],
-            ['Published', 'Extension outreach'],
-            ['Published', 'Extension outreach'],
-            ['Published', 'Extension outreach'],
-            ['Published', 'Extension outreach'],
-            ['Published', 'Workshop'],
-        ];
+        const expectedTags = [['Submitted'], ['Submitted'], ['Published']];
         const entries = findPublicationEntries(page);
         await expect(entries).toHaveCount(expectedTags.length);
         for (const [index, tags] of expectedTags.entries()) {
@@ -660,22 +653,26 @@ test.describe('Publications', () => {
         }
     });
 
-    test('links a published Publication’s title to the paper, and leaves one under review unlinked', async ({
-        page,
-    }) => {
+    test('bolds Lochana’s name in every author list', async ({ page }) => {
+        await page.goto('/publications');
+
+        await expect(findPublicationEntries(page).locator('.authors strong')).toHaveText([
+            'Marasinghe, L.',
+            'Marasinghe, L.',
+            'Marasinghe, L.T.',
+        ]);
+    });
+
+    test('names the journal of a published Publication, and leaves a submitted one unlinked', async ({ page }) => {
         await page.goto('/publications');
         const entries = findPublicationEntries(page);
 
-        const published = entries.filter({ hasText: 'AI-Cybersec 2021' });
-        await expect(
-            published
-                .getByRole('heading')
-                .getByRole('link', { name: 'A Novel Anomaly Detection Approach to Secure APIs from Cyberattacks' }),
-        ).toHaveAttribute('href', 'https://ceur-ws.org/Vol-3125/paper9.pdf');
+        const published = entries.filter({ hasText: 'Discover Agriculture' });
+        await expect(published.getByRole('heading')).toBeVisible();
 
-        const underReview = entries.filter({ hasText: 'Precision Agriculture' });
-        await expect(underReview.getByRole('heading')).toBeVisible();
-        await expect(underReview.getByRole('link')).toHaveCount(0);
+        const submitted = entries.filter({ hasText: 'Early Potato Rot Detection' });
+        await expect(submitted.getByRole('heading')).toBeVisible();
+        await expect(submitted.getByRole('link')).toHaveCount(0);
     });
 
     test('filters by any selected tag, keeping the selection and count in step with the URL', async ({ page }) => {
@@ -685,34 +682,34 @@ test.describe('Publications', () => {
         const clearButton = page.getByRole('button', { name: 'Clear', includeHidden: true });
         await expect(clearButton).toBeHidden();
 
-        await tagFilter.getByRole('button', { name: 'Workshop' }).click();
+        await tagFilter.getByRole('button', { name: 'Submitted' }).click();
         await expect(clearButton).toBeVisible();
-        await expect(entries.filter({ visible: true })).toHaveCount(1);
-        await expectShownCount(page, '1 of 8 publications');
-        await expect(page).toHaveURL('/publications?tags=workshop');
+        await expect(entries.filter({ visible: true })).toHaveCount(2);
+        await expectShownCount(page, '2 of 3 publications');
+        await expect(page).toHaveURL('/publications?tags=submitted');
 
-        // Selected after Workshop, but the URL keeps the fixed tag order so a selection always has the same link.
-        await tagFilter.getByRole('button', { name: 'Journal' }).click();
-        await expect(entries.filter({ visible: true })).toHaveCount(4);
-        await expect(page).toHaveURL('/publications?tags=journal,workshop');
+        // Selected after Submitted, but the URL keeps the fixed tag order so a selection always has the same link.
+        await tagFilter.getByRole('button', { name: 'Published' }).click();
+        await expect(entries.filter({ visible: true })).toHaveCount(3);
+        await expect(page).toHaveURL('/publications?tags=published,submitted');
 
         await clearButton.click();
         await expect(clearButton).toBeHidden();
         // Clear hides itself, so focus must land on a chip instead of being dropped to the page.
         await expect(tagFilter.getByRole('button').first()).toBeFocused();
-        await expect(entries.filter({ visible: true })).toHaveCount(8);
-        await expectShownCount(page, '8 of 8 publications');
+        await expect(entries.filter({ visible: true })).toHaveCount(3);
+        await expectShownCount(page, '3 of 3 publications');
         await expect(page).toHaveURL('/publications');
         await expect(tagFilter.getByRole('button', { pressed: true })).toHaveCount(0);
     });
 
     test('restores the selection from the URL, ignoring unknown and duplicate tags', async ({ page }) => {
-        await page.goto('/publications?tags=under-review,no-such-tag,under-review');
+        await page.goto('/publications?tags=submitted,no-such-tag,submitted');
 
-        await expect(page.getByRole('button', { name: 'Under review', pressed: true })).toBeVisible();
-        await expect(findPublicationEntries(page).filter({ visible: true })).toHaveCount(3);
-        await expectShownCount(page, '3 of 8 publications');
-        await expect(page).toHaveURL('/publications?tags=under-review');
+        await expect(page.getByRole('button', { name: 'Submitted', pressed: true })).toBeVisible();
+        await expect(findPublicationEntries(page).filter({ visible: true })).toHaveCount(2);
+        await expectShownCount(page, '2 of 3 publications');
+        await expect(page).toHaveURL('/publications?tags=submitted');
     });
 
     test('does not announce the count on load when nothing is selected', async ({ page }) => {
@@ -735,7 +732,7 @@ test.describe('Publications', () => {
         await page.goto('/publications');
 
         // Guards the observer against a stale selector, which would let this test pass without watching anything.
-        await expect(page.locator(countSelector)).toHaveText('8 of 8 publications');
+        await expect(page.locator(countSelector)).toHaveText('3 of 3 publications');
         await expect(page.locator('html')).not.toHaveAttribute('data-count-changed');
     });
 
@@ -743,9 +740,9 @@ test.describe('Publications', () => {
         test.use({ javaScriptEnabled: false });
 
         test('shows every Publication and no filter', async ({ page }) => {
-            await page.goto('/publications?tags=workshop');
+            await page.goto('/publications?tags=submitted');
 
-            await expect(findPublicationEntries(page).filter({ visible: true })).toHaveCount(8);
+            await expect(findPublicationEntries(page).filter({ visible: true })).toHaveCount(3);
             await expect(page.getByRole('group', { name: 'Filter by tag' })).toBeHidden();
         });
     });
@@ -758,7 +755,7 @@ test.describe('Experience', () => {
         await page.goto('/experience');
 
         for (const { id, techStack } of roles) {
-            const technologies = isPlaceholder(techStack) ? [] : orderTechStack(techStack);
+            const technologies = techStack === undefined || isPlaceholder(techStack) ? [] : orderTechStack(techStack);
             const chips = findTechStack(page, id).getByRole('button');
             await expect(chips, `${id}'s tech stack`).toHaveCount(technologies.length);
             for (const [index, technology] of technologies.entries()) {
@@ -770,30 +767,32 @@ test.describe('Experience', () => {
     test('groups each Role’s tech stack by category, languages first and tools last', async ({ page }) => {
         await page.goto('/experience');
 
-        const chips = findTechStack(page, 'lsf').getByRole('button');
-        const technologies = ['Ballerina', 'TypeScript', 'React', 'MySQL', 'Asgardeo', 'Choreo', 'Grafana'];
+        const chips = findTechStack(page, 'effective-solutions-intern').getByRole('button');
+        const technologies = ['HTML', 'JavaScript', 'MySQL', 'Node.js', 'Bitbucket'];
         await expect(chips).toHaveCount(technologies.length);
         for (const [index, technology] of technologies.entries()) {
             await expect(chips.nth(index)).toHaveAccessibleName(technology);
         }
     });
 
-    test('names Kotlin, Jetpack Compose, Swift, SwiftUI and Redis as chips of their own in WSU’s tech stack', async ({
+    test('shows the research Role’s advisor and dissertation focus, and no tech stack, as the CV names none', async ({
         page,
     }) => {
         await page.goto('/experience');
 
-        const stack = findTechStack(page, 'wsu');
-        for (const technology of ['Kotlin', 'Jetpack Compose', 'Swift', 'SwiftUI', 'Redis']) {
-            await expect(stack.getByRole('button', { name: technology, exact: true })).toHaveCount(1);
-        }
+        const role = page.locator('#wsu');
+        await expect(role.getByText('Advisor: Sindhuja Sankaran (Ph.D.)')).toBeVisible();
+        await expect(
+            role.getByText('Dissertation focus: IoT-based sensor systems in agricultural applications.'),
+        ).toBeVisible();
+        await expect(findTechStack(page, 'wsu')).toHaveCount(0);
     });
 
     test('draws each Role’s tech stack in its brand colours, as the Projects page does', async ({ page }) => {
         await page.goto('/experience');
 
         const color = await readIconColor(
-            findTechStack(page, 'directfn').getByRole('button', { name: 'Java EE', exact: true }),
+            findTechStack(page, 'codegen').getByRole('button', { name: 'Java EE', exact: true }),
         );
 
         expect(color).toBe(JAVA_ORANGE);
@@ -861,21 +860,25 @@ test.describe('Education', () => {
 
         const expectedQualifications = [
             {
-                title: 'M.S. in Biological and Agricultural Engineering',
-                details: ['Washington State University', 'Pullman, WA', 'May 2024 – Dec 2026', 'GPA: 3.77/4.00'],
-            },
-            {
-                title: 'B.Sc. (Hons.) in Software Engineering',
+                title: 'Ph.D. in Biological and Agricultural Engineering - Agricultural Automation',
                 details: [
-                    'University of Kelaniya',
-                    'Colombo, Sri Lanka',
-                    'Mar 2017 – Mar 2021',
-                    'GPA: 3.90/4.00 (First Class)',
+                    'Washington State University (WSU)',
+                    'Pullman, WA, USA',
+                    'Jan 2024 – Present',
+                    'CGPA: 4.00/4.00',
                 ],
             },
             {
-                title: 'General Certificate of Education (Advanced Level)',
-                details: ['Ananda College', 'Chilaw, Sri Lanka', 'Feb 2012 – Aug 2015', 'Physical Science Stream'],
+                title: 'Postgraduate Diploma in Computer Science',
+                details: ['University of Moratuwa', 'Sri Lanka', 'Jan 2021 – Aug 2022', 'OGPA: 3.75/4.20'],
+            },
+            {
+                title: 'B.Sc.(Hons) in Electrical and Information Engineering',
+                details: ['University of Ruhuna', 'Sri Lanka', 'Jan 2016 – Mar 2020', 'OGPA: 3.64/4.00'],
+            },
+            {
+                title: 'Diploma in Software Engineering',
+                details: ['IDM Achievers International Campus', 'Sri Lanka', 'Feb 2015 – Dec 2015'],
             },
         ];
         const entries = page.getByRole('list', { name: 'Qualifications' }).getByRole('listitem');
@@ -887,16 +890,6 @@ test.describe('Education', () => {
                 await expect(entry.getByText(detail, { exact: true })).toBeVisible();
             }
         }
-    });
-
-    test('shows the M.S. thesis title under its detail', async ({ page }) => {
-        await page.goto('/education#wsu-msc');
-
-        const thesis = page.locator('#wsu-msc').getByText('Thesis:').locator('..');
-        await expect(thesis).toHaveText(
-            'Thesis: Spectral and Thermal Imaging with Machine Learning for Biotic and Abiotic Stress Monitoring in ' +
-                'Apple and Grape Production',
-        );
     });
 
     test('is linked in the navigation', async ({ page }) => {
@@ -912,7 +905,7 @@ test.describe('Education', () => {
 });
 
 test.describe('Contact', () => {
-    test('leads with the intro, then the Resume’s Contact links with their label and handle', async ({ page }) => {
+    test('leads with the intro, then the CV’s Contact links with their label and handle', async ({ page }) => {
         await page.goto('/contact');
 
         await expect(page.getByRole('main').getByText(CONTACT_INTRO, { exact: true })).toBeVisible();
@@ -966,7 +959,7 @@ test.describe('Contact', () => {
         ).toHaveAttribute('href', '/contact');
     });
 
-    // The phone number is on the Resume only.
+    // A phone number never belongs on the site.
     for (const section of publishedSections) {
         test(`shows no phone number on ${section.label}`, async ({ page }) => {
             await page.goto(section.path);
@@ -1008,99 +1001,44 @@ test.describe('Contact', () => {
 });
 
 test.describe('Achievements', () => {
-    test('shows every award and competition result, newest first, with its issuer, year and description', async ({
+    test('shows every competition result, newest first, with where it was held, the placing and the year', async ({
         page,
     }) => {
         await page.goto('/achievements');
 
-        const expectedAwards = [
-            {
-                id: 'ae50-2026',
-                title: 'AE50 Outstanding Innovations Award',
-                details: [
-                    'American Society of Agricultural and Biological Engineers (ASABE)',
-                    '2026',
-                    'AWN CropAI was named one of 2026’s best innovations in agricultural, food, and biological ' +
-                        'systems, alongside products from industry leaders John Deere, Case IH, and CLAAS.',
-                ],
-            },
+        const expectedAchievements = [
             {
                 id: 'three-minute-thesis-2026',
-                title: 'Three Minute Thesis (3MT) Competition, First Runner-Up',
-                details: [
-                    'Department of Biological Systems Engineering, Washington State University',
-                    '2026',
-                    'Placed first runner-up with the talk “AWN CropAI: Real-Time Fruit and Canopy Intelligence on ' +
-                        'Your Smartphone”, presenting one of my research objectives in three minutes to the ' +
-                        'department’s students, faculty, and staff.',
-                ],
+                title: 'Department Level 3MT Thesis Competition',
+                details: ['WSU, USA', 'Second Runners-up', '2026'],
+            },
+            { id: 'agathon-2025', title: 'AgAID Digital AgATHON', details: ['WSU, USA', 'First Runners-up', '2025'] },
+            {
+                id: 'sky-of-icarus-2019',
+                title: 'Sky of Icarus Inter-University Drone Competition',
+                details: ['Sri Lanka', 'Second Runners-up', '2019'],
             },
             {
-                id: 'ai-use-case-showdown-2025',
-                title: 'AI Use Case Showdown 2025, Finalist',
-                details: [
-                    'NCW Tech Alliance',
-                    '2025',
-                    'Reached the finals with AWN CropAI, a mobile app that uses thermal imaging and computer vision ' +
-                        'to detect heat stress and quantify fruit color in apple and grape crops.',
-                ],
+                id: 'hackadev-2018',
+                title: 'HackADev National Youth Software Competition',
+                details: ['Sri Lanka', 'Finalist', '2018'],
             },
+            { id: 'hackx-2018', title: 'HackX Inter-University Hackathon', details: ['Sri Lanka', 'Finalist', '2018'] },
             {
-                id: 'digital-agathon-2025',
-                title: 'Digital AgATHON Winner',
-                details: [
-                    'AgAID Institute, Washington State University',
-                    '2025',
-                    'Won the Crop Residue Prediction Challenge with a mobile app that estimates crop residue cover ' +
-                        'from ground-level field images.',
-                ],
+                id: 'xbotix-2017',
+                title: 'XbotiX Inter-University Robotic Competition',
+                details: ['Sri Lanka', 'First Runners-up', '2017'],
             },
         ];
-        const entries = page.getByRole('list', { name: 'Awards and competitions' }).getByRole('listitem');
-        await expect(entries).toHaveCount(expectedAwards.length);
-        for (const [index, { id, title, details }] of expectedAwards.entries()) {
+        const entries = page.getByRole('list', { name: 'Achievements' }).getByRole('listitem');
+        await expect(entries).toHaveCount(expectedAchievements.length);
+        for (const [index, { id, title, details }] of expectedAchievements.entries()) {
             const entry = entries.nth(index);
             await expect(entry).toHaveAttribute('id', id);
-            await expect(entry.getByRole('heading', { level: 3 })).toHaveText(title);
+            await expect(entry.getByRole('heading', { level: 2 })).toHaveText(title);
             for (const detail of details) {
                 await expect(entry.getByText(detail, { exact: true })).toBeVisible();
             }
-        }
-    });
-
-    test('shows every certification with its issuer and year, each with its own anchor', async ({ page }) => {
-        await page.goto('/achievements');
-
-        const expectedCertifications = [
-            {
-                id: 'gke-architecting',
-                title: 'Architecting with Google Kubernetes Engine',
-                issuer: 'Google Cloud on Coursera',
-            },
-            {
-                id: 'ml-on-google-cloud',
-                title: 'Machine Learning on Google Cloud',
-                issuer: 'Google Cloud on Coursera',
-            },
-            {
-                id: 'dip-in-devops',
-                title: 'Diploma in DevOps Engineering - Kubernetes, Docker and Google Cloud',
-                issuer: 'Alison',
-            },
-            {
-                id: 'cryptography',
-                title: 'Understanding Cryptography and Its Role in Digital Communications',
-                issuer: 'Alison',
-            },
-        ];
-        const entries = page.getByRole('list', { name: 'Certifications' }).getByRole('listitem');
-        await expect(entries).toHaveCount(expectedCertifications.length);
-        for (const [index, { id, title, issuer }] of expectedCertifications.entries()) {
-            const entry = entries.nth(index);
-            await expect(entry).toHaveAttribute('id', id);
-            await expect(entry.getByRole('heading', { level: 3 })).toHaveText(title);
-            await expect(entry.getByText(issuer, { exact: true })).toBeVisible();
-            await expect(entry.getByText('2020', { exact: true })).toBeVisible();
         }
     });
 
@@ -1114,35 +1052,72 @@ test.describe('Achievements', () => {
                 .getByRole('link', { name: 'Achievements', includeHidden: true }),
         ).toHaveAttribute('href', '/achievements');
     });
+});
 
-    test('is where the AE50 Highlight on Profile leads, straight to the award', async ({ page }) => {
-        await page.goto('/');
+test.describe('Presentations', () => {
+    test('shows every Presentation, newest first, with its kind, title, authors and where it was given', async ({
+        page,
+    }) => {
+        await page.goto('/presentations');
 
-        await findProfileHighlights(page).getByRole('link', { name: /AE50/ }).click();
-        await expect(page).toHaveURL('/achievements#ae50-2026');
+        const entries = page.getByRole('list', { name: 'Presentations' }).getByRole('listitem');
+        await expect(entries).toHaveCount(3);
+        await expect(entries.locator('.badge')).toHaveText(['Oral', 'Presenter', 'Poster']);
+        await expect(entries.getByRole('heading', { level: 2 })).toHaveText([
+            'IoT-Powered Phenomics: Development and Application of Continuous, High-Throughput Field Phenotyping ' +
+                'Systems in Wheat Breeding Programs',
+            'Tuber Ruler App: Real-time potato sizing on the go',
+            'IoT Powered Phenomics: Continuous Crop Performance Monitoring in Wheat Breeding',
+        ]);
+        await expect(entries.locator('cite')).toHaveText([
+            'ASABE Annual International Meeting',
+            'WSU Potato Field Day, WSU Othello Research Unit, Othello, WA',
+            'WSU Plant Science Symposium',
+        ]);
+        await expect(entries.locator('strong')).toHaveText(Array(3).fill('Lochana Marasinghe'));
+    });
+
+    test('links no Presentation and offers no filter', async ({ page }) => {
+        await page.goto('/presentations');
+
+        await expect(page.getByRole('main').getByRole('link')).toHaveCount(0);
+        await expect(page.getByRole('group', { name: /filter/i })).toHaveCount(0);
+    });
+});
+
+test.describe('Service', () => {
+    test('shows every Service activity, newest first, with its organization and when it ran', async ({ page }) => {
+        await page.goto('/service');
+
+        const entries = page.getByRole('list', { name: 'Service activities' }).getByRole('listitem');
+        await expect(entries).toHaveCount(12);
+        await expect(entries.first().getByRole('heading', { level: 2 })).toHaveText('Vice President');
         await expect(
-            page.locator('#ae50-2026').getByRole('heading', { name: 'AE50 Outstanding Innovations Award' }),
-        ).toBeInViewport();
+            entries.first().getByText('ASABE Student Engineering Board, Washington State University (WSU)'),
+        ).toBeVisible();
+        await expect(entries.first().getByText('May 2026 – Present', { exact: true })).toBeVisible();
+        await expect(entries.last().getByText('IEEE Day, University of Ruhuna, Sri Lanka')).toBeVisible();
     });
 });
 
 test.describe('Projects', () => {
-    test('shows every Project as a card, in the order set by hand', async ({ page }) => {
+    test('shows every Project as a card: the research systems, then the CV’s own, each in the CV’s order', async ({
+        page,
+    }) => {
         await page.goto('/projects');
 
         await expect(findProjectCards(page).getByRole('heading', { level: 2 })).toHaveText([
-            'AWN CropAI',
-            'Asgardeo & WSO2 IS',
-            'Elixir',
-            'E-Pollbook',
-            'Next Gen Trading Platform',
-            'Ballerina Plugin for Sublime Text 3',
-            'SNOWI',
-            'API Security Engine',
-            'Vision',
-            'eZ-TopUp',
-            'AI Snake',
-            'The Fob',
+            'IoT Multi-Modal Sensing System for Wheat Breeding',
+            'LiDAR-Based Potato Storage Sensing System',
+            'ChickPeaAI',
+            'Tuber Ruler App',
+            'Sleep Classification Using XeThru Sensor',
+            'EO/IR Based Maritime Surveillance System',
+            'Fingerprint Attendance Marking System',
+            'Automatic Drug Injector',
+            'Drowsiness Detector',
+            'Distributed Content Searching Network',
+            'StockBot: Stock Market Analysis Solution',
         ]);
     });
 
@@ -1150,92 +1125,50 @@ test.describe('Projects', () => {
         await page.goto('/projects');
 
         const typeById = {
-            'awn-cropai': 'Professional',
-            asgardeo: 'Professional',
-            elixir: 'Volunteer',
-            'e-pollbook': 'Volunteer',
-            ntp: 'Professional',
-            'ballerina-sublime-text': 'Personal',
-            snowi: 'Professional',
-            'api-security-engine': 'Professional',
-            vision: 'Personal',
-            'ez-topup': 'Personal',
-            'ai-snake': 'Personal',
-            'the-fob': 'Personal',
+            'wheat-phenotyping': 'Research & Engineering',
+            'lidar-potato-storage': 'Research & Engineering',
+            chickpeaai: 'Research & Engineering',
+            'tuber-ruler': 'Research & Engineering',
+            'sleep-classification': 'Personal',
+            'maritime-surveillance': 'Personal',
+            'fingerprint-attendance': 'Personal',
+            'drug-injector': 'Personal',
+            'drowsiness-detector': 'Personal',
+            'distributed-content-search': 'Personal',
+            stockbot: 'Personal',
         };
         for (const [id, type] of Object.entries(typeById)) {
             await expect(page.locator(`#${id} header`).getByText(type, { exact: true })).toBeVisible();
         }
-        await expect(findProjectCards(page).getByText('Contributor')).toHaveCount(0);
     });
 
     test('names the organization a Project was done at', async ({ page }) => {
         await page.goto('/projects');
 
         await expect(
-            page.locator('#awn-cropai').getByText('Washington State University', { exact: true }),
+            page.locator('#chickpeaai').getByText('Washington State University', { exact: true }),
         ).toBeVisible();
     });
 
-    test('mentions the AE50 award AWN CropAI won', async ({ page }) => {
+    test('leaves the tech stack off a Project whose tech stack the CV does not name', async ({ page }) => {
         await page.goto('/projects');
 
-        await expect(page.locator('#awn-cropai').getByText(/received the 2026 ASABE AE50 Award/)).toBeVisible();
+        const card = page.locator('#chickpeaai');
+        await expect(card.getByText('Tech stack', { exact: true })).toHaveCount(0);
+        await expect(card.getByRole('list', { name: 'Tech stack' })).toHaveCount(0);
     });
 
-    test("names the FLIR Mobile SDKs in AWN CropAI's tech stack", async ({ page }) => {
+    test('links the wheat phenotyping system to its website', async ({ page }) => {
         await page.goto('/projects');
 
-        const stack = page.locator('#awn-cropai').getByRole('list', { name: 'Tech stack' });
-        await expect(stack.getByRole('button', { name: 'FLIR Mobile SDKs', exact: true })).toHaveCount(1);
-    });
-
-    test('describes Elixir and E-Pollbook by their product', async ({ page }) => {
-        await page.goto('/projects');
-
-        await expect(page.locator('#elixir').getByText(/^A medical donation matching platform/)).toBeVisible();
-        await expect(page.locator('#e-pollbook').getByText(/^A real-time voter turnout platform/)).toBeVisible();
-    });
-
-    test('links API Security Engine to its AI-Cybersec 2021 paper', async ({ page }) => {
-        await page.goto('/projects');
-
-        const links = page.locator('#api-security-engine').getByRole('list', { name: 'Links' });
-        await expect(links.getByRole('listitem')).toHaveCount(1);
-        await expect(links.getByRole('link', { name: 'Read Research Article' })).toHaveAttribute(
+        const links = page.locator('#wheat-phenotyping').getByRole('list', { name: 'Links' });
+        await expect(links.getByRole('link')).toHaveText(['Visit Website']);
+        await expect(links.getByRole('link', { name: 'Visit Website' })).toHaveAttribute(
             'href',
-            'https://ceur-ws.org/Vol-3125/paper9.pdf',
+            'https://wheat-lens.azurewebsites.net',
         );
-    });
-
-    test('links AWN CropAI to its store listings, its article and its video, in that order', async ({ page }) => {
-        await page.goto('/projects');
-
-        const links = page.locator('#awn-cropai').getByRole('list', { name: 'Links' });
-        await expect(links.getByRole('link', { name: 'View on Google Play' })).toHaveAttribute(
-            'href',
-            'https://play.google.com/store/apps/details?id=edu.wsu.weather.fst&hl=en_US',
-        );
-        await expect(links.getByRole('link', { name: 'View on App Store' })).toHaveAttribute(
-            'href',
-            'https://apps.apple.com/us/app/awn-cropai/id6744830192',
-        );
-        await expect(links.getByRole('link', { name: 'Read Extension Article' })).toHaveAttribute(
-            'href',
-            'https://treefruit.wsu.edu/article/awn-cropai-ai-powered-sunburn-risk-assessment-and-fruit-color-tracking-app/',
-        );
-        await expect(links.getByRole('link', { name: 'Watch on YouTube' })).toHaveAttribute(
-            'href',
-            'https://www.youtube.com/shorts/n_qBsEVDg2U',
-        );
-        await expect(links.getByRole('link')).toHaveText([
-            'View on Google Play',
-            'View on App Store',
-            'Read Extension Article',
-            'Watch on YouTube',
-        ]);
         // Every link shows its kind's icon, hidden from assistive technology as the label names it.
-        await expect(links.locator('a svg[aria-hidden="true"]')).toHaveCount(4);
+        await expect(links.locator('a svg[aria-hidden="true"]')).toHaveCount(1);
     });
 
     test.describe('on a desktop', () => {
@@ -1244,64 +1177,22 @@ test.describe('Projects', () => {
         test('names each Project link by a tooltip, shown on hover and on keyboard focus', async ({ page }) => {
             await page.goto('/projects');
 
-            const links = page.locator('#awn-cropai').getByRole('list', { name: 'Links' });
-            await expectTooltipShown(links, 'View on Google Play', false);
+            const links = page.locator('#wheat-phenotyping').getByRole('list', { name: 'Links' });
+            await expectTooltipShown(links, 'Visit Website', false);
 
-            await links.getByRole('link', { name: 'View on Google Play' }).hover();
-            await expectTooltipShown(links, 'View on Google Play', true);
+            await links.getByRole('link', { name: 'Visit Website' }).hover();
+            await expectTooltipShown(links, 'Visit Website', true);
 
-            await links.getByRole('link', { name: 'Watch on YouTube' }).focus();
-            await expectTooltipShown(links, 'Watch on YouTube', true);
+            await page.mouse.move(0, 0);
+            await links.getByRole('link', { name: 'Visit Website' }).focus();
+            await expectTooltipShown(links, 'Visit Website', true);
         });
-    });
-
-    test('links Elixir and E-Pollbook to their source, and Elixir to its Red Cross article', async ({ page }) => {
-        await page.goto('/projects');
-
-        await expect(
-            page
-                .locator('#elixir')
-                .getByRole('list', { name: 'Links' })
-                .getByRole('link', { name: 'View Source on GitHub' }),
-        ).toHaveAttribute('href', 'https://github.com/LSFLK-Archive/MedicinesforLK');
-        await expect(
-            page
-                .locator('#elixir')
-                .getByRole('list', { name: 'Links' })
-                .getByRole('link', { name: 'Read News Article' }),
-        ).toHaveAttribute(
-            'href',
-            'https://www.redcross.lk/news/sri-lanka-red-cross-societys-elixir-a-source-of-strength-to-the-health-sector-of-sri-lanka/',
-        );
-        await expect(
-            page
-                .locator('#e-pollbook')
-                .getByRole('list', { name: 'Links' })
-                .getByRole('link', { name: 'View Source on GitHub' }),
-        ).toHaveAttribute('href', 'https://github.com/ECLK/epollbook');
-    });
-
-    test('names the WSO2 product page and the Package Control listing for what they lead to', async ({ page }) => {
-        await page.goto('/projects');
-
-        await expect(
-            page
-                .locator('#asgardeo')
-                .getByRole('list', { name: 'Links' })
-                .getByRole('link', { name: 'View Product Page' }),
-        ).toHaveAttribute('href', 'https://wso2.com/identity-platform/');
-        await expect(
-            page
-                .locator('#ballerina-sublime-text')
-                .getByRole('list', { name: 'Links' })
-                .getByRole('link', { name: 'View on Package Control' }),
-        ).toHaveAttribute('href', 'https://packagecontrol.io/packages/Ballerina');
     });
 
     test('leaves the links off a Project with nothing to link to, without a badge for it', async ({ page }) => {
         await page.goto('/projects');
 
-        const card = page.locator('#snowi');
+        const card = page.locator('#lidar-potato-storage');
         await expect(card.getByText('Links', { exact: true })).toHaveCount(0);
         await expect(card.getByText('Private', { exact: true })).toHaveCount(0);
     });
@@ -1333,48 +1224,57 @@ test.describe('Projects', () => {
         }
     });
 
-    test('fits eight tech stack chips on a row on a laptop screen, where the grid has three columns', async ({
+    test('fits the longest tech stack on one row on a laptop screen, where the grid has three columns', async ({
         page,
     }) => {
         await page.setViewportSize(SHORT_LAPTOP_VIEWPORT);
         await page.goto('/projects');
 
         const chipTops = await page
-            .locator('#awn-cropai')
+            .locator('#fingerprint-attendance')
             .getByRole('list', { name: 'Tech stack' })
             .getByRole('listitem')
             .evaluateAll((items) => items.map((item) => item.getBoundingClientRect().top));
-        expect(chipTops.slice(0, 8).every((top) => top === chipTops[0])).toBe(true);
+        expect(chipTops).toHaveLength(6);
+        expect(chipTops.every((top) => top === chipTops[0])).toBe(true);
     });
 
-    test('links no card to a Role or an Achievement', async ({ page }) => {
+    test('links each research system to its Role, and no Personal Project to one', async ({ page }) => {
         await page.goto('/projects');
 
-        const cards = findProjectCards(page);
-        await expect(cards.locator('a[href^="/experience"], a[href^="/achievements"]')).toHaveCount(0);
+        await expect(page.locator('#chickpeaai a[href="/experience#wsu"]')).toHaveCount(1);
+        await expect(page.locator('#stockbot a[href^="/experience"]')).toHaveCount(0);
     });
 
     test('draws each Project’s tech stack in its brand colours', async ({ page }) => {
         await page.goto('/projects');
 
-        const color = await readIconColor(page.locator('#ntp').getByRole('button', { name: 'Java EE', exact: true }));
+        const color = await readIconColor(
+            page.locator('#fingerprint-attendance').getByRole('button', { name: 'PHP', exact: true }),
+        );
 
-        expect(color).toBe(JAVA_ORANGE);
+        expect(color).toBe(PHP_PURPLE);
     });
 
     test('shows each Project’s tech stack as chips named after each technology', async ({ page }) => {
         await page.goto('/projects');
 
-        const chips = page.locator('#ntp').getByRole('list', { name: 'Tech stack' }).getByRole('button');
-        await expect(chips).toHaveCount(7);
-        await expect(chips.first()).toHaveAccessibleName('TypeScript');
+        const chips = page
+            .locator('#drowsiness-detector')
+            .getByRole('list', { name: 'Tech stack' })
+            .getByRole('button');
+        await expect(chips).toHaveCount(3);
+        await expect(chips.first()).toHaveAccessibleName('Python');
     });
 
-    test('groups each Project’s tech stack by category, languages first and cloud platforms last', async ({ page }) => {
+    test('groups each Project’s tech stack by category, languages first and tools last', async ({ page }) => {
         await page.goto('/projects');
 
-        const chips = page.locator('#elixir').getByRole('list', { name: 'Tech stack' }).getByRole('button');
-        const technologies = ['TypeScript', 'Ballerina', 'React', 'Choreo', 'Asgardeo'];
+        const chips = page
+            .locator('#fingerprint-attendance')
+            .getByRole('list', { name: 'Tech stack' })
+            .getByRole('button');
+        const technologies = ['PHP', 'HTML', 'JavaScript', 'Bootstrap', 'AJAX', 'Arduino'];
         await expect(chips).toHaveCount(technologies.length);
         for (const [index, technology] of technologies.entries()) {
             await expect(chips.nth(index)).toHaveAccessibleName(technology);
@@ -1393,19 +1293,17 @@ test.describe('Projects', () => {
     });
 
     test.describe('filter', () => {
-        test('offers only the Project types and Tags some Project has', async ({ page }) => {
+        test('offers every Project type and Tag, in their fixed order', async ({ page }) => {
             await page.goto('/projects');
 
-            await expect(findProjectTypeChips(page)).toHaveText(['Professional', 'Volunteer', 'Personal']);
-            // No Project is tagged Cloud/DevOps yet.
+            await expect(findProjectTypeChips(page)).toHaveText(['Research & Engineering', 'Personal']);
             await expect(findProjectTagChips(page)).toHaveText([
-                'Mobile',
                 'AI/ML',
-                'Frontend',
-                'Backend',
-                'Security',
-                'Data',
-                'Developer Tools',
+                'Computer Vision',
+                'IoT',
+                'Embedded',
+                'Web',
+                'Cloud',
             ]);
         });
 
@@ -1415,26 +1313,26 @@ test.describe('Projects', () => {
             await page.goto('/projects');
             const clearButton = page.getByRole('button', { name: 'Clear', includeHidden: true });
 
-            await findProjectFilterChip(page, 'Type', 'Professional').click();
-            await expectShownProjects(page, ['awn-cropai', 'asgardeo', 'ntp', 'snowi', 'api-security-engine']);
-            await expect(page).toHaveURL('/projects?type=professional');
+            await findProjectFilterChip(page, 'Type', 'Research & Engineering').click();
+            await expectShownProjects(page, ['wheat-phenotyping', 'lidar-potato-storage', 'chickpeaai', 'tuber-ruler']);
+            await expect(page).toHaveURL('/projects?type=research-engineering');
 
             // A type and a Tag together show only the Projects that match both.
-            await findProjectFilterChip(page, 'Technology', 'Security').click();
-            await expectShownProjects(page, ['asgardeo', 'api-security-engine']);
-            await expectShownCount(page, '2 of 12 projects');
-            await expect(page).toHaveURL('/projects?type=professional&tags=security');
+            await findProjectFilterChip(page, 'Technology', 'IoT').click();
+            await expectShownProjects(page, ['wheat-phenotyping', 'lidar-potato-storage']);
+            await expectShownCount(page, '2 of 11 projects');
+            await expect(page).toHaveURL('/projects?type=research-engineering&tags=iot');
 
             // Within a row any selected Tag matches, and the URL keeps the fixed order whatever the order of clicks.
-            await findProjectFilterChip(page, 'Technology', 'Mobile').click();
-            await expectShownProjects(page, ['awn-cropai', 'asgardeo', 'api-security-engine']);
-            await expect(page).toHaveURL('/projects?type=professional&tags=mobile,security');
+            await findProjectFilterChip(page, 'Technology', 'AI/ML').click();
+            await expectShownProjects(page, ['wheat-phenotyping', 'lidar-potato-storage', 'chickpeaai', 'tuber-ruler']);
+            await expect(page).toHaveURL('/projects?type=research-engineering&tags=ai-ml,iot');
 
             await clearButton.click();
             await expect(clearButton).toBeHidden();
             await expect(findProjectTypeChips(page).first()).toBeFocused();
-            await expect(findProjectCards(page).filter({ visible: true })).toHaveCount(12);
-            await expectShownCount(page, '12 of 12 projects');
+            await expect(findProjectCards(page).filter({ visible: true })).toHaveCount(11);
+            await expectShownCount(page, '11 of 11 projects');
             await expect(page).toHaveURL('/projects');
             await expect(page.getByRole('button', { pressed: true })).toHaveCount(0);
         });
@@ -1443,44 +1341,55 @@ test.describe('Projects', () => {
             page,
         }) => {
             await page.goto('/projects');
-            // Included while hidden, as the type picked later filters AWN CropAI out.
-            const mobilePill = page
-                .locator('#awn-cropai')
-                .getByRole('button', { name: 'Mobile', exact: true, includeHidden: true });
-            const mobileChip = findProjectFilterChip(page, 'Technology', 'Mobile');
+            // Included while hidden, as the type picked later filters the wheat system out.
+            const visionPill = page
+                .locator('#wheat-phenotyping')
+                .getByRole('button', { name: 'Computer Vision', exact: true, includeHidden: true });
+            const visionChip = findProjectFilterChip(page, 'Technology', 'Computer Vision');
 
-            await mobilePill.click();
-            await expect(mobilePill).toBeFocused();
-            await expect(mobilePill).toHaveAttribute('aria-pressed', 'true');
-            await expect(mobileChip).toHaveAttribute('aria-pressed', 'true');
-            await expectShownProjects(page, ['awn-cropai', 'vision', 'ez-topup', 'the-fob']);
-            await expect(page).toHaveURL('/projects?tags=mobile');
+            await visionPill.click();
+            await expect(visionPill).toBeFocused();
+            await expect(visionPill).toHaveAttribute('aria-pressed', 'true');
+            await expect(visionChip).toHaveAttribute('aria-pressed', 'true');
+            await expectShownProjects(page, [
+                'wheat-phenotyping',
+                'lidar-potato-storage',
+                'chickpeaai',
+                'tuber-ruler',
+                'maritime-surveillance',
+                'drowsiness-detector',
+            ]);
+            await expect(page).toHaveURL('/projects?tags=computer-vision');
 
-            const personalBadge = page.locator('#vision').getByRole('button', { name: 'Personal', exact: true });
+            const personalBadge = page
+                .locator('#drowsiness-detector')
+                .getByRole('button', { name: 'Personal', exact: true });
             await personalBadge.click();
             await expect(personalBadge).toBeFocused();
             await expect(findProjectFilterChip(page, 'Type', 'Personal')).toHaveAttribute('aria-pressed', 'true');
-            await expectShownProjects(page, ['vision', 'ez-topup', 'the-fob']);
-            await expectShownCount(page, '3 of 12 projects');
-            await expect(page).toHaveURL('/projects?type=personal&tags=mobile');
+            await expectShownProjects(page, ['maritime-surveillance', 'drowsiness-detector']);
+            await expectShownCount(page, '2 of 11 projects');
+            await expect(page).toHaveURL('/projects?type=personal&tags=computer-vision');
 
-            // Turning Mobile off from another card's pill releases every Mobile toggle, including AWN CropAI's.
-            const visionMobilePill = page.locator('#vision').getByRole('button', { name: 'Mobile', exact: true });
-            await visionMobilePill.click();
-            await expect(visionMobilePill).toBeFocused();
-            await expect(visionMobilePill).toHaveAttribute('aria-pressed', 'false');
-            await expect(mobileChip).toHaveAttribute('aria-pressed', 'false');
-            await expect(mobilePill).toHaveAttribute('aria-pressed', 'false');
+            // Turning Computer Vision off from another card's pill releases every such toggle, the wheat system's too.
+            const drowsinessPill = page
+                .locator('#drowsiness-detector')
+                .getByRole('button', { name: 'Computer Vision', exact: true });
+            await drowsinessPill.click();
+            await expect(drowsinessPill).toBeFocused();
+            await expect(drowsinessPill).toHaveAttribute('aria-pressed', 'false');
+            await expect(visionChip).toHaveAttribute('aria-pressed', 'false');
+            await expect(visionPill).toHaveAttribute('aria-pressed', 'false');
             await expect(page).toHaveURL('/projects?type=personal');
         });
 
         test("moves focus to the chip when a card's own pill filters that card out", async ({ page }) => {
-            await page.goto('/projects?tags=mobile,ai-ml');
+            await page.goto('/projects?tags=computer-vision,embedded');
 
-            // eZ-TopUp is tagged Mobile only, so turning Mobile off leaves it matching nothing selected.
-            await page.locator('#ez-topup').getByRole('button', { name: 'Mobile', exact: true }).click();
-            await expect(page.locator('#ez-topup')).toBeHidden();
-            await expect(findProjectFilterChip(page, 'Technology', 'Mobile')).toBeFocused();
+            // The drug injector is tagged Embedded only, so turning Embedded off leaves it matching nothing selected.
+            await page.locator('#drug-injector').getByRole('button', { name: 'Embedded', exact: true }).click();
+            await expect(page.locator('#drug-injector')).toBeHidden();
+            await expect(findProjectFilterChip(page, 'Technology', 'Embedded')).toBeFocused();
         });
 
         for (const theme of THEMES) {
@@ -1489,9 +1398,9 @@ test.describe('Projects', () => {
             }) => {
                 await saveThemeBeforeLoad(page, theme);
                 await page.goto('/projects');
-                const card = page.locator('#vision');
+                const card = page.locator('#drowsiness-detector');
                 const badge = card.getByRole('button', { name: 'Personal', exact: true });
-                const toggles = [badge, card.getByRole('button', { name: 'Mobile', exact: true })];
+                const toggles = [badge, card.getByRole('button', { name: 'Computer Vision', exact: true })];
                 const readColors = () =>
                     badge.evaluate((element) => {
                         const { color, backgroundColor } = getComputedStyle(element);
@@ -1520,7 +1429,7 @@ test.describe('Projects', () => {
                 // The badge keeps its own colours when pressed; its chip shows the selection.
                 expect(await readColors()).toEqual(idleBadgeColors);
                 const results = await new AxeBuilder({ page })
-                    .include('#vision')
+                    .include('#drowsiness-detector')
                     .withRules(['color-contrast'])
                     .analyze();
                 expect(results.violations).toEqual([]);
@@ -1528,78 +1437,82 @@ test.describe('Projects', () => {
         }
 
         test('restores the selection from the URL, ignoring unknown and duplicate ids', async ({ page }) => {
-            await page.goto('/projects?type=volunteer,no-such-type,volunteer&tags=backend,no-such-tag,frontend');
+            await page.goto('/projects?type=personal,no-such-type,personal&tags=cloud,no-such-tag,web');
 
             await expect(findProjectTypeChips(page).and(page.getByRole('button', { pressed: true }))).toHaveText([
-                'Volunteer',
+                'Personal',
             ]);
             await expect(findProjectTagChips(page).and(page.getByRole('button', { pressed: true }))).toHaveText([
-                'Frontend',
-                'Backend',
+                'Web',
+                'Cloud',
             ]);
-            await expectShownProjects(page, ['elixir', 'e-pollbook']);
-            await expectShownCount(page, '2 of 12 projects');
-            await expect(page).toHaveURL('/projects?type=volunteer&tags=frontend,backend');
+            await expectShownProjects(page, [
+                'maritime-surveillance',
+                'fingerprint-attendance',
+                'distributed-content-search',
+                'stockbot',
+            ]);
+            await expectShownCount(page, '4 of 11 projects');
+            await expect(page).toHaveURL('/projects?type=personal&tags=web,cloud');
         });
 
         test.describe('with JavaScript off', () => {
             test.use({ javaScriptEnabled: false });
 
             test('shows every Project, no filter, and the badges and Tags as plain labels', async ({ page }) => {
-                await page.goto('/projects?type=volunteer&tags=mobile');
+                await page.goto('/projects?type=personal&tags=iot');
 
-                await expect(findProjectCards(page).filter({ visible: true })).toHaveCount(12);
+                await expect(findProjectCards(page).filter({ visible: true })).toHaveCount(11);
                 await expect(page.getByRole('group', { name: 'Type' })).toBeHidden();
-                const awnCropAi = page.locator('#awn-cropai');
-                await expect(awnCropAi.getByText('Professional', { exact: true })).toBeVisible();
-                await expect(awnCropAi.getByText('Mobile', { exact: true })).toBeVisible();
-                await expect(awnCropAi.getByRole('button', { name: /^(Professional|Mobile)$/ })).toHaveCount(0);
+                const wheat = page.locator('#wheat-phenotyping');
+                await expect(wheat.getByText('Research & Engineering', { exact: true })).toBeVisible();
+                await expect(wheat.getByText('IoT', { exact: true })).toBeVisible();
+                await expect(wheat.getByRole('button', { name: /^(Research & Engineering|IoT)$/ })).toHaveCount(0);
             });
         });
     });
 });
 
 test.describe('Skills', () => {
-    test('shows every skill from the Resume on its category’s card, in the Resume’s order', async ({ page }) => {
+    test('shows every skill from the CV on its category’s card, in the CV’s order', async ({ page }) => {
         await page.goto('/skills');
 
-        // The Resume's Technical Skills, trimmed and renamed, leaving out its certifications, which belong to
-        // Achievements, plus the skills the Resume does not list.
         const expectedCategories = [
             {
-                name: 'Languages',
-                skills: ['Python', 'TypeScript', 'JavaScript', 'Java', 'Kotlin', 'Swift', 'Dart', 'SQL'],
+                name: 'Machine Learning & Data',
+                skills: ['PyTorch', 'scikit-learn', 'NumPy', 'Pandas', 'OpenCV', 'Open3D', 'CloudCompare', 'QGIS'],
             },
             {
-                name: 'Backend',
-                skills: ['FastAPI', 'Flask', 'Spring', 'Java EE', 'Node.js', 'SAML', 'OAuth 2.0', 'OpenID Connect'],
-            },
-            { name: 'Frontend', skills: ['React', 'Redux', 'Angular', 'HTML', 'CSS', 'Astro'] },
-            { name: 'Mobile', skills: ['Android', 'Jetpack Compose', 'iOS', 'SwiftUI', 'Flutter'] },
-            {
-                name: 'ML & Computer Vision',
-                skills: ['PyTorch', 'OpenCV', 'TensorFlow', 'scikit-learn', 'NumPy', 'Pandas'],
-            },
-            { name: 'Databases', skills: ['PostgreSQL', 'MySQL', 'Oracle Database', 'Redis'] },
-            {
-                name: 'Cloud & DevOps',
+                name: 'Sensor Fusion & Hardware',
                 skills: [
-                    'Google Cloud',
-                    'AWS',
-                    'Azure',
-                    'Docker',
-                    'Kubernetes',
-                    'Jenkins',
-                    'Git',
-                    'GitHub Actions',
-                    'Grafana',
+                    'LiDAR Lite optical distance measurement sensor',
+                    'Thermal Cameras (FLIR, MLX90640)',
+                    'Raspberry Pi RGB and NoIR camera modules',
+                    'Raspberry Pi',
+                    'Arduino',
+                    'ESP32',
                 ],
             },
-            { name: 'Testing', skills: ['pytest', 'JUnit', 'Mockito', 'TestNG', 'Cypress', 'Cucumber', 'JMeter'] },
+            { name: 'Programming Languages', skills: ['Python', 'R', 'Java', 'C++', 'TypeScript', 'JavaScript'] },
             {
-                name: 'AI Agents & Tooling',
-                skills: ['Claude Code', 'GitHub Copilot', 'OpenAI Codex', 'JetBrains Air', 'MCP'],
+                name: 'Cloud Native',
+                skills: ['Microsoft Azure', 'Google Cloud Platform', 'Amazon Web Services', 'Docker'],
             },
+            { name: 'Version Controlling', skills: ['Git', 'GitHub', 'GitLab'] },
+            { name: 'Databases', skills: ['MySQL', 'InfluxDB', 'Redis', 'Neo4j', 'Elasticsearch'] },
+            {
+                name: 'Concepts',
+                skills: [
+                    'OOP',
+                    'SOLID principles',
+                    'Agile',
+                    'Data Structures and Algorithms',
+                    'Design Patterns',
+                    'ACID',
+                    'RESTful API',
+                ],
+            },
+            { name: 'Licenses', skills: ['FAA Part 107 Certified Remote Pilot'] },
         ];
         const main = page.getByRole('main');
         await expect(main.getByRole('heading', { level: 2 })).toHaveText(expectedCategories.map(({ name }) => name));
@@ -1609,63 +1522,53 @@ test.describe('Skills', () => {
         }
     });
 
-    test('shows a logo on every pill except the protocols and SQL, which have none', async ({ page }) => {
+    test('shows a logo on every pill except hardware with no logo, the concepts and the license', async ({ page }) => {
         await page.goto('/skills');
 
         const pills = page.getByRole('main').getByRole('listitem');
-        await expect(pills.filter({ hasNot: page.locator('svg') })).toHaveText(['SQL', 'SAML', 'OAuth 2.0']);
+        await expect(pills.filter({ hasNot: page.locator('svg') })).toHaveText([
+            'CloudCompare',
+            'LiDAR Lite optical distance measurement sensor',
+            'Thermal Cameras (FLIR, MLX90640)',
+            'Raspberry Pi RGB and NoIR camera modules',
+            'OOP',
+            'SOLID principles',
+            'Agile',
+            'Data Structures and Algorithms',
+            'Design Patterns',
+            'ACID',
+            'RESTful API',
+            'FAA Part 107 Certified Remote Pilot',
+        ]);
     });
 
-    test('draws Mockito’s logo as its picture of a mojito', async ({ page }) => {
-        await page.goto('/skills');
-
-        await expect(page.getByRole('main').getByText('Mockito', { exact: true }).locator('svg image')).toHaveAttribute(
-            'href',
-            /^data:image\/png;base64,/,
-        );
-    });
-
-    // Dark parts of these logos disappear on the dark theme's pill, so that theme shows them white, as each brand does
-    // on dark backgrounds.
+    // Pandas' navy disappears on the dark theme's pill, so that theme shows it white, as Pandas does on dark
+    // backgrounds.
     const WHITE = 'rgb(255, 255, 255)';
-    for (const [skill, darkPart] of [
-        ['Pandas', 'rgb(19, 7, 84)'],
-        ['Astro', 'url("#astro-a")'],
+    const PANDAS_NAVY = 'rgb(19, 7, 84)';
+    for (const [theme, shownPart, hiddenPart] of [
+        [LIGHT_THEME, PANDAS_NAVY, WHITE],
+        [DARK_THEME, WHITE, PANDAS_NAVY],
     ] as const) {
-        for (const [theme, shownPart, hiddenPart] of [
-            [LIGHT_THEME, darkPart, WHITE],
-            [DARK_THEME, WHITE, darkPart],
-        ] as const) {
-            test.describe(`in the ${theme} theme`, () => {
-                test.beforeEach(({ page }) => saveThemeBeforeLoad(page, theme));
+        test.describe(`in the ${theme} theme`, () => {
+            test.beforeEach(({ page }) => saveThemeBeforeLoad(page, theme));
 
-                test(`draws ${skill}’s dark parts in ${shownPart}`, async ({ page }) => {
-                    await page.goto('/skills');
+            test(`draws Pandas’ dark parts in ${shownPart}`, async ({ page }) => {
+                await page.goto('/skills');
 
-                    const shownFills = await page
-                        .getByRole('main')
-                        .getByText(skill, { exact: true })
-                        .locator('svg:visible path')
-                        .evaluateAll((parts) => parts.map((part) => getComputedStyle(part).fill));
-                    expect(shownFills).toContain(shownPart);
-                    expect(shownFills).not.toContain(hiddenPart);
-                });
+                const shownFills = await page
+                    .getByRole('main')
+                    .getByText('Pandas', { exact: true })
+                    .locator('svg:visible path')
+                    .evaluateAll((parts) => parts.map((part) => getComputedStyle(part).fill));
+                expect(shownFills).toContain(shownPart);
+                expect(shownFills).not.toContain(hiddenPart);
             });
-        }
+        });
     }
 
     // The full-colour logos, as one flat colour would lose their gradients and separate parts.
-    for (const skill of [
-        'Python',
-        'Astro',
-        'Kotlin',
-        'Jetpack Compose',
-        'SwiftUI',
-        'OpenCV',
-        'scikit-learn',
-        'Pandas',
-        'TestNG',
-    ]) {
+    for (const skill of ['Python', 'OpenCV', 'scikit-learn', 'Pandas']) {
         test(`draws ${skill}’s logo in its own colours`, async ({ page }) => {
             await page.goto('/skills');
 
@@ -1692,8 +1595,9 @@ test.describe('Skills', () => {
             [899, 1],
             [900, 3],
             [1279, 3],
-            [1440, 3],
-            [1920, 3],
+            [1439, 3],
+            [1440, 4],
+            [1920, 4],
         ] as const) {
             test(`lays the cards out in ${columnCount} column(s) at ${width}px`, async ({ page }) => {
                 await page.setViewportSize({ width, height: 900 });
@@ -1844,7 +1748,7 @@ const GAP_BELOW_TOP_NAVIGATION_BAR_PX = 16;
 
 /** The name in the Top Navigation Bar, which links to Profile and is named in full even while showing the initials. */
 const findTopNavigationBarName = (page: Page): Locator =>
-    page.getByRole('banner').getByRole('link', { name: 'Nipun Thennakoon, Profile' });
+    page.getByRole('banner').getByRole('link', { name: 'Lochana Marasinghe, Profile' });
 
 test.describe('Top Navigation Bar', () => {
     test.skip(({ isMobile }) => !isMobile, 'The Top Navigation Bar only exists below 900px');
@@ -1852,12 +1756,12 @@ test.describe('Top Navigation Bar', () => {
     // 359 and 360 straddle the breakpoint where the initials give way to the name stacked on two lines; 419 and 420
     // the one where it fits on one.
     const NAME_BY_WIDTH = [
-        { width: 320, form: 'the initials', text: 'NT', lineCount: 1 },
-        { width: 359, form: 'the initials', text: 'NT', lineCount: 1 },
-        { width: 360, form: 'the name on two lines', text: 'Nipun\nThennakoon', lineCount: 2 },
-        { width: 419, form: 'the name on two lines', text: 'Nipun\nThennakoon', lineCount: 2 },
-        { width: 420, form: 'the name on one line', text: 'Nipun Thennakoon', lineCount: 1 },
-        { width: 899, form: 'the name on one line', text: 'Nipun Thennakoon', lineCount: 1 },
+        { width: 320, form: 'the initials', text: 'LM', lineCount: 1 },
+        { width: 359, form: 'the initials', text: 'LM', lineCount: 1 },
+        { width: 360, form: 'the name on two lines', text: 'Lochana\nMarasinghe', lineCount: 2 },
+        { width: 419, form: 'the name on two lines', text: 'Lochana\nMarasinghe', lineCount: 2 },
+        { width: 420, form: 'the name on one line', text: 'Lochana Marasinghe', lineCount: 1 },
+        { width: 899, form: 'the name on one line', text: 'Lochana Marasinghe', lineCount: 1 },
     ];
 
     for (const { width, form, text, lineCount } of NAME_BY_WIDTH) {
@@ -1984,10 +1888,10 @@ test.describe('desktop layout', () => {
 test.describe('side panel', () => {
     test.skip(({ isMobile }) => isMobile, 'Below 900px the side panel shows only the Section list');
 
-    test('shows "Software Engineer" followed by the Focus area icons', async ({ page }) => {
+    test('shows "PhD Candidate" followed by the Focus area icons', async ({ page }) => {
         await page.goto('/');
 
-        const jobTitle = findSidePanel(page).getByText('Software Engineer', { exact: true });
+        const jobTitle = findSidePanel(page).getByText('PhD Candidate', { exact: true });
         await expect(jobTitle).toBeVisible();
         const icons = findFocusAreaIcons(page);
         await expect(icons).toHaveCount(FOCUS_AREA_ICON_NAMES.length);
@@ -2029,11 +1933,11 @@ test.describe('side panel', () => {
     test('shows an icon name as a tooltip on keyboard focus', async ({ page }) => {
         await page.goto('/');
 
-        await findFocusAreaIcons(page).nth(4).focus();
-        await expectTooltipShown(findSidePanel(page), FOCUS_AREA_ICON_NAMES[4], true);
+        await findFocusAreaIcons(page).nth(2).focus();
+        await expectTooltipShown(findSidePanel(page), FOCUS_AREA_ICON_NAMES[2], true);
     });
 
-    test('shows every Contact link under Download Resume, named and linked', async ({ page }) => {
+    test('shows every Contact link under Download CV, named and linked', async ({ page }) => {
         await page.goto('/');
 
         const links = findContactLinks(page);
@@ -2042,25 +1946,25 @@ test.describe('side panel', () => {
             await expect(links.nth(index)).toHaveAccessibleName(name);
             await expect(links.nth(index)).toHaveAttribute('href', url);
         }
-        const [resumeBox, firstLinkBox] = await Promise.all([
-            findBox(findSidePanel(page).getByRole('link', { name: 'Download Resume' })),
+        const [cvBox, firstLinkBox] = await Promise.all([
+            findBox(findSidePanel(page).getByRole('link', { name: 'Download CV' })),
             findBox(links.first()),
         ]);
-        expect(firstLinkBox.y).toBeGreaterThanOrEqual(resumeBox.y + resumeBox.height);
+        expect(firstLinkBox.y).toBeGreaterThanOrEqual(cvBox.y + cvBox.height);
     });
 
-    test('spreads the Contact links evenly across the width of Download Resume', async ({ page }) => {
+    test('spreads the Contact links evenly across the width of Download CV', async ({ page }) => {
         await page.goto('/');
 
-        const [resumeBox, linkBoxes] = await Promise.all([
-            findBox(findSidePanel(page).getByRole('link', { name: 'Download Resume' })),
+        const [cvBox, linkBoxes] = await Promise.all([
+            findBox(findSidePanel(page).getByRole('link', { name: 'Download CV' })),
             findContactLinks(page)
                 .all()
                 .then((links) => Promise.all(links.map(findBox))),
         ]);
         const lastLinkBox = linkBoxes[linkBoxes.length - 1];
-        const spaceBefore = linkBoxes[0].x - resumeBox.x;
-        const spaceAfter = resumeBox.x + resumeBox.width - (lastLinkBox.x + lastLinkBox.width);
+        const spaceBefore = linkBoxes[0].x - cvBox.x;
+        const spaceAfter = cvBox.x + cvBox.width - (lastLinkBox.x + lastLinkBox.width);
         const spacesBetween = linkBoxes
             .slice(1)
             .map((box, index) => box.x - (linkBoxes[index].x + linkBoxes[index].width));
@@ -2081,8 +1985,8 @@ test.describe('side panel', () => {
 
         await links.nth(1).hover();
         await expectTooltipShown(findSidePanel(page), CONTACT_LINKS[1].name, true);
-        await links.nth(3).focus();
-        await expectTooltipShown(findSidePanel(page), CONTACT_LINKS[3].name, true);
+        await links.nth(2).focus();
+        await expectTooltipShown(findSidePanel(page), CONTACT_LINKS[2].name, true);
     });
 
     test('draws every Contact link icon at about the same height', async ({ page }) => {
@@ -2109,7 +2013,7 @@ test.describe('side panel', () => {
             await page.goto(section.path);
 
             const profileLink = findSidePanel(page).getByRole('link', {
-                name: 'Nipun Thennakoon, Profile',
+                name: 'Lochana Marasinghe, Profile',
                 exact: true,
             });
             await expect(profileLink).toHaveAttribute('href', '/');
@@ -2133,12 +2037,12 @@ test.describe('side panel', () => {
 
     // 900px is the narrowest side panel; at 1920px it widens, with a larger root font.
     for (const width of [900, 1920]) {
-        test(`keeps "Software Engineer" on one line at ${width}px`, async ({ page }) => {
+        test(`keeps "PhD Candidate" on one line at ${width}px`, async ({ page }) => {
             await page.setViewportSize({ width, height: VIEWPORT_HEIGHT });
             await page.goto('/');
 
             const lineCount = await findSidePanel(page)
-                .getByText('Software Engineer', { exact: true })
+                .getByText('PhD Candidate', { exact: true })
                 .evaluate((jobTitle) => {
                     const range = document.createRange();
                     range.selectNodeContents(jobTitle);
@@ -2199,7 +2103,7 @@ test.describe('side panel', () => {
         });
     }
 
-    // A Contact link tooltip covers part of Download Resume, so it must be dismissible in place (WCAG 1.4.13).
+    // A Contact link tooltip covers part of Download CV, so it must be dismissible in place (WCAG 1.4.13).
     test('hides a Contact link tooltip on Escape until the link is left and returned to', async ({ page }) => {
         await page.goto('/');
         const link = findContactLinks(page).first();
@@ -2560,14 +2464,14 @@ test.describe('site search', () => {
         const field = page.getByRole('combobox', { name: 'Search' });
 
         await expect(field).toBeFocused();
-        await field.fill('AWN CropAI');
+        await field.fill('ChickPeaAI');
         const firstResult = page.getByRole('listbox', { name: 'Results' }).getByRole('option').first();
-        await expect(firstResult).toContainText('AWN CropAI');
+        await expect(firstResult).toContainText('ChickPeaAI');
         await expect(firstResult).toContainText('Project');
         await expect(firstResult).toHaveAttribute('aria-selected', 'true');
 
         await page.keyboard.press('Enter');
-        await expect(page).toHaveURL('/projects#awn-cropai');
+        await expect(page).toHaveURL('/projects#chickpeaai');
         await expect(page.getByRole('dialog', { name: 'Search the site' })).toBeHidden();
     });
 
@@ -2576,10 +2480,10 @@ test.describe('site search', () => {
         await page.goto('/');
         await findSidePanel(page).getByRole('button', { name: 'Search' }).focus();
 
-        await page.keyboard.type('kotlin');
+        await page.keyboard.type('pytorch');
 
-        await expect(page.getByRole('combobox', { name: 'Search' })).toHaveValue('kotlin');
-        await expect(page.getByRole('option').first()).toContainText('Kotlin');
+        await expect(page.getByRole('combobox', { name: 'Search' })).toHaveValue('pytorch');
+        await expect(page.getByRole('option').first()).toContainText('PyTorch');
     });
 
     for (const [opening, openSearch] of [
@@ -2652,7 +2556,7 @@ test.describe('site search', () => {
     test('has no accessibility violations while open with results', async ({ page }) => {
         await page.goto('/');
         await page.keyboard.press('ControlOrMeta+k');
-        await page.getByRole('combobox', { name: 'Search' }).fill('kotlin');
+        await page.getByRole('combobox', { name: 'Search' }).fill('pytorch');
         await expect(page.getByRole('option').first()).toBeVisible();
 
         const results = await new AxeBuilder({ page }).include('[data-search-dialog]').analyze();

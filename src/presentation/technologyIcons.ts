@@ -4,7 +4,6 @@ import type { IconShape } from './iconShape';
 
 const DEVICON_GRID_SIZE = 128;
 
-
 /*
  * Marks `simple-icons` does not carry (AWS, Azure and Java) are copied from Devicon 2.17.0 (https://github.com/devicons/devicon) rather than
  * installed, as the package is 135 MB for these few paths.

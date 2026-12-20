@@ -15,13 +15,13 @@ if (!emailLink) {
 }
 ---
 
-{isPlaceholder(accessKey) && <PlaceholderMark placeholder={accessKey} />}
 <form class="contact-form" action={WEB3FORMS_ENDPOINT} method="post" aria-label="Contact form" data-contact-form>
     <input type="hidden" name="access_key" value={isPlaceholder(accessKey) ? '' : accessKey} />
     <input type="hidden" name="subject" value={CONTACT_FORM_SETTINGS.subject} />
     <input type="hidden" name="from_name" value={CONTACT_FORM_SETTINGS.fromName} />
     {/* Web3Forms' honeypot: people never see it, so Web3Forms drops a message that has it ticked as a bot's. */}
     <input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" hidden />
+    {isPlaceholder(accessKey) && <PlaceholderMark placeholder={accessKey} />}
 
     <label class="field">
         <span class="field-label">Name</span>

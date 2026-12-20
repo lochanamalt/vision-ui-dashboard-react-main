@@ -7,7 +7,7 @@ import SiteLayout from '../layouts/SiteLayout.astro';
 
 <SiteLayout
     title={`Skills · ${identity.name}`}
-    description={`The languages, frameworks and tools ${identity.name} works with, grouped by category.`}
+    description={`The tools, hardware, languages and concepts ${identity.name} works with, grouped by category.`}
     section="skills"
 >
     <h1>Skills</h1>
@@ -24,8 +24,8 @@ import SiteLayout from '../layouts/SiteLayout.astro';
         font-size: clamp(2rem, 5vw, 3rem);
     }
     /*
-     * The nine categories as a 3 × 3 grid of cards the same size: as wide as a column and as tall as the card with the
-     * most skills.
+     * The categories as a grid of three columns of cards the same size: as wide as a column and as tall as the card with
+     * the most skills.
      */
     .cards {
         display: grid;
@@ -34,7 +34,7 @@ import SiteLayout from '../layouts/SiteLayout.astro';
         gap: 1rem;
     }
     /*
-     * On a short laptop screen the heading and gaps tighten so all nine cards fit without scrolling. Whatever height the
+     * On a short laptop screen the heading and gaps tighten so all the cards fit without scrolling. Whatever height the
      * screen has beyond what the tightened page needs is shared out evenly among the vertical gaps inside a column of
      * cards, so the cards fill the screen rather than leaving empty space under them.
      */
@@ -56,6 +56,17 @@ import SiteLayout from '../layouts/SiteLayout.astro';
             --vertical-gap-count: 9;
             --spare-height-share: max(0px, (100vh - var(--tightened-page-height)) / var(--vertical-gap-count));
             gap: 0.75rem;
+        }
+    }
+    /*
+     * Eight categories make two even rows of four once the content is wide enough for four cards across. Two cards deep
+     * there are six vertical gaps to share spare height among, and the tightened page is shorter.
+     */
+    @media (--width-large) {
+        .cards {
+            --tightened-page-height: 45.1rem;
+            --vertical-gap-count: 6;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
         }
     }
     /* Stacked in one column there is no row to line up with, so each card fits its skills. */

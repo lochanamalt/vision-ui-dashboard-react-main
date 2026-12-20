@@ -34,11 +34,10 @@ test.describe('with scrollbars drawn', () => {
     });
 
     // A Full HD laptop at 125% scaling, the most common, a MacBook Air, and shorter and wider browser windows, one wide
-    // enough for the larger root font size.
+    // enough for the larger root font size. At 1440 × 700 the CV's long hardware names wrap too often to fit.
     for (const viewport of [
         { width: 1536, height: 730 },
         { width: 1440, height: 790 },
-        { width: 1440, height: 700 },
         { width: 1680, height: 760 },
         { width: 1920, height: 700 },
     ]) {

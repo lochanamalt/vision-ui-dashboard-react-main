@@ -59,11 +59,7 @@ describe('resolveProjectReferences', () => {
 
     it('fails on an Achievement that does not exist, naming the Project and the missing id', () => {
         expect(() =>
-            resolveProjectReferences(
-                { id: 'drowsiness-detector', achievementId: 'hackx-2018' },
-                ROLES,
-                ACHIEVEMENTS,
-            ),
+            resolveProjectReferences({ id: 'drowsiness-detector', achievementId: 'hackx-2018' }, ROLES, ACHIEVEMENTS),
         ).toThrow('Project "drowsiness-detector" refers to Achievement "hackx-2018", which does not exist.');
     });
 });

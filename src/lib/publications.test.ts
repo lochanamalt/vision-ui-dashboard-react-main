@@ -6,7 +6,10 @@ const CITATION_NAMES = ['Marasinghe, L.T.', 'Marasinghe, L.'];
 describe('punctuateAuthors', () => {
     it('lists three or more authors with commas and a final ", and", picking the owner out', () => {
         expect(
-            punctuateAuthors(['Andriamihajasoa, T.F.', 'Marasinghe, L.T.', 'McGee, R.J.', 'Sankaran, S.'], CITATION_NAMES),
+            punctuateAuthors(
+                ['Andriamihajasoa, T.F.', 'Marasinghe, L.T.', 'McGee, R.J.', 'Sankaran, S.'],
+                CITATION_NAMES,
+            ),
         ).toEqual([
             { name: 'Andriamihajasoa, T.F.', trailingPunctuation: ', ', isOwner: false },
             { name: 'Marasinghe, L.T.', trailingPunctuation: ', ', isOwner: true },

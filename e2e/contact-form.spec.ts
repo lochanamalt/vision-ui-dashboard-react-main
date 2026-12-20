@@ -1,6 +1,10 @@
 import { expect, test, type Page, type Route } from '@playwright/test';
-import { CONTACT_FORM_SETTINGS } from '../src/data/contact';
+import { CONTACT_FORM_SETTINGS, EMAIL_ADDRESS } from '../src/data/contact';
 import { WEB3FORMS_ENDPOINT } from '../src/lib/contactForm';
+import { isPlaceholder } from '../src/lib/placeholder';
+
+/** The access key as the form posts it: empty while it is still a Placeholder. */
+const POSTED_ACCESS_KEY = isPlaceholder(CONTACT_FORM_SETTINGS.accessKey) ? '' : CONTACT_FORM_SETTINGS.accessKey;
 
 // Every test intercepts Web3Forms, so no test ever sends a real message.
 const SENDER = { name: 'Ada Lovelace', email: 'ada@example.com', message: 'Are you open to a chat about a role?' };
@@ -30,7 +34,7 @@ test.describe('Contact form', () => {
         await expect(page.getByRole('status').filter({ hasText: 'Thanks, your message was sent.' })).toBeVisible();
         await expect(page.getByRole('textbox', { name: 'Message', exact: true })).toHaveValue('');
         for (const value of [
-            CONTACT_FORM_SETTINGS.accessKey,
+            `name="access_key"\r\n\r\n${POSTED_ACCESS_KEY}\r\n`,
             CONTACT_FORM_SETTINGS.subject,
             SENDER.email,
             SENDER.message,
@@ -49,9 +53,9 @@ test.describe('Contact form', () => {
         await page.getByRole('button', { name: 'Send Message' }).click();
 
         const status = page.getByRole('status').filter({ hasText: "Couldn't send your message." });
-        await expect(status.getByRole('link', { name: 'nipunsampath@gmail.com' })).toHaveAttribute(
+        await expect(status.getByRole('link', { name: EMAIL_ADDRESS })).toHaveAttribute(
             'href',
-            'mailto:nipunsampath@gmail.com',
+            `mailto:${EMAIL_ADDRESS}`,
         );
         await expect(status).not.toContainText('Invalid access key');
         // The message is kept, so the sender can copy it into an email.
@@ -83,7 +87,7 @@ test.describe('Contact form', () => {
 
             const request = await posted;
             expect(request.method()).toBe('POST');
-            expect(request.postData()).toContain(CONTACT_FORM_SETTINGS.accessKey);
+            expect(request.postData()).toContain(`access_key=${encodeURIComponent(POSTED_ACCESS_KEY)}`);
         });
     });
 });

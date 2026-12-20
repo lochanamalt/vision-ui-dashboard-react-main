@@ -4,8 +4,7 @@ import type { Fact } from '../lib/placeholder';
 import type { Technology } from './technology';
 
 /** Each Role's anchor on the Experience page, which other Sections link to (for example `/experience#wsu`). */
-export type RoleId =
-    'wsu' | 'codegen-senior' | 'codegen' | 'effective-solutions-intern' | 'ijse-intern';
+export type RoleId = 'wsu' | 'codegen-senior' | 'codegen' | 'effective-solutions-intern' | 'ijse-intern';
 
 /** A labelled line about a Role, such as its advisor, shown above its bullets. */
 export interface RoleDetail {
