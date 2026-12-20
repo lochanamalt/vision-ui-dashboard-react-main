@@ -21,6 +21,13 @@
     --pill-line: #c3b8ff;
     --pill-text: var(--text);
     --pill-accent: var(--accent);
+    /*
+     * The page glow: soft light behind the content, indigo-blue blending into the accent's purple. Text sits on it, so
+     * each colour must keep --text, --muted and --accent at AA contrast, which e2e/page-glow.spec.ts checks; dim it
+     * to fix.
+     */
+    --glow-primary: #dee1ff;
+    --glow-secondary: #e6dcff;
 
     /* Inter, served by the site; see the `fonts` setting in astro.config.mjs. */
     --font-sans: var(--font-inter);
@@ -57,6 +64,8 @@
     /* The dark theme's pills take its card colour. */
     --pill-bg: #0f1535;
     --pill-line: #232a52;
+    --glow-primary: #170a31;
+    --glow-secondary: #111cd3;
     --shadow: 0 6px 20px rgb(0 0 0 / 0.3);
 }
 

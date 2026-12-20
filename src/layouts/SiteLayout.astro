@@ -62,6 +62,7 @@ const previewImageUrl = new URL(linkPreviewImage.path, site).href;
         <script is:inline set:html={INITIAL_THEME_SCRIPT} />
     </head>
     <body>
+        <div class="page-glow" aria-hidden="true" data-page-glow></div>
         <TopNavigationBar />
         <SidePanel current={section} />
         <main class:list={['content', { centred: isCentredVertically }]}>
@@ -74,6 +75,23 @@ const previewImageUrl = new URL(linkPreviewImage.path, site).href;
 </html>
 
 <style>
+    /*
+     * An element fixed to the screen rather than `background-attachment: fixed`, which mobile Safari ignores or
+     * repaints on every scroll. Below everything, so it never covers content or takes a click.
+     */
+    .page-glow {
+        position: fixed;
+        inset: 0;
+        z-index: -1;
+        /*
+         * The primary glow fades out by the right edge: the browser paints the scrollbar's gutter beyond it in --bg
+         * alone, which would otherwise show as a seam.
+         */
+        background:
+            radial-gradient(ellipse 45% 60% at 55% 30%, var(--glow-primary), transparent),
+            radial-gradient(ellipse 50% 50% at 20% 90%, var(--glow-secondary), transparent);
+        pointer-events: none;
+    }
     .content {
         display: flex;
         flex-direction: column;
