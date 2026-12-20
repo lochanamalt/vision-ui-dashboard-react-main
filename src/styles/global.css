@@ -27,10 +27,14 @@
     --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
 
     --panel-width: 280px;
+    /* Around the floating side panel: between it and the screen's edges, and between it and the content. */
+    --panel-gap: 16px;
     --top-navigation-bar-height: 64px;
     --content-width: 1120px;
     --measure: 90ch;
     --radius-pill: 999px;
+    /* Cards and the side panel, so the panel reads as one of the cards. */
+    --radius-card: 14px;
     --font-label: 0.8rem var(--font-mono);
     /* The Profile greeting: a label, but read at the size of the content around it rather than as small print. */
     --font-greeting: 1.5rem var(--font-mono);

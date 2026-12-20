@@ -56,17 +56,19 @@ const PHOTO_DISPLAY_WIDTH = 56;
 </aside>
 
 <style define:vars={{ photoDisplayWidth: `${PHOTO_DISPLAY_WIDTH}px` }}>
+    /* A card floating beside the content, set in from the screen's edges, rather than a strip ruled off from it. */
     .panel {
         position: fixed;
-        inset: 0 auto 0 0;
+        inset: var(--panel-gap) auto var(--panel-gap) var(--panel-gap);
         display: flex;
         flex-direction: column;
         gap: 2.5rem;
         width: var(--panel-width);
         /* Less below than above, as the Contact links end the panel and need no more room than the space beside them. */
         padding: 3rem 2rem 2rem;
-        border-right: 1px solid var(--line);
+        border-radius: var(--radius-card);
         background: var(--surface);
+        box-shadow: var(--shadow);
         overflow-y: auto;
     }
     /*
@@ -119,11 +121,25 @@ const PHOTO_DISPLAY_WIDTH = 56;
         border-top: 2px solid var(--line);
     }
 
-    /* Tighter spacing, rather than a scrollbar, keeps every panel item in view at once. */
+    /*
+     * Tighter spacing, rather than a scrollbar, keeps every panel item in view at once. Each step leaves the panel's
+     * items fitting at the shortest screen it covers, at the widest panel and largest root font. The gap stays wide
+     * enough for the Focus area tooltips, which show in it above the Section list.
+     */
+    @media (--height-medium) {
+        .panel {
+            --section-nav-item-padding: 0.1rem;
+            gap: 1.875rem;
+            padding-block: 1.5rem 1rem;
+        }
+    }
     @media (--height-small) {
         .panel {
-            gap: 1.5rem;
-            padding-block: 2rem 1.25rem;
+            --section-nav-item-padding: 0.05rem;
+            padding-block: 1rem 0.75rem;
+        }
+        .photo-link {
+            margin-bottom: 0.75rem;
         }
     }
 
@@ -135,8 +151,9 @@ const PHOTO_DISPLAY_WIDTH = 56;
             width: 100%;
             max-height: calc(100vh - var(--top-navigation-bar-height));
             padding: 1.5rem;
-            border-right: 0;
             border-bottom: 1px solid var(--line);
+            border-radius: 0;
+            box-shadow: none;
         }
         .panel[data-open] {
             display: flex;

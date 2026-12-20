@@ -78,7 +78,7 @@ const previewImageUrl = new URL(linkPreviewImage.path, site).href;
         display: flex;
         flex-direction: column;
         min-height: 100vh;
-        margin-left: var(--panel-width);
+        margin-left: calc(var(--panel-gap) + var(--panel-width) + var(--panel-gap));
     }
     /* Content shorter than the screen sits in its middle rather than under a gap at the bottom. */
     .centred {

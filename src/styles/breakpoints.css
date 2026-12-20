@@ -13,5 +13,7 @@
 @custom-media --width-medium (900px <= width < 1280px);
 @custom-media --width-large (width >= 1440px);
 @custom-media --width-xlarge (width >= 1920px);
+/* Too short for the side panel's full spacing, so it tightens it a step. */
+@custom-media --height-medium (height < 920px);
 /* Too short for the side panel's full spacing, like a 1440×900 laptop screen once the browser's toolbars are drawn. */
 @custom-media --height-small (height < 800px);

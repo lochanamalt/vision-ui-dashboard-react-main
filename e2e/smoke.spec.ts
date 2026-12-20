@@ -44,6 +44,13 @@ const SUMMARY =
 const SHORT_LAPTOP_VIEWPORT = { width: 1440, height: 754 };
 /** A full HD screen, taller than the Profile at every width it is shown beside the side panel. */
 const TALL_DESKTOP_VIEWPORT = { width: 1920, height: 1080 };
+/**
+ * The shortest screen at each step of the side panel's spacing: tightest, tighter, full. The panel must fit each one,
+ * and it is tested at the widest panel and largest root font too.
+ */
+const SIDE_PANEL_STEP_HEIGHTS = [SHORT_LAPTOP_VIEWPORT.height, 800, 920];
+/** The space around the floating side panel: between it and the screen's edges, and between it and the content. */
+const SIDE_PANEL_GAP_PX = 16;
 const FOCUS_AREA_ICON_NAMES = ['Agricultural Automation', 'IoT', 'Computer Vision'] as const;
 /** The Contact links, in the order they are shown. */
 const CONTACT_LINKS = [
@@ -2027,13 +2034,36 @@ test.describe('side panel', () => {
         });
     }
 
-    test('fits the side panel on a short laptop screen without scrolling', async ({ page }) => {
-        await page.setViewportSize(SHORT_LAPTOP_VIEWPORT);
-        await page.goto('/');
+    for (const width of [SHORT_LAPTOP_VIEWPORT.width, 1920]) {
+        for (const height of SIDE_PANEL_STEP_HEIGHTS) {
+            test(`fits the side panel on a ${width} × ${height} screen without scrolling`, async ({ page }) => {
+                await page.setViewportSize({ width, height });
+                await page.goto('/');
 
-        const overflow = await findSidePanel(page).evaluate((panel) => panel.scrollHeight - panel.clientHeight);
-        expect(overflow).toBeLessThanOrEqual(0);
-    });
+                const overflow = await findSidePanel(page).evaluate((panel) => panel.scrollHeight - panel.clientHeight);
+                expect(overflow).toBeLessThanOrEqual(0);
+            });
+        }
+    }
+
+    // 900px is the narrowest side panel and 1920px the widest, with a larger root font; the gap stays the same.
+    for (const width of [900, 1440, 1920]) {
+        test(`floats the side panel as a card, set in from the screen's edges and the content, at ${width}px`, async ({
+            page,
+        }) => {
+            await page.setViewportSize({ width, height: VIEWPORT_HEIGHT });
+            await page.goto('/');
+
+            const panel = findSidePanel(page);
+            const panelBox = await findBox(panel);
+            expect(panelBox.x).toBe(SIDE_PANEL_GAP_PX);
+            expect(panelBox.y).toBe(SIDE_PANEL_GAP_PX);
+            expect(panelBox.y + panelBox.height).toBe(VIEWPORT_HEIGHT - SIDE_PANEL_GAP_PX);
+            expect(await panel.evaluate((element) => getComputedStyle(element).borderRightWidth)).toBe('0px');
+            const contentBox = await findBox(page.getByRole('main'));
+            expect(contentBox.x).toBeGreaterThanOrEqual(panelBox.x + panelBox.width + SIDE_PANEL_GAP_PX);
+        });
+    }
 
     // 900px is the narrowest side panel; at 1920px it widens, with a larger root font.
     for (const width of [900, 1920]) {

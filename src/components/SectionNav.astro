@@ -33,8 +33,9 @@ const { current } = Astro.props;
         padding: 0;
         list-style: none;
     }
+    /* A side panel short of room shrinks the space between the Sections through --section-nav-item-padding. */
     li {
-        padding: 0.3rem 0;
+        padding: var(--section-nav-item-padding, 0.3rem) 0;
     }
     a {
         color: var(--text);
