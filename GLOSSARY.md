@@ -70,7 +70,7 @@ _Avoid_: Volunteering, extracurricular
 
 **Project**:
 A named, standalone piece of work someone could look at or use, shown as a card in the Projects Section, including
-systems built as part of Lochana's research. Every Project has one Project type.
+systems built as part of Lochana’s research. Every Project has one Project type.
 _Avoid_: Portfolio item, work sample
 
 **Project type**:

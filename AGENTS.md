@@ -12,5 +12,17 @@ Uses the five default triage labels: `needs-triage`, `needs-info`, `ready-for-ag
 
 Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/agents/domain.md`.
 
+## Project brief
+
+Read `docs/resources/requirements.md` before working on the site. Its **Decisions** section records everything settled
+so far; its **Status** checklist says which phase the work is in.
+
+## Branches
+
+- Start each ticket on a branch of its own, off `development`.
+- Merge it into `development` through a PR. `development` merges into `main` only when it is ready to go live, since
+  Netlify deploys every push to `main`.
+
 ## Commit Instructions
+
 - All commits should be committed from `lochanamalt` githib account.

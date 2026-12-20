@@ -5,4 +5,3 @@ dist/
 .idea/
 playwright-report/
 test-results/
-.wrangler/

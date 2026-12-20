@@ -23,14 +23,16 @@ Settled in a grilling session on 2026-12-20. Vocabulary is defined in `GLOSSARY.
 - **Features:** every portfolio feature is kept: search, copy link, theme switch, the floating button linking to
   Contact, filters, Link previews and the Placeholder gate.
 - **Docs:** GLOSSARY, these requirements, README and the still-relevant ADRs (Astro static page per Section; Web3Forms
-  Contact form) are carried over, rewritten for Lochana. The portfolio's project brief and branch/PR rules are merged
-  into `AGENTS.md`.
+  Contact form, now [ADR-0002](../adr/0002-web3forms-contact-form.md)) are carried over, rewritten for Lochana. The
+  portfolio's project brief and branch/PR rules are merged into `AGENTS.md`.
+- **Commits:** authored from the `lochanamalt` account, as `AGENTS.md` asks.
 
 ### Theme
 
 - Light and dark themes are both kept. The accent is `#4318ff` in the light theme and `#9f7aea` in the dark theme, and
   the dark theme's background is navy (`#0f1535`), from the Vision UI palette. Every pairing must pass the existing
-  WCAG AA contrast test.
+  WCAG AA contrast test. As in the portfolio, the dark theme is the default and the system preference is ignored
+  until a visitor picks a theme with the switch (kept while building on 2026-12-20).
 - New favicon set showing "LM" in the purple accent, replacing the portfolio's and Vision UI's favicons.
 - A new Link preview image (`public/link-preview.png`, 1200×630): the Photo beside the name and headline, in the
   purple theme.
@@ -44,7 +46,8 @@ Settled in a grilling session on 2026-12-20. Vocabulary is defined in `GLOSSARY.
 - **Identity:** name "Lochana Marasinghe", initials "LM", headline
   "PhD Candidate | Agricultural Automation · IoT · Computer Vision". The three after the bar are the Focus areas, shown
   in the side panel as generic symbols: a sprout, connected nodes and an eye.
-- **Photo:** the current `src/assets/images/profile-pic.png`, used for both crops until Lochana supplies another.
+- **Photo:** the Vision UI site's `profile-pic.png`, now `src/assets/photo.png`, used for both crops until Lochana
+  supplies another.
 - **Profile summary** (approved, may change later): "I build IoT sensing and computer vision systems that help
   breeders and growers monitor crops in the field and in storage. As a PhD candidate in the Phenomics Lab at
   Washington State University, I deployed lightweight deep learning models on field camera networks for wheat breeding
@@ -64,27 +67,31 @@ Settled in a grilling session on 2026-12-20. Vocabulary is defined in `GLOSSARY.
   site. Send me a message here or reach out through the links below." To be replaced once Lochana states a goal.
 - **Experience:** one timeline of the five Roles (Graduate Research Assistant, Senior Software Engineer, Software
   Engineer, and two Intern Software Engineer Roles), newest first, with the CV's bullets word for word. The research
-  Role also shows its Advisor and Dissertation focus.
+  Role also shows its Advisor and Dissertation focus. A Role shows a tech stack only where the CV names one, so the
+  research Role has none (decided while building on 2026-12-20).
 - **Publications:** the CV's three papers, with Lochana's name in bold in both forms the CV uses ("Marasinghe, L." and
   "Marasinghe, L.T."). Review status exactly as the CV states it (Submitted or Published); no venue-type Tag. The
-  Published paper's URL is a Placeholder.
+  Published paper's URL is a Placeholder. The Publications filter stays, offering the two review statuses.
 - **Presentations:** a Section of its own with the CV's three Presentations, each showing its kind (Oral, Poster or
   Presenter) as a badge. No filter and no links.
 - **Projects:** the four research systems (wheat IoT phenotyping, LiDAR potato storage, ChickPeaAI, Tuber Ruler app)
-  as Research & Engineering, and the CV's six projects as Personal. Project tags: AI/ML, Computer Vision, IoT,
-  Embedded, Web, Cloud.
+  as Research & Engineering, and the CV's seven projects as Personal. Project tags: AI/ML, Computer Vision, IoT,
+  Embedded, Web, Cloud. Descriptions are the CV's own words; a Project shows a tech stack only where the CV names one,
+  so the research systems have none. The wheat system links to `wheat-lens.azurewebsites.net`, the one public link the
+  CV gives.
 - **Achievements:** the CV's six, newest first.
 - **Service:** a Section of its own listing the CV's twelve Service activities with title, organization and dates as
   on the CV, newest first.
 - **Skills:** the CV's categories as cards, word for word, including a "Licenses" card for FAA Part 107.
 - **Education:** the CV's four Qualifications, each with its grade line where the CV gives one.
 - **Not shown:** the CV's Interests; the Focus areas cover that ground.
+- **Search:** "CV" is not treated as short for computer vision, since on this site it means the CV.
 
 ## Status
 
 - [x] Requirements settled
-- [ ] `vision-ui-legacy` and `development` branches created
-- [ ] Portfolio code copied and rebranded
-- [ ] Content filled from the CV
+- [x] `vision-ui-legacy` and `development` branches created
+- [x] Portfolio code copied and rebranded
+- [x] Content filled from the CV
 - [ ] Placeholders replaced
 - [ ] Merged into `main` and Netlify publish directory changed to `dist`
