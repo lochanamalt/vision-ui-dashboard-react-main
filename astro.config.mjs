@@ -7,8 +7,8 @@ const contentModules = import.meta.glob(['./src/data/*.ts', '!./src/data/*.test.
 const content = Object.assign({}, ...Object.values(contentModules));
 
 export default defineConfig({
-    // The bare domain: canonical URLs, link previews and the sitemap all point here (www redirects to it).
-    site: 'https://nipunthennakoon.dev',
+    // The bare domain: canonical URLs, link previews and the sitemap all point here (Netlify redirects www to it).
+    site: 'https://lochana-marasinghe.com',
     trailingSlash: 'never',
     build: { format: 'file' },
     // Inter, self-hosted so text lays out the same on every operating system: Inter's official v4.1 release, cut down to

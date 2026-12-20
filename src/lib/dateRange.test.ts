@@ -4,7 +4,7 @@ import { formatDateRange, orderByStartDate, PRESENT, type DateRange } from './da
 const datedAs = (name: string, dates: DateRange) => ({ name, dates });
 
 describe('formatDateRange', () => {
-    it('writes a closed range of months as the Resume does', () => {
+    it('writes a closed range of months as the CV does', () => {
         expect(formatDateRange({ start: { year: 2024, month: 5 }, end: { year: 2026, month: 8 } })).toBe(
             'May 2024 – Aug 2026',
         );

@@ -3,8 +3,13 @@ import { orderByStartDate } from '../lib/dateRange';
 import { qualifications } from './education';
 
 describe('qualifications', () => {
-    it('come out newest start date first: the WSU M.S., the Kelaniya B.Sc., then the Ananda College A/L', () => {
-        expect(orderByStartDate(qualifications).map(({ id }) => id)).toEqual(['wsu-msc', 'kelaniya-bsc', 'ananda-al']);
+    it('come out newest start date first: the Ph.D., the postgraduate diploma, the B.Sc., then the diploma', () => {
+        expect(orderByStartDate(qualifications).map(({ id }) => id)).toEqual([
+            'wsu-phd',
+            'moratuwa-pgdip',
+            'ruhuna-bsc',
+            'idm-diploma',
+        ]);
     });
 
     it('each have their own anchor', () => {

@@ -2,32 +2,27 @@
 import type { Fact, Placeholder } from '../lib/placeholder';
 import type { FilterValue } from '../lib/filter';
 import type { AchievementId } from './achievement';
-import { AI_CYBERSEC_2021_PAPER_URL, AWN_CROPAI_SUNBURN_ARTICLE_URL } from './publication';
 import type { RoleId } from './role';
 import type { Technology } from './technology';
 
 /** A Project tag: the technology area a Project belongs to, never where the work was done. */
-export type ProjectTag =
-    'mobile' | 'ai-ml' | 'frontend' | 'backend' | 'cloud-devops' | 'security' | 'data' | 'developer-tools';
+export type ProjectTag = 'ai-ml' | 'computer-vision' | 'iot' | 'embedded' | 'web' | 'cloud';
 
 /** Every Project tag, in the order the filter offers them. */
 export const PROJECT_TAGS: readonly FilterValue<ProjectTag>[] = [
-    { id: 'mobile', label: 'Mobile' },
     { id: 'ai-ml', label: 'AI/ML' },
-    { id: 'frontend', label: 'Frontend' },
-    { id: 'backend', label: 'Backend' },
-    { id: 'cloud-devops', label: 'Cloud/DevOps' },
-    { id: 'security', label: 'Security' },
-    { id: 'data', label: 'Data' },
-    { id: 'developer-tools', label: 'Developer Tools' },
+    { id: 'computer-vision', label: 'Computer Vision' },
+    { id: 'iot', label: 'IoT' },
+    { id: 'embedded', label: 'Embedded' },
+    { id: 'web', label: 'Web' },
+    { id: 'cloud', label: 'Cloud' },
 ];
 
 /**
- * What a Project link leads to: the live Project, a store or marketplace listing, its source, or a paper, article or
- * video about it. A paper is a peer-reviewed publication; an article is any other write-up.
+ * What a Project link leads to: the live Project, its source, or a paper, article or video about it. A paper is a
+ * peer-reviewed publication; an article is any other write-up.
  */
-export type ProjectLinkKind =
-    'website' | 'play-store' | 'app-store' | 'marketplace' | 'source' | 'paper' | 'article' | 'video';
+export type ProjectLinkKind = 'website' | 'source' | 'paper' | 'article' | 'video';
 
 /**
  * Each Project link kind's label, saying what following it does, in the order a card lists them: from using the
@@ -35,9 +30,6 @@ export type ProjectLinkKind =
  */
 export const PROJECT_LINK_LABELS: Readonly<Record<ProjectLinkKind, string>> = {
     website: 'Visit Website',
-    'play-store': 'View on Google Play',
-    'app-store': 'View on App Store',
-    marketplace: 'View on Marketplace',
     source: 'View Source on GitHub',
     paper: 'Read Research Article',
     article: 'Read Article',
@@ -53,14 +45,13 @@ export interface ProjectLink {
 }
 
 /** A Project's Project type: where it was done, never how much of it the site's owner built. */
-export const PROJECT_KIND = { professional: 'professional', volunteer: 'volunteer', personal: 'personal' } as const;
+export const PROJECT_KIND = { researchEngineering: 'research-engineering', personal: 'personal' } as const;
 
 export type ProjectKind = (typeof PROJECT_KIND)[keyof typeof PROJECT_KIND];
 
 /** Each Project type's label. */
 export const PROJECT_KIND_LABELS: Readonly<Record<ProjectKind, string>> = {
-    professional: 'Professional',
-    volunteer: 'Volunteer',
+    'research-engineering': 'Research & Engineering',
     personal: 'Personal',
 };
 
@@ -72,16 +63,17 @@ export const PROJECT_KINDS: readonly FilterValue<ProjectKind>[] = Object.values(
 
 /** A Project, built by the site's owner in whole or in part. */
 export interface Project {
-    /** The card's anchor on the Projects page (for example `/projects#elixir`). */
+    /** The card's anchor on the Projects page (for example `/projects#chickpeaai`). */
     readonly id: string;
-    /** Professional or Volunteer for a Project done in a paid or volunteer Role; Personal for one done in none. */
+    /** Research & Engineering for a Project done in a Role; Personal for one done in none. */
     readonly kind: ProjectKind;
     readonly name: string;
-    /** Where it was done, for a Project done for an organisation rather than on the owner's own. */
-    readonly organisation?: string;
+    /** Where it was done, or who it was done with, for a Project not done on the owner's own. */
+    readonly organization?: string;
     readonly description: string;
     readonly tags: readonly ProjectTag[];
-    readonly techStack: Fact<readonly Technology[]>;
+    /** Left out where the CV names none. */
+    readonly techStack?: Fact<readonly Technology[]>;
     /** Empty for a Project with nothing public to link to; a Placeholder while the links are still unknown. */
     readonly links: readonly ProjectLink[] | Placeholder;
     /** The Role the Project was done in, linked from its card. */
@@ -90,213 +82,141 @@ export interface Project {
     readonly achievementId?: AchievementId;
 }
 
-// Order is set by hand, by impact: real users and measurable outcomes first, then outside recognition, then the
-// personal Projects from the old CV and LinkedIn.
+const WSU = 'Washington State University';
+
+// The research systems first, in the CV's order, then the CV's own Projects in its order.
 export const projects: readonly Project[] = [
     {
-        id: 'awn-cropai',
-        kind: PROJECT_KIND.professional,
-        name: 'AWN CropAI',
-        organisation: 'Washington State University',
+        id: 'wheat-phenotyping',
+        kind: PROJECT_KIND.researchEngineering,
+        name: 'IoT Multi-Modal Sensing System for Wheat Breeding',
+        organization: WSU,
         description:
-            'A mobile app that uses thermal imaging and computer vision to detect heat stress and quantify fruit ' +
-            'color in apple and grape crops. Reached over 470 downloads and received the 2026 ASABE AE50 Award for ' +
-            'outstanding innovation in agriculture.',
-        tags: ['mobile', 'ai-ml', 'backend'],
-        techStack: [
-            'Kotlin',
-            'Jetpack Compose',
-            'Swift',
-            'SwiftUI',
-            'FLIR Mobile SDKs',
-            'Python',
-            'FastAPI',
-            'PostgreSQL',
-            'pytest',
-            'Docker',
-            'NumPy',
-            'Pandas',
-            'OpenCV',
-            'PyTorch',
-        ],
-        links: [
-            { kind: 'play-store', url: 'https://play.google.com/store/apps/details?id=edu.wsu.weather.fst&hl=en_US' },
-            { kind: 'app-store', url: 'https://apps.apple.com/us/app/awn-cropai/id6744830192' },
-            {
-                kind: 'article',
-                label: 'Read Extension Article',
-                url: AWN_CROPAI_SUNBURN_ARTICLE_URL,
-            },
-            { kind: 'video', url: 'https://www.youtube.com/shorts/n_qBsEVDg2U' },
-        ],
+            'An IoT multi-modal sensing system integrated with lightweight deep learning models (YOLO, ' +
+            'MobileNetV2-DeepLabV3+ models) for continuous, high-throughput field phenotyping in wheat breeding ' +
+            'programs.',
+        tags: ['iot', 'ai-ml', 'computer-vision'],
+        links: [{ kind: 'website', url: 'https://wheat-lens.azurewebsites.net' }],
         roleId: 'wsu',
-        achievementId: 'ae50-2026',
     },
     {
-        id: 'asgardeo',
-        kind: PROJECT_KIND.professional,
-        name: 'Asgardeo & WSO2 IS',
-        organisation: 'WSO2',
+        id: 'lidar-potato-storage',
+        kind: PROJECT_KIND.researchEngineering,
+        name: 'LiDAR-Based Potato Storage Sensing System',
+        organization: WSU,
         description:
-            'An open-source identity and access management platform providing single sign-on, multi-factor ' +
-            'authentication, and support for OAuth 2.0, OpenID Connect, and SAML. Asgardeo is its SaaS ' +
-            'counterpart, delivering the same capabilities as a cloud service.',
-        tags: ['security', 'frontend', 'backend'],
-        techStack: [
-            'Java',
-            'TypeScript',
-            'React',
-            'Redux',
-            'Spring',
-            'OSGi',
-            'Azure',
-            'Jenkins',
-            'Docker',
-            'Kubernetes',
-        ],
-        links: [
-            { kind: 'website', label: 'View Product Page', url: 'https://wso2.com/identity-platform/' },
-            { kind: 'source', url: 'https://github.com/wso2/product-is' },
-        ],
-        roleId: 'wso2',
-    },
-    {
-        id: 'elixir',
-        kind: PROJECT_KIND.volunteer,
-        name: 'Elixir',
-        organisation: 'Lanka Software Foundation',
-        description:
-            'A medical donation matching platform developed with the Sri Lanka Red Cross to address critical ' +
-            'medicine shortages during the 2022 economic crisis. The platform facilitated nearly USD 1 million in aid.',
-        tags: ['frontend', 'backend'],
-        techStack: ['React', 'TypeScript', 'Ballerina', 'Choreo', 'Asgardeo'],
-        links: [
-            { kind: 'source', url: 'https://github.com/LSFLK-Archive/MedicinesforLK' },
-            {
-                kind: 'article',
-                label: 'Read News Article',
-                url: 'https://www.redcross.lk/news/sri-lanka-red-cross-societys-elixir-a-source-of-strength-to-the-health-sector-of-sri-lanka/',
-            },
-        ],
-        roleId: 'lsf',
-    },
-    {
-        id: 'e-pollbook',
-        kind: PROJECT_KIND.volunteer,
-        name: 'E-Pollbook',
-        organisation: 'Lanka Software Foundation',
-        description:
-            'A real-time voter turnout platform for the Election Commission of Sri Lanka, with live analytics such as ' +
-            'peak voting hours and turnout demographics. Piloted in the 2020 parliamentary election.',
-        tags: ['backend', 'data'],
-        techStack: ['Ballerina', 'Dart', 'MySQL', 'Grafana', 'Flutter'],
-        links: [{ kind: 'source', url: 'https://github.com/ECLK/epollbook' }],
-        roleId: 'lsf',
-    },
-    {
-        id: 'ntp',
-        kind: PROJECT_KIND.professional,
-        name: 'Next Gen Trading Platform',
-        organisation: 'DirectFN',
-        description:
-            'A front-to-back stock brokerage management platform built around a high-throughput order and ' +
-            'execution management system. It enables brokers to offer online and mobile trading to both retail and ' +
-            'institutional clients.',
-        tags: ['backend'],
-        techStack: ['Java EE', 'TypeScript', 'Angular', 'JBoss', 'Oracle Database', 'Infinispan', 'Cucumber'],
-        links: [],
-        roleId: 'directfn',
-    },
-    {
-        id: 'ballerina-sublime-text',
-        kind: PROJECT_KIND.personal,
-        name: 'Ballerina Plugin for Sublime Text 3',
-        description:
-            'A Sublime Text 3 plugin that brings syntax highlighting and autocompletion to the Ballerina programming ' +
-            'language. Published on Sublime Package Control for easy installation by the developer community.',
-        tags: ['developer-tools'],
-        techStack: ['Sublime Snippets'],
-        links: [
-            // Its Package Control listing, where the plugin is installed from.
-            {
-                kind: 'marketplace',
-                label: 'View on Package Control',
-                url: 'https://packagecontrol.io/packages/Ballerina',
-            },
-            { kind: 'source', url: 'https://github.com/nipunsampath/ballerina-syntax-for-sublime-text-3' },
-        ],
-    },
-    {
-        id: 'snowi',
-        kind: PROJECT_KIND.professional,
-        name: 'SNOWI',
-        organisation: 'Washington State University',
-        description:
-            'A computer vision system that measures snow depth from live weather station cameras. It replaces manual ' +
-            'snow stake readings, enabling continuous monitoring at remote sites without anyone on location.',
-        tags: ['ai-ml', 'backend'],
-        techStack: ['Python', 'OpenCV', 'Dramatiq', 'Redis', 'NumPy', 'FastAPI', 'PyTorch', 'AWS'],
+            'A LiDAR-based sensing system with a 3D point cloud processing pipeline for automated early detection of ' +
+            'potato diseases in commercial storage facilities, detecting all sinkages due to possible rot.',
+        tags: ['iot', 'computer-vision'],
         links: [],
         roleId: 'wsu',
     },
     {
-        id: 'api-security-engine',
-        kind: PROJECT_KIND.professional,
-        name: 'API Security Engine',
+        id: 'chickpeaai',
+        kind: PROJECT_KIND.researchEngineering,
+        name: 'ChickPeaAI',
+        organization: WSU,
         description:
-            'An anomaly detection prototype that runs alongside a web server and learns normal API traffic patterns ' +
-            'to detect DoS, DDoS, and token hijacking attacks. Published at AI-Cybersec 2021.',
-        tags: ['security', 'ai-ml', 'backend'],
-        techStack: ['Python', 'scikit-learn', 'Pandas', 'Flask'],
-        links: [{ kind: 'paper', url: AI_CYBERSEC_2021_PAPER_URL }],
-        roleId: 'wso2-intern',
+            'A computer vision-based system utilizing an automated ground robot for accurate chickpea pod detection ' +
+            'and trait extraction. [Ongoing]',
+        tags: ['computer-vision', 'ai-ml'],
+        links: [],
+        roleId: 'wsu',
     },
     {
-        id: 'vision',
-        kind: PROJECT_KIND.personal,
-        name: 'Vision',
+        id: 'tuber-ruler',
+        kind: PROJECT_KIND.researchEngineering,
+        name: 'Tuber Ruler App',
+        organization: WSU,
         description:
-            'An Android app that helps visually impaired people identify currency notes using computer vision. It ' +
-            'announces each note’s value aloud, giving users more independence and confidence during everyday ' +
-            'transactions.',
-        tags: ['mobile', 'ai-ml'],
-        techStack: ['Java', 'Android SDK', 'TensorFlow Lite'],
-        links: [{ kind: 'source', url: 'https://github.com/D-N-N/Vision' }],
+            'An Android application designed to measure the length-to-width ratio of potato tubers using image ' +
+            'processing and machine learning, for real-time potato sizing on the go.',
+        tags: ['computer-vision', 'ai-ml'],
+        links: [],
+        roleId: 'wsu',
     },
     {
-        id: 'ez-topup',
+        id: 'sleep-classification',
         kind: PROJECT_KIND.personal,
-        name: 'eZ-TopUp',
+        name: 'Sleep Classification Using XeThru Sensor',
+        organization: 'Novelda AS',
         description:
-            'An Android app that tops up a mobile account by scanning a recharge card with the phone’s camera. It ' +
-            'reads the card’s PIN using text recognition and applies the recharge automatically, with no manual ' +
-            'typing needed.',
-        tags: ['mobile'],
-        techStack: ['Java', 'Android SDK'],
-        links: [{ kind: 'source', url: 'https://github.com/nipunsampath/eZ-TopUp' }],
+            'Partnering with Novelda AS in Norway, this undergraduate project aimed to improve sleep disorder ' +
+            'detection by accurately classifying respiration and movement signals in different sleep stages.',
+        tags: ['ai-ml', 'embedded'],
+        techStack: ['Python', 'C++', 'ESP32', 'Raspberry Pi'],
+        links: [],
     },
     {
-        id: 'ai-snake',
+        id: 'maritime-surveillance',
         kind: PROJECT_KIND.personal,
-        name: 'AI Snake',
+        name: 'EO/IR Based Maritime Surveillance System',
+        organization: 'Telecommunications Regulatory Commission of Sri Lanka',
         description:
-            'A bot that learns to play the classic Snake game using supervised machine learning. It generates its ' +
-            'own training data from random moves, labeling each by whether it brings the snake closer to the food, ' +
-            'then trains a model to choose the best move.',
-        tags: ['ai-ml'],
-        techStack: ['Python', 'PyGame', 'TensorFlow', 'NumPy'],
-        links: [{ kind: 'source', url: 'https://github.com/nipunsampath/AI_Snake' }],
+            'This project supports maritime surveillance in detecting violations of maritime policies such as ' +
+            'maritime security, fisheries control, and smuggling by effectively identifying objects on the ocean ' +
+            'surface.',
+        tags: ['computer-vision', 'ai-ml', 'cloud'],
+        techStack: ['Python', 'AWS SageMaker'],
+        links: [],
     },
     {
-        id: 'the-fob',
+        id: 'fingerprint-attendance',
         kind: PROJECT_KIND.personal,
-        name: 'The Fob',
+        name: 'Fingerprint Attendance Marking System',
         description:
-            'An Android password manager, in English and Sinhala, that keeps passwords, credit card details and ' +
-            'other sensitive information in a database encrypted with 256-bit AES. It fills in passwords ' +
-            'automatically, so users no longer have to remember them.',
-        tags: ['mobile', 'security'],
-        techStack: ['Java', 'Android SDK', 'SQLCipher'],
-        links: [{ kind: 'source', url: 'https://github.com/Ha5h-Code/The-Fob' }],
+            'A fingerprint-based attendance tracking system for universities, allowing easy and accurate tracking ' +
+            'with real-time access for both lecturers and students.',
+        tags: ['embedded', 'web'],
+        techStack: ['PHP', 'HTML', 'JavaScript', 'Bootstrap', 'AJAX', 'Arduino'],
+        links: [],
+    },
+    {
+        id: 'drug-injector',
+        kind: PROJECT_KIND.personal,
+        name: 'Automatic Drug Injector',
+        description:
+            'An automatic drug injection device with a syringe for patients requiring continuous low-dose medication ' +
+            'treatment over a certain period of time.',
+        tags: ['embedded'],
+        techStack: ['Arduino', 'C++'],
+        links: [],
+    },
+    {
+        id: 'drowsiness-detector',
+        kind: PROJECT_KIND.personal,
+        name: 'Drowsiness Detector',
+        description:
+            'A drowsiness detection system for drivers to prevent accidents. Drowsiness is detected by calculating ' +
+            'the eye-aspect ratio, then alerts the driver when the eye-aspect ratio is low.',
+        tags: ['computer-vision'],
+        techStack: ['Python', 'OpenCV', 'NumPy'],
+        links: [],
+    },
+    {
+        id: 'distributed-content-search',
+        kind: PROJECT_KIND.personal,
+        name: 'Distributed Content Searching Network',
+        description:
+            'A distributed file-searching network utilizing an unstructured peer-to-peer Gnutella network. Upon file ' +
+            'request initiation, the file is searched via query flooding until the file is found. The search result ' +
+            'is then sent back to the requesting peer, and if multiple peers have the file, it selects one to ' +
+            'receive it.',
+        tags: ['cloud'],
+        techStack: ['Java', 'Amazon EC2'],
+        links: [],
+    },
+    {
+        id: 'stockbot',
+        kind: PROJECT_KIND.personal,
+        name: 'StockBot: Stock Market Analysis Solution',
+        description:
+            'An automated solution for the stock market investors to take better investment decisions through the ' +
+            'analysis of technical indicators such as MACD, RSI, and Bollinger Bands. Investors can subscribe to ' +
+            'companies of their choice, and receive technical indicator updates directly in their Twitter inbox via ' +
+            'a Twitter chatbot. This project utilises SaaS applications of AWS.',
+        tags: ['cloud', 'web'],
+        techStack: ['AWS Lambda', 'Amazon API Gateway', 'Auth0', 'Alpha Vantage API'],
+        links: [],
     },
 ];

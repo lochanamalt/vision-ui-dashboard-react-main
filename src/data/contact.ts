@@ -1,4 +1,5 @@
-// Ways to reach or follow me: from the Resume, plus Medium and Stack Overflow, which I supplied.
+// Ways to reach or follow me, as the CV lists them.
+import { placeholder } from '../lib/placeholder';
 
 /** A link with the text that names it. */
 export interface Link {
@@ -6,11 +7,11 @@ export interface Link {
     readonly url: string;
 }
 
-export type ContactLinkKind = 'email' | 'linkedin' | 'github' | 'medium' | 'stack-overflow';
+export type ContactLinkKind = 'email' | 'linkedin' | 'github';
 
 /**
  * The places that show only some Contact links: the Profile actions, and the Contact Section, which keeps to the
- * Resume's own links.
+ * CV's own links.
  */
 export type ContactLinkPlacement = 'profile-actions' | 'contact-section';
 
@@ -23,7 +24,7 @@ export interface ContactLink extends Link {
     readonly placements: readonly ContactLinkPlacement[];
 }
 
-export const EMAIL_ADDRESS = 'nipunsampath@gmail.com';
+export const EMAIL_ADDRESS = 'lochana.marasingha@wsu.edu';
 
 /** In the order they are shown, in the side panel, the Contact Section and as Profile actions. */
 export const contactLinks: readonly ContactLink[] = [
@@ -37,42 +38,28 @@ export const contactLinks: readonly ContactLink[] = [
     {
         kind: 'linkedin',
         label: 'LinkedIn',
-        url: 'https://www.linkedin.com/in/nipun-sampath',
-        handle: 'nipun-sampath',
+        url: 'https://www.linkedin.com/in/lochana-marasinghe',
+        handle: 'lochana-marasinghe',
         placements: ['profile-actions', 'contact-section'],
     },
     {
         kind: 'github',
         label: 'GitHub',
-        url: 'https://github.com/nipunsampath',
-        handle: 'nipunsampath',
+        url: 'https://github.com/lochanamalt',
+        handle: 'lochanamalt',
         placements: ['profile-actions', 'contact-section'],
-    },
-    {
-        kind: 'medium',
-        label: 'Medium',
-        url: 'https://medium.com/@nipunsampath',
-        handle: '@nipunsampath',
-        placements: [],
-    },
-    {
-        kind: 'stack-overflow',
-        label: 'Stack Overflow',
-        url: 'https://stackoverflow.com/users/7992142/nipun-thennakoon',
-        handle: 'nipun-thennakoon',
-        placements: ['profile-actions'],
     },
 ];
 
 /** Leads the Contact Section, above the Contact links. */
 export const CONTACT_INTRO =
-    'I’m actively exploring full-time roles in AgTech and would love to connect. Send me a message here or reach out ' +
-    'through any of the links below.';
+    'I’d be glad to hear about research collaborations, agricultural technology, or anything on this site. Send me a ' +
+    'message here or reach out through the links below.';
 
 /** What the Contact form sends to Web3Forms besides the sender's own fields. */
 export const CONTACT_FORM_SETTINGS = {
-    // Committed on purpose: Web3Forms designs the key to be public, as every visitor's browser sends it (ADR-0003).
-    accessKey: '1fe0eda7-001b-4b03-bfd3-afa3f030ad42',
+    // Web3Forms designs the key to be public, as every visitor's browser sends it (ADR-0002).
+    accessKey: placeholder('Web3Forms access key for Lochana’s inbox'),
     // A fixed subject and sender name, so every message is easy to filter in the inbox.
     subject: 'Personal site: new message',
     fromName: 'Personal site',

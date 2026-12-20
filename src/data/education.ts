@@ -1,12 +1,12 @@
 // The qualifications on the Education timeline.
-import type { DateRange } from '../lib/dateRange';
+import { PRESENT, type DateRange } from '../lib/dateRange';
 import type { Fact } from '../lib/placeholder';
 
 /**
  * Each qualification's anchor on the Education page, which other Sections can link to (for example
- * `/education#wsu-msc`).
+ * `/education#wsu-phd`).
  */
-export type QualificationId = 'wsu-msc' | 'kelaniya-bsc' | 'ananda-al';
+export type QualificationId = 'wsu-phd' | 'moratuwa-pgdip' | 'ruhuna-bsc' | 'idm-diploma';
 
 /** A degree or school qualification I studied for. */
 export interface Qualification {
@@ -16,38 +16,40 @@ export interface Qualification {
     readonly location: Fact;
     /** The timeline orders qualifications by these, newest start first, so the order below does not matter. */
     readonly dates: DateRange;
-    /** One line about it, such as the final grade or the subjects, worded as the source material words it. */
-    readonly detail: Fact;
-    /** The title of the thesis written for it, where it has one. */
-    readonly thesis?: string;
+    /** One line about it, such as the grade, worded as the CV words it; left out where the CV gives none. */
+    readonly detail?: Fact;
 }
 
 export const qualifications: readonly Qualification[] = [
     {
-        id: 'wsu-msc',
-        title: 'M.S. in Biological and Agricultural Engineering',
-        institution: 'Washington State University',
-        location: 'Pullman, WA',
-        dates: { start: { year: 2024, month: 5 }, end: { year: 2026, month: 12 } },
-        detail: 'GPA: 3.77/4.00',
-        thesis:
-            'Spectral and Thermal Imaging with Machine Learning for Biotic and Abiotic Stress Monitoring in Apple ' +
-            'and Grape Production',
+        id: 'wsu-phd',
+        title: 'Ph.D. in Biological and Agricultural Engineering - Agricultural Automation',
+        institution: 'Washington State University (WSU)',
+        location: 'Pullman, WA, USA',
+        dates: { start: { year: 2024, month: 1 }, end: PRESENT },
+        detail: 'CGPA: 4.00/4.00',
     },
     {
-        id: 'kelaniya-bsc',
-        title: 'B.Sc. (Hons.) in Software Engineering',
-        institution: 'University of Kelaniya',
-        location: 'Colombo, Sri Lanka',
-        dates: { start: { year: 2017, month: 3 }, end: { year: 2021, month: 3 } },
-        detail: 'GPA: 3.90/4.00 (First Class)',
+        id: 'moratuwa-pgdip',
+        title: 'Postgraduate Diploma in Computer Science',
+        institution: 'University of Moratuwa',
+        location: 'Sri Lanka',
+        dates: { start: { year: 2021, month: 1 }, end: { year: 2022, month: 8 } },
+        detail: 'OGPA: 3.75/4.20',
     },
     {
-        id: 'ananda-al',
-        title: 'General Certificate of Education (Advanced Level)',
-        institution: 'Ananda College',
-        location: 'Chilaw, Sri Lanka',
-        dates: { start: { year: 2012, month: 2 }, end: { year: 2015, month: 8 } },
-        detail: 'Physical Science Stream',
+        id: 'ruhuna-bsc',
+        title: 'B.Sc.(Hons) in Electrical and Information Engineering',
+        institution: 'University of Ruhuna',
+        location: 'Sri Lanka',
+        dates: { start: { year: 2016, month: 1 }, end: { year: 2020, month: 3 } },
+        detail: 'OGPA: 3.64/4.00',
+    },
+    {
+        id: 'idm-diploma',
+        title: 'Diploma in Software Engineering',
+        institution: 'IDM Achievers International Campus',
+        location: 'Sri Lanka',
+        dates: { start: { year: 2015, month: 2 }, end: { year: 2015, month: 12 } },
     },
 ];

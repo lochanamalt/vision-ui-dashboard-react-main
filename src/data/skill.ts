@@ -1,29 +1,46 @@
-/** One category of the Resume's Technical Skills, such as "Languages". */
+/** One category of the CV's Skills, such as "Programming Languages". */
 export interface SkillCategory {
     readonly name: string;
-    /** Each skill's name, in the Resume's order. */
+    /** Each skill's name, in the CV's order. */
     readonly skills: readonly string[];
 }
 
 export const skillCategories = [
-    { name: 'Languages', skills: ['Python', 'TypeScript', 'JavaScript', 'Java', 'Kotlin', 'Swift', 'Dart', 'SQL'] },
     {
-        name: 'Backend',
-        skills: ['FastAPI', 'Flask', 'Spring', 'Java EE', 'Node.js', 'SAML', 'OAuth 2.0', 'OpenID Connect'],
+        name: 'Machine Learning & Data',
+        skills: ['PyTorch', 'scikit-learn', 'NumPy', 'Pandas', 'OpenCV', 'Open3D', 'CloudCompare', 'QGIS'],
     },
-    { name: 'Frontend', skills: ['React', 'Redux', 'Angular', 'HTML', 'CSS', 'Astro'] },
-    { name: 'Mobile', skills: ['Android', 'Jetpack Compose', 'iOS', 'SwiftUI', 'Flutter'] },
     {
-        name: 'ML & Computer Vision',
-        skills: ['PyTorch', 'OpenCV', 'TensorFlow', 'scikit-learn', 'NumPy', 'Pandas'],
+        name: 'Sensor Fusion & Hardware',
+        skills: [
+            'LiDAR Lite optical distance measurement sensor',
+            'Thermal Cameras (FLIR, MLX90640)',
+            'Raspberry Pi RGB and NoIR camera modules',
+            'Raspberry Pi',
+            'Arduino',
+            'ESP32',
+        ],
     },
-    { name: 'Databases', skills: ['PostgreSQL', 'MySQL', 'Oracle Database', 'Redis'] },
+    { name: 'Programming Languages', skills: ['Python', 'R', 'Java', 'C++', 'TypeScript', 'JavaScript'] },
     {
-        name: 'Cloud & DevOps',
-        skills: ['Google Cloud', 'AWS', 'Azure', 'Docker', 'Kubernetes', 'Jenkins', 'Git', 'GitHub Actions', 'Grafana'],
+        name: 'Cloud Native',
+        skills: ['Microsoft Azure', 'Google Cloud Platform', 'Amazon Web Services', 'Docker'],
     },
-    { name: 'Testing', skills: ['pytest', 'JUnit', 'Mockito', 'TestNG', 'Cypress', 'Cucumber', 'JMeter'] },
-    { name: 'AI Agents & Tooling', skills: ['Claude Code', 'GitHub Copilot', 'OpenAI Codex', 'JetBrains Air', 'MCP'] },
+    { name: 'Version Controlling', skills: ['Git', 'GitHub', 'GitLab'] },
+    { name: 'Databases', skills: ['MySQL', 'InfluxDB', 'Redis', 'Neo4j', 'Elasticsearch'] },
+    {
+        name: 'Concepts',
+        skills: [
+            'OOP',
+            'SOLID principles',
+            'Agile',
+            'Data Structures and Algorithms',
+            'Design Patterns',
+            'ACID',
+            'RESTful API',
+        ],
+    },
+    { name: 'Licenses', skills: ['FAA Part 107 Certified Remote Pilot'] },
 ] as const satisfies readonly SkillCategory[];
 
 /** The id of a category's card on the Skills page, which links and the site search point at. */

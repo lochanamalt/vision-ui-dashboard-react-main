@@ -1,13 +1,12 @@
 // Identity and the Profile's content.
 import type { ImageMetadata } from 'astro';
-import photoPortrait from '../assets/photo-portrait.jpg';
-import photoSquare from '../assets/photo-square.jpg';
+import photo from '../assets/photo.png';
 import type { SectionId } from '../lib/sections';
 import type { AchievementId } from './achievement';
 
 /** The Photo, in the two crops the Personal site shows. */
 export interface Photo {
-    /** 4:5, keeping the mountain behind me; shown on Profile. */
+    /** 4:5; shown on Profile. */
     readonly portrait: ImageMetadata;
     /** Head and shoulders; shown in the side panel on every Section. */
     readonly square: ImageMetadata;
@@ -15,8 +14,8 @@ export interface Photo {
     readonly description: string;
 }
 
-/** The kinds of software I build, named in the headline in this order. */
-export const FOCUS_AREAS = ['Full-Stack', 'Mobile', 'Computer Vision'] as const;
+/** The fields I work in, named in the headline in this order. */
+export const FOCUS_AREAS = ['Agricultural Automation', 'IoT', 'Computer Vision'] as const;
 
 export type FocusArea = (typeof FOCUS_AREAS)[number];
 
@@ -24,12 +23,12 @@ export interface Identity {
     readonly name: string;
     /** Shown in place of the name where it does not fit, as in the Top Navigation Bar on narrow phones. */
     readonly initials: string;
-    /** The job title the headline opens with; the side panel shows it alone, followed by the Focus area icons. */
+    /** The title the headline opens with; the side panel shows it alone, followed by the Focus area icons. */
     readonly jobTitle: string;
     readonly headline: string;
-    /** How author lists name my name, so Publications can pick it out. */
-    readonly citationName: string;
-    readonly resumePath: string;
+    /** How author lists name me, so Publications and Presentations can pick out each form the CV uses. */
+    readonly citationNames: readonly string[];
+    readonly cvPath: string;
     readonly photo: Photo;
 }
 
@@ -45,41 +44,39 @@ export type Highlight = {
     | { readonly section: 'achievements'; readonly achievement: AchievementId }
 );
 
-const jobTitle = 'Software Engineer';
+const jobTitle = 'PhD Candidate';
 
 export const identity: Identity = {
-    name: 'Nipun Thennakoon',
-    initials: 'NT',
+    name: 'Lochana Marasinghe',
+    initials: 'LM',
     jobTitle,
     headline: `${jobTitle} | ${FOCUS_AREAS.join(' · ')}`,
-    citationName: 'N. Thennakoon',
-    resumePath: '/Nipun_Thennakoon_Resume.pdf',
+    citationNames: ['Marasinghe, L.T.', 'Marasinghe, L.', 'Lochana Marasinghe'],
+    cvPath: '/Lochana_Academic_CV.pdf',
     photo: {
-        portrait: photoPortrait,
-        square: photoSquare,
-        description: 'Nipun Thennakoon sitting on a rocky ridge in front of Mount Rainier',
+        // One square picture serves both crops until a portrait one is supplied.
+        portrait: photo,
+        square: photo,
+        description: 'Lochana Marasinghe smiling, in front of a softly blurred hallway',
     },
 };
 
 export const summary =
-    'I design and ship full-stack, mobile and computer vision software with Python, TypeScript, Java, Kotlin and ' +
-    'Swift. My latest, AWN CropAI, is an award-winning mobile app that uses thermal imaging and computer vision to ' +
-    'help apple and grape growers in the U.S. spot heat stress early and protect their crops.';
+    'I build IoT sensing and computer vision systems that help breeders and growers monitor crops in the field and ' +
+    'in storage. As a PhD candidate in the Phenomics Lab at Washington State University, I deployed lightweight deep ' +
+    'learning models on field camera networks for wheat breeding and a LiDAR system for early detection of potato ' +
+    'rot in commercial storage.';
 
 export const highlights: readonly Highlight[] = [
     {
-        title: '4+ years',
+        title: '3 years in industry',
         description:
-            'Building production software, from enterprise identity platforms and trading systems to mobile ' +
-            'computer vision.',
+            'Building production web software as a software engineer before moving into agricultural research.',
         section: 'experience',
     },
     {
-        title: 'ASABE AE50 Award – 2026',
-        description:
-            'Awarded by the American Society of Agricultural and Biological Engineers for AWN CropAI, one of the ' +
-            "year's top innovations in agriculture.",
-        section: 'achievements',
-        achievement: 'ae50-2026',
+        title: '4.00 CGPA',
+        description: 'In a Ph.D. in Biological and Agricultural Engineering at Washington State University.',
+        section: 'education',
     },
 ];

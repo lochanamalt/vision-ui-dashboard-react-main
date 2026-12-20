@@ -17,27 +17,12 @@ describe('TECH_STACK_LOGOS', () => {
     });
 
     it('draws the technologies no skill supplies in their brand colors', () => {
-        expect(TECH_STACK_LOGOS.Choreo).toHaveProperty('brandColor', '#535CEB');
-        expect(TECH_STACK_LOGOS['FLIR Mobile SDKs']).toHaveProperty('brandColor', '#000000');
-        expect(TECH_STACK_LOGOS.Groovy).toHaveProperty('brandColor', '#4298B8');
-        expect(TECH_STACK_LOGOS.Infinispan).toHaveProperty('brandColor', '#599FC6');
-        expect(TECH_STACK_LOGOS.JBoss).toHaveProperty('brandColor', '#EE0000');
+        expect(TECH_STACK_LOGOS['Spring Boot']).toHaveProperty('brandColor', '#6DB33F');
+        expect(TECH_STACK_LOGOS.PHP).toHaveProperty('brandColor', '#777BB4');
+        expect(TECH_STACK_LOGOS['AWS Lambda']).toHaveProperty('brandColor', '#ff9900');
     });
 
-    // Each has black that would disappear on a dark theme chip, so that theme has a copy with it in white.
-    it.each(['Asgardeo', 'Dramatiq'] as const)(
-        'draws %s as artwork, with its own copy for the dark theme',
-        (technology) => {
-            expect(TECH_STACK_LOGOS[technology]).toHaveProperty('artwork');
-            expect(TECH_STACK_LOGOS[technology]).toHaveProperty('darkArtwork');
-        },
-    );
-
-    it.each(['OSGi', 'PyGame', 'SQLCipher'] as const)(
-        'draws %s as artwork in its own colours, with no copy for the dark theme',
-        (technology) => {
-            expect(TECH_STACK_LOGOS[technology]).toHaveProperty('artwork');
-            expect(TECH_STACK_LOGOS[technology]).not.toHaveProperty('darkArtwork');
-        },
-    );
+    it.each(['AJAX', 'Alpha Vantage API'] as const)('draws %s as a generic symbol in the accent', (technology) => {
+        expect(TECH_STACK_LOGOS[technology]).not.toHaveProperty('brandColor');
+    });
 });

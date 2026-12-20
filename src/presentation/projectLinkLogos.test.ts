@@ -16,8 +16,7 @@ describe('PROJECT_LINK_LOGOS', () => {
         ).toBeGreaterThanOrEqual(MIN_GRAPHIC_CONTRAST);
     });
 
-    it('draws the App Store, Source and Video links in their brand colours', () => {
-        expect(PROJECT_LINK_LOGOS['app-store']).toHaveProperty('brandColor', '#000000');
+    it('draws the Source and Video links in their brand colours', () => {
         expect(PROJECT_LINK_LOGOS.source).toHaveProperty('brandColor', '#181717');
         expect(PROJECT_LINK_LOGOS.video).toHaveProperty('brandColor', '#FF0000');
     });

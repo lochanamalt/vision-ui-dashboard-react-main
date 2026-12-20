@@ -12,8 +12,8 @@ interface Props {
 }
 
 const { publication } = Astro.props;
-const { authors, title, tags, venue, year, url } = publication;
-const tagValues = pickItemValues(PUBLICATION_TAGS, tags);
+const { authors, title, status, venue, year, url } = publication;
+const tagValues = pickItemValues(PUBLICATION_TAGS, [status]);
 ---
 
 <li class="publication" {...formatItemAttributes(formatPublicationFilterValues(publication))}>
@@ -35,17 +35,19 @@ const tagValues = pickItemValues(PUBLICATION_TAGS, tags);
             <PlaceholderMark placeholder={authors} />
         ) : (
             <p class="authors">
-                {punctuateAuthors(authors, identity.citationName).map(({ name, trailingPunctuation, isNipun }) => (
+                {punctuateAuthors(authors, identity.citationNames).map(({ name, trailingPunctuation, isOwner }) => (
                     <>
-                        {isNipun ? <strong>{name}</strong> : name}
+                        {isOwner ? <strong>{name}</strong> : name}
                         {trailingPunctuation}
                     </>
                 ))}
             </p>
         )}
-        <p class="venue">
-            <cite>{venue}</cite>
-        </p>
+        {venue && (
+            <p class="venue">
+                <cite>{venue}</cite>
+            </p>
+        )}
         <ul class="tags" aria-label="Tags">
             {tagValues.map(({ label }) => (
                 <li class="tag">{label}</li>

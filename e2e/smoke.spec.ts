@@ -1169,7 +1169,7 @@ test.describe('Projects', () => {
         await expect(findProjectCards(page).getByText('Contributor')).toHaveCount(0);
     });
 
-    test('names the organisation a Project was done at', async ({ page }) => {
+    test('names the organization a Project was done at', async ({ page }) => {
         await page.goto('/projects');
 
         await expect(

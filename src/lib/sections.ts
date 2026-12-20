@@ -1,5 +1,14 @@
 export type SectionId =
-    'profile' | 'experience' | 'projects' | 'achievements' | 'publications' | 'skills' | 'education' | 'contact';
+    | 'profile'
+    | 'experience'
+    | 'publications'
+    | 'presentations'
+    | 'projects'
+    | 'achievements'
+    | 'service'
+    | 'skills'
+    | 'education'
+    | 'contact';
 
 export interface Section {
     readonly id: SectionId;
@@ -13,9 +22,11 @@ export interface Section {
 export const SECTIONS: readonly Section[] = [
     { id: 'profile', label: 'Profile', path: '/', isPublished: true },
     { id: 'experience', label: 'Experience', path: '/experience', isPublished: true },
+    { id: 'publications', label: 'Publications', path: '/publications', isPublished: true },
+    { id: 'presentations', label: 'Presentations', path: '/presentations', isPublished: true },
     { id: 'projects', label: 'Projects', path: '/projects', isPublished: true },
     { id: 'achievements', label: 'Achievements', path: '/achievements', isPublished: true },
-    { id: 'publications', label: 'Publications', path: '/publications', isPublished: true },
+    { id: 'service', label: 'Service', path: '/service', isPublished: true },
     { id: 'skills', label: 'Skills', path: '/skills', isPublished: true },
     { id: 'education', label: 'Education', path: '/education', isPublished: true },
     { id: 'contact', label: 'Contact', path: '/contact', isPublished: true },

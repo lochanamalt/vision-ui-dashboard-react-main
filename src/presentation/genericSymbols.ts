@@ -16,3 +16,17 @@ export const COMPUTER_VISION_SYMBOL: IconShape = {
         '0 3 1.5 1.5 0 1 0 0-3z',
     isStroked: true,
 };
+
+/** A sprout: two leaves on a stem rising from the soil line. */
+export const SPROUT_SYMBOL: IconShape = {
+    path: 'M12 20v-8M12 12c0-3.5-2.5-6-7-6 0 3.5 2.5 6 7 6zM12 14c0-3 2-5 6-5 0 3-2 5-6 5zM6 20h12',
+    isStroked: true,
+};
+
+/** Connected nodes: a hub linked to three devices. */
+export const IOT_SYMBOL: IconShape = {
+    path:
+        'M12 10a2 2 0 1 0 0 4 2 2 0 1 0 0-4zM5 3a2 2 0 1 0 0 4 2 2 0 1 0 0-4zM19 3a2 2 0 1 0 0 4 2 2 0 1 0 0-4z' +
+        'M12 17a2 2 0 1 0 0 4 2 2 0 1 0 0-4zM6.5 6.5l4 4M17.5 6.5l-4 4M12 14v3',
+    isStroked: true,
+};

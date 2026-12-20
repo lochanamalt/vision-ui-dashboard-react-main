@@ -12,8 +12,8 @@ export interface LabelledProjectLink {
 const LINK_KIND_ORDER = Object.keys(PROJECT_LINK_LABELS) as ProjectLinkKind[];
 
 /**
- * Names each Project link by its own label or else its kind's, in the same order on every card: the website, stores and marketplaces, then the source, then
- * papers, articles and videos.
+ * Names each Project link by its own label or else its kind's, in the same order on every card: the website, then the
+ * source, then papers, articles and videos.
  */
 export const labelProjectLinks = (links: readonly ProjectLink[]): LabelledProjectLink[] =>
     [...links]

@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { achievements } from '../data/achievement';
 import { qualifications } from '../data/education';
+import { presentations } from '../data/presentation';
 import { projects } from '../data/project';
 import { publications } from '../data/publication';
 import { roles } from '../data/role';
+import { serviceActivities } from '../data/service';
 import { skillCategories } from '../data/skill';
 import { placeholder } from './placeholder';
 import { searchEntries } from './search';
@@ -13,9 +15,11 @@ import { findPublishedSections } from './sections';
 const EMPTY_CONTENT: SearchableContent = {
     sections: [],
     roles: [],
+    publications: [],
+    presentations: [],
     projects: [],
     achievements: [],
-    publications: [],
+    serviceActivities: [],
     qualifications: [],
     skillCategories: [],
 };
@@ -29,11 +33,11 @@ describe('buildSearchIndex', () => {
     });
 
     it('links each Project to its card and finds it by its tech stack', () => {
-        const [project] = projects;
+        const project = projects.find(({ id }) => id === 'drowsiness-detector')!;
         const [entry] = buildSearchIndex({ ...EMPTY_CONTENT, projects: [project] });
 
         expect(entry).toMatchObject({ title: project.name, kind: 'Project', href: `/projects#${project.id}` });
-        expect(entry.keywords).toEqual(expect.arrayContaining(['Kotlin']));
+        expect(entry.keywords).toEqual(expect.arrayContaining(['OpenCV']));
     });
 
     it('links each Role, Achievement and qualification to its anchor', () => {
@@ -57,8 +61,8 @@ describe('buildSearchIndex', () => {
         expect(index[0]).toMatchObject({
             title: skillCategories[0].skills[0],
             kind: 'Skill',
-            context: 'Languages',
-            href: '/skills#skills-languages',
+            context: 'Machine Learning & Data',
+            href: '/skills#skills-machine-learning-data',
         });
         expect(index).toHaveLength(skillCategories[0].skills.length);
     });
@@ -69,11 +73,24 @@ describe('buildSearchIndex', () => {
         expect(entry).toMatchObject({ kind: 'Publication', href: '/publications' });
     });
 
+    it('links Presentations and Service activities to their pages, as they have no anchors', () => {
+        const index = buildSearchIndex({
+            ...EMPTY_CONTENT,
+            presentations: [presentations[0]],
+            serviceActivities: [serviceActivities[0]],
+        });
+
+        expect(index.map(({ kind, href }) => [kind, href])).toEqual([
+            ['Presentation', '/presentations'],
+            ['Service', '/service'],
+        ]);
+    });
+
     it('never lets a Placeholder be found', () => {
         const index = buildSearchIndex({
             ...EMPTY_CONTENT,
             publications: [{ ...publications[0], title: placeholder('Paper title') }],
-            projects: [{ ...projects[0], techStack: placeholder('Tech stack') }],
+            projects: [{ ...projects[4], techStack: placeholder('Tech stack') }],
         });
 
         expect(index.map((entry) => entry.kind)).toEqual(['Project']);
@@ -88,6 +105,8 @@ describe('buildSearchIndex', () => {
         expect(findFirstTitle('job')).toBe('Experience');
         expect(findFirstTitle('papers')).toBe('Publications');
         expect(findFirstTitle('awards')).toBe('Achievements');
+        expect(findFirstTitle('posters')).toBe('Presentations');
+        expect(findFirstTitle('leadership')).toBe('Service');
         expect(findFirstTitle('degree')).toBe('Education');
         expect(findFirstTitle('email')).toBe('Contact');
     });
@@ -104,11 +123,11 @@ describe('buildSearchIndex', () => {
     it('finds content by the abbreviation or the full name of a term', () => {
         const index = buildSearchIndex({
             ...EMPTY_CONTENT,
-            skillCategories: [{ name: 'Fields', skills: ['Machine Learning', 'CV'] }],
+            skillCategories: [{ name: 'Fields', skills: ['Machine Learning', 'AI'] }],
         });
 
         expect(searchEntries(index, 'ml').map((entry) => entry.title)).toEqual(['Machine Learning']);
-        expect(searchEntries(index, 'computer vision').map((entry) => entry.title)).toEqual(['CV']);
+        expect(searchEntries(index, 'artificial intelligence').map((entry) => entry.title)).toEqual(['AI']);
     });
 
     it('covers every Section’s content by default', () => {
@@ -117,9 +136,11 @@ describe('buildSearchIndex', () => {
         expect([...kinds]).toEqual([
             'Section',
             'Experience',
+            'Publication',
+            'Presentation',
             'Project',
             'Achievement',
-            'Publication',
+            'Service',
             'Skill',
             'Education',
         ]);

@@ -1,43 +1,21 @@
 ---
 import AchievementEntry from '../components/AchievementEntry.astro';
-import { achievements, isCertification } from '../data/achievement';
+import { achievements } from '../data/achievement';
 import { identity } from '../data/profile';
 import SiteLayout from '../layouts/SiteLayout.astro';
-
-const groups = [
-    {
-        id: 'awards',
-        heading: 'Awards and competitions',
-        // Newest first, so their order means something.
-        List: 'ol',
-        entries: achievements.filter((achievement) => !isCertification(achievement)),
-    },
-    {
-        id: 'certifications',
-        heading: 'Certifications',
-        // Undated, so their order is only the Resume's.
-        List: 'ul',
-        entries: achievements.filter(isCertification),
-    },
-];
 ---
 
 <SiteLayout
     title={`Achievements · ${identity.name}`}
-    description={`${identity.name}’s awards, competition results and certifications, each with its issuer and year.`}
+    description={`${identity.name}’s competition results, each with where it was held and its year.`}
     section="achievements"
 >
     <h1>Achievements</h1>
-    {groups.map(({ id, heading, List, entries }) => (
-        <section aria-labelledby={`${id}-heading`}>
-            <h2 id={`${id}-heading`}>{heading}</h2>
-            <List aria-labelledby={`${id}-heading`}>
-                {entries.map((achievement) => (
-                    <AchievementEntry achievement={achievement} />
-                ))}
-            </List>
-        </section>
-    ))}
+    <ol aria-label="Achievements">
+        {achievements.map((achievement) => (
+            <AchievementEntry achievement={achievement} />
+        ))}
+    </ol>
 </SiteLayout>
 
 <style>
@@ -45,18 +23,7 @@ const groups = [
         margin: 0.25rem 0 2rem;
         font-size: clamp(2rem, 5vw, 3rem);
     }
-    section + section {
-        margin-top: 3rem;
-    }
-    h2 {
-        margin: 0 0 0.5rem;
-        color: var(--accent-strong);
-        font: var(--font-label);
-        text-transform: uppercase;
-        letter-spacing: 0.08em;
-    }
-    ol,
-    ul {
+    ol {
         margin: 0;
         padding: 0;
         list-style: none;

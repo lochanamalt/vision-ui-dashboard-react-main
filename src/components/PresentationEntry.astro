@@ -1,0 +1,77 @@
+---
+// One Presentation: its kind, title, authors and where it was given, with its year in a column of its own.
+import { identity } from '../data/profile';
+import { PRESENTATION_KIND_LABELS, type Presentation } from '../data/presentation';
+import Badge from './Badge.astro';
+
+interface Props {
+    presentation: Presentation;
+}
+
+const { kind, authors, title, event, year } = Astro.props.presentation;
+const AUTHOR_SEPARATOR = ', ';
+---
+
+<li class="presentation">
+    <div class="details">
+        <Badge label={PRESENTATION_KIND_LABELS[kind]} />
+        <h2>{title}</h2>
+        <p class="authors">
+            {authors.map((author, index) => (
+                <>
+                    {identity.citationNames.includes(author) ? <strong>{author}</strong> : author}
+                    {index < authors.length - 1 && AUTHOR_SEPARATOR}
+                </>
+            ))}
+        </p>
+        <p class="event">
+            <cite>{event}</cite>
+        </p>
+    </div>
+    <p class="year">{year}</p>
+</li>
+
+<style>
+    .presentation {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 9rem;
+        gap: 2rem;
+        padding: 1.75rem 0;
+        border-top: 1px solid var(--line);
+    }
+    .details {
+        display: grid;
+        gap: 0.5rem;
+        justify-items: start;
+        max-width: var(--measure);
+    }
+    h2 {
+        margin: 0;
+        font-size: 1.2rem;
+        line-height: 1.4;
+    }
+    .authors,
+    .event {
+        margin: 0;
+        color: var(--muted);
+    }
+    strong {
+        color: var(--text);
+    }
+    .year {
+        margin: 0;
+        place-self: center;
+        color: var(--muted);
+        font: 1.75rem var(--font-mono);
+    }
+    @media (--width-small) {
+        .presentation {
+            grid-template-columns: 1fr;
+            gap: 0.75rem;
+        }
+        .year {
+            justify-self: start;
+            font-size: 1.25rem;
+        }
+    }
+</style>

@@ -5,6 +5,6 @@ import type { Theme } from '../lib/theme';
  * can be checked against it when the site is built. A test keeps the two in step.
  */
 export const SKILL_PILL_BACKGROUNDS: Readonly<Record<Theme, string>> = {
-    light: '#c8dedc',
-    dark: '#121c1c',
+    light: '#dcd6ff',
+    dark: '#0f1535',
 };

@@ -1,24 +1,21 @@
 ---
-// One Achievement: its title, issuer and, for an award or competition result, what it was for, with its year in a
-// column of its own.
-import { isCertification, type Achievement } from '../data/achievement';
-import KnownFact from './KnownFact.astro';
+// One Achievement: its title, where it was held and the placing, with its year in a column of its own.
+import type { Achievement } from '../data/achievement';
 
 interface Props {
     achievement: Achievement;
 }
 
-const { achievement } = Astro.props;
-const { id, title, issuer, year } = achievement;
+const { id, title, host, result, year } = Astro.props.achievement;
 ---
 
 <li class="achievement" id={id}>
     <div class="details">
-        <h3>{title}</h3>
-        <KnownFact fact={issuer}>{(knownIssuer: string) => <p class="issuer">{knownIssuer}</p>}</KnownFact>
-        {!isCertification(achievement) && <p class="description">{achievement.description}</p>}
+        <h2>{title}</h2>
+        <p class="host">{host}</p>
+        <p class="result">{result}</p>
     </div>
-    <KnownFact fact={year}>{(knownYear: number) => <p class="year">{knownYear}</p>}</KnownFact>
+    <p class="year">{year}</p>
 </li>
 
 <style>
@@ -37,16 +34,16 @@ const { id, title, issuer, year } = achievement;
         align-content: start;
         max-width: var(--measure);
     }
-    h3 {
+    h2 {
         margin: 0;
         font-size: 1.2rem;
         line-height: 1.4;
     }
-    .issuer {
+    .host {
         margin: 0;
         color: var(--muted);
     }
-    .description {
+    .result {
         margin: 0;
     }
     .year {

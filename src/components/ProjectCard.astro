@@ -22,7 +22,7 @@ interface Props {
 }
 
 const { project } = Astro.props;
-const { id, kind, name, organisation, description, tags, techStack, links } = project;
+const { id, kind, name, organization, description, tags, techStack, links } = project;
 const headingId = `${id}-heading`;
 const techStackLabelId = `${id}-tech-stack`;
 const linksLabelId = `${id}-links`;
@@ -37,7 +37,7 @@ const tagValues = pickItemValues(PROJECT_TAGS, tags);
                 dataAttributes={formatToggleAttributes({ parameter: PROJECT_FILTER_PARAMETER.type, valueId: kind })}
             />
             <h2 id={headingId}>{name}</h2>
-            {organisation && <p class="organisation">{organisation}</p>}
+            {organization && <p class="organization">{organization}</p>}
         </header>
         <p>{description}</p>
         <ul class="tags" aria-label="Tags">
@@ -52,16 +52,18 @@ const tagValues = pickItemValues(PROJECT_TAGS, tags);
                 </li>
             ))}
         </ul>
-        <div class="labelled">
-            <p class="label" id={techStackLabelId}>
-                Tech stack
-            </p>
-            <KnownFact fact={techStack}>
-                {(technologies: readonly Technology[]) => (
-                    <TechStackChips technologies={orderTechStack(technologies)} labelledBy={techStackLabelId} />
-                )}
-            </KnownFact>
-        </div>
+        {techStack && (
+            <div class="labelled">
+                <p class="label" id={techStackLabelId}>
+                    Tech stack
+                </p>
+                <KnownFact fact={techStack}>
+                    {(technologies: readonly Technology[]) => (
+                        <TechStackChips technologies={orderTechStack(technologies)} labelledBy={techStackLabelId} />
+                    )}
+                </KnownFact>
+            </div>
+        )}
         {!hasNoProjectLinks(project) && (
             <div class="labelled">
                 <p class="label" id={linksLabelId}>
@@ -146,7 +148,7 @@ const tagValues = pickItemValues(PROJECT_TAGS, tags);
     p {
         margin: 0;
     }
-    .organisation {
+    .organization {
         color: var(--muted);
     }
     /* A little apart from what comes before it, so each label reads as heading only its own chips. */

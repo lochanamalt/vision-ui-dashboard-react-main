@@ -26,25 +26,23 @@ describe('PROJECT_FILTER_ROWS', () => {
 
     it('offer every Project type and every Project tag, in their fixed order', () => {
         const [typeRow, tagRow] = PROJECT_FILTER_ROWS;
-        expect(typeRow?.values.map(({ label }) => label)).toEqual(['Professional', 'Volunteer', 'Personal']);
+        expect(typeRow?.values.map(({ label }) => label)).toEqual(['Research & Engineering', 'Personal']);
         expect(tagRow?.values.map(({ label }) => label)).toEqual([
-            'Mobile',
             'AI/ML',
-            'Frontend',
-            'Backend',
-            'Cloud/DevOps',
-            'Security',
-            'Data',
-            'Developer Tools',
+            'Computer Vision',
+            'IoT',
+            'Embedded',
+            'Web',
+            'Cloud',
         ]);
     });
 });
 
 describe('formatProjectFilterValues', () => {
     it("puts a Project's type in the type row and its Project tags in the Tag row", () => {
-        expect(formatProjectFilterValues(findProject('vision'))).toEqual({
+        expect(formatProjectFilterValues(findProject('drowsiness-detector'))).toEqual({
             type: ['personal'],
-            tags: ['mobile', 'ai-ml'],
+            tags: ['computer-vision'],
         });
     });
 });
@@ -56,8 +54,8 @@ describe('PUBLICATION_FILTER_ROWS', () => {
 });
 
 describe('formatPublicationFilterValues', () => {
-    it("puts a Publication's tags in the Tag row", () => {
+    it("puts a Publication's review status in the Tag row", () => {
         const [publication] = publications;
-        expect(publication && formatPublicationFilterValues(publication)).toEqual({ tags: publication?.tags });
+        expect(publication && formatPublicationFilterValues(publication)).toEqual({ tags: [publication?.status] });
     });
 });

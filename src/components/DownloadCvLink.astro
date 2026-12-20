@@ -2,19 +2,19 @@
 import { identity } from '../data/profile';
 
 interface Props {
-    /** The short "Resume" form used in the Top Navigation Bar. */
+    /** The short "CV" form used in the Top Navigation Bar. */
     isCompact?: boolean;
 }
 
 const { isCompact = false } = Astro.props;
 ---
 
-<a class:list={['resume-link', { compact: isCompact }]} href={identity.resumePath} download>
-    {isCompact ? 'Resume' : 'Download Resume'}
+<a class:list={['cv-link', { compact: isCompact }]} href={identity.cvPath} download>
+    {isCompact ? 'CV' : 'Download CV'}
 </a>
 
 <style>
-    .resume-link {
+    .cv-link {
         padding: 0.6rem 1rem;
         border-radius: 8px;
         background: var(--accent);
@@ -25,7 +25,7 @@ const { isCompact = false } = Astro.props;
         text-decoration: none;
         white-space: nowrap;
     }
-    .resume-link:hover {
+    .cv-link:hover {
         background: var(--accent-strong);
     }
     .compact {

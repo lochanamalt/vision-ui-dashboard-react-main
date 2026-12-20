@@ -13,13 +13,13 @@ export interface DateRange {
     readonly end: MonthOrYear | typeof PRESENT;
 }
 
-/** Short English month names, as the Resume writes them; index 0 is January. */
+/** Short English month names, as the CV writes them; index 0 is January. */
 const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'] as const;
 const MONTHS_PER_YEAR = MONTH_NAMES.length;
 const JANUARY = 1;
 const PRESENT_LABEL = 'Present';
 
-/** Writes a date range as the Resume does, for example "May 2024 – Aug 2026" or "2020 – Present". */
+/** Writes a date range as the CV does, for example "May 2024 – Aug 2026" or "2020 – Present". */
 export const formatDateRange = ({ start, end }: DateRange): string =>
     `${formatMonthOrYear(start)} – ${end === PRESENT ? PRESENT_LABEL : formatMonthOrYear(end)}`;
 

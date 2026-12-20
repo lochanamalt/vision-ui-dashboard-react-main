@@ -1,9 +1,13 @@
 ---
-// Sends the site's owner a message through Web3Forms (ADR-0003). With JavaScript off the form posts natively and
+// Sends the site's owner a message through Web3Forms (ADR-0002). With JavaScript off the form posts natively and
 // Web3Forms shows its own success page; with JavaScript the script below submits it in place and reports the outcome
 // on the page.
 import { CONTACT_FORM_SETTINGS, contactLinks, EMAIL_ADDRESS } from '../data/contact';
 import { WEB3FORMS_ENDPOINT } from '../lib/contactForm';
+import { isPlaceholder } from '../lib/placeholder';
+import PlaceholderMark from './PlaceholderMark.astro';
+
+const { accessKey } = CONTACT_FORM_SETTINGS;
 
 const emailLink = contactLinks.find((link) => link.kind === 'email');
 if (!emailLink) {
@@ -11,8 +15,9 @@ if (!emailLink) {
 }
 ---
 
+{isPlaceholder(accessKey) && <PlaceholderMark placeholder={accessKey} />}
 <form class="contact-form" action={WEB3FORMS_ENDPOINT} method="post" aria-label="Contact form" data-contact-form>
-    <input type="hidden" name="access_key" value={CONTACT_FORM_SETTINGS.accessKey} />
+    <input type="hidden" name="access_key" value={isPlaceholder(accessKey) ? '' : accessKey} />
     <input type="hidden" name="subject" value={CONTACT_FORM_SETTINGS.subject} />
     <input type="hidden" name="from_name" value={CONTACT_FORM_SETTINGS.fromName} />
     {/* Web3Forms' honeypot: people never see it, so Web3Forms drops a message that has it ticked as a bot's. */}

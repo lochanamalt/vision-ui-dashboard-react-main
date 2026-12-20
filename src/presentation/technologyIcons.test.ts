@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { TECHNOLOGY_ICONS, type TechnologyWithIcon } from './technologyIcons';
 
 /** Technologies with no published logo, or only a wordmark unreadable at chip size. */
-const GENERIC_SYMBOL_TECHNOLOGIES: readonly TechnologyWithIcon[] = ['FIX Protocol', 'JMeter'];
+const GENERIC_SYMBOL_TECHNOLOGIES: readonly TechnologyWithIcon[] = ['AJAX', 'Alpha Vantage API'];
 
 describe('TECHNOLOGY_ICONS', () => {
     // The site draws its generic symbols as lines, while the logos it carries are mostly filled shapes, so a filled

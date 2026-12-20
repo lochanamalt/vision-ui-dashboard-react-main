@@ -9,17 +9,11 @@ describe('labelProjectLinks', () => {
             { kind: 'article', url: 'https://example.com/article' },
             { kind: 'paper', url: 'https://doi.org/10.1/example' },
             { kind: 'source', url: 'https://github.com/example/app' },
-            { kind: 'marketplace', url: 'https://packagecontrol.io/packages/example' },
-            { kind: 'app-store', url: 'https://apps.apple.com/app/id1' },
-            { kind: 'play-store', url: 'https://play.google.com/store/apps/details?id=example' },
             { kind: 'website', url: 'https://example.com' },
         ]);
 
         expect(links.map(({ label }) => label)).toEqual([
             'Visit Website',
-            'View on Google Play',
-            'View on App Store',
-            'View on Marketplace',
             'View Source on GitHub',
             'Read Research Article',
             'Read Article',
@@ -49,7 +43,7 @@ describe('labelProjectLinks', () => {
     });
 
     it('keeps a link whose URL is still a Placeholder, so the card can mark it', () => {
-        const url = placeholder('HarvestTrace GitHub URL');
+        const url = placeholder('ChickPeaAI GitHub URL');
 
         expect(labelProjectLinks([{ kind: 'source', url }])).toEqual([
             { kind: 'source', label: 'View Source on GitHub', url },

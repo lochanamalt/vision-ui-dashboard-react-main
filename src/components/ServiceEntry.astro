@@ -1,0 +1,59 @@
+---
+// One Service activity: its title and organization, with when it ran in a column of its own.
+import type { ServiceActivity } from '../data/service';
+
+interface Props {
+    activity: ServiceActivity;
+}
+
+const { title, organization, when } = Astro.props.activity;
+---
+
+<li class="activity">
+    <div class="details">
+        <h2>{title}</h2>
+        <p class="organization">{organization}</p>
+    </div>
+    <p class="when">{when}</p>
+</li>
+
+<style>
+    .activity {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 14rem;
+        gap: 2rem;
+        padding: 1.25rem 0;
+        border-top: 1px solid var(--line);
+    }
+    .details {
+        display: grid;
+        gap: 0.25rem;
+        max-width: var(--measure);
+    }
+    h2 {
+        margin: 0;
+        font-size: 1.1rem;
+        line-height: 1.4;
+    }
+    .organization {
+        margin: 0;
+        color: var(--muted);
+    }
+    .when {
+        margin: 0;
+        place-self: center end;
+        color: var(--muted);
+        font: 1rem var(--font-mono);
+        text-align: right;
+    }
+    @media (--width-small) {
+        .activity {
+            grid-template-columns: 1fr;
+            gap: 0.5rem;
+        }
+        .when {
+            justify-self: start;
+            text-align: left;
+        }
+    }
+</style>

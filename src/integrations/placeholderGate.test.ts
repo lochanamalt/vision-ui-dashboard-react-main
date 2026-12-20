@@ -24,7 +24,7 @@ describe('judgePlaceholders', () => {
     });
 
     it('passes content with no Placeholders, whether or not they are allowed', () => {
-        const content = { identity: { name: 'Nipun' } };
+        const content = { identity: { name: 'Lochana' } };
 
         expect(judgePlaceholders(content, { isAllowingPlaceholders: false })).toEqual({ outcome: 'pass' });
         expect(judgePlaceholders(content, { isAllowingPlaceholders: true })).toEqual({ outcome: 'pass' });

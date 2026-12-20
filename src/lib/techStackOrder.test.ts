@@ -3,30 +3,30 @@ import { orderTechStack } from './techStackOrder';
 
 describe('orderTechStack', () => {
     it('groups languages, then libraries, databases, cloud platforms and tools', () => {
-        expect(orderTechStack(['Docker', 'AWS', 'PostgreSQL', 'FastAPI', 'Python'])).toEqual([
-            'Python',
-            'FastAPI',
-            'PostgreSQL',
-            'AWS',
-            'Docker',
+        expect(orderTechStack(['Bitbucket', 'Google Cloud', 'MySQL', 'Spring Boot', 'Java'])).toEqual([
+            'Java',
+            'Spring Boot',
+            'MySQL',
+            'Google Cloud',
+            'Bitbucket',
         ]);
     });
 
     it('keeps the order the content gives technologies in the same category', () => {
-        expect(orderTechStack(['React', 'TypeScript', 'Ballerina', 'Choreo', 'Asgardeo'])).toEqual([
+        expect(orderTechStack(['Angular', 'TypeScript', 'Java', 'AWS Lambda', 'Auth0'])).toEqual([
             'TypeScript',
-            'Ballerina',
-            'React',
-            'Choreo',
-            'Asgardeo',
+            'Java',
+            'Angular',
+            'AWS Lambda',
+            'Auth0',
         ]);
     });
 
     it('leaves the tech stack it is given unchanged', () => {
-        const technologies = ['Docker', 'Python'] as const;
+        const technologies = ['Arduino', 'Python'] as const;
 
         orderTechStack(technologies);
 
-        expect(technologies).toEqual(['Docker', 'Python']);
+        expect(technologies).toEqual(['Arduino', 'Python']);
     });
 });

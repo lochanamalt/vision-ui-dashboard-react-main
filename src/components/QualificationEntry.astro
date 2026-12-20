@@ -7,16 +7,11 @@ interface Props {
     qualification: Qualification;
 }
 
-const { id, title, institution, location, dates, detail, thesis } = Astro.props.qualification;
+const { id, title, institution, location, dates, detail } = Astro.props.qualification;
 ---
 
-<TimelineEntry id={id} dates={dates} location={location} title={title} organisation={institution}>
-    <KnownFact fact={detail}>{(knownDetail: string) => <p class="detail">{knownDetail}</p>}</KnownFact>
-    {thesis && (
-        <p class="detail">
-            <strong>Thesis:</strong> <cite>{thesis}</cite>
-        </p>
-    )}
+<TimelineEntry id={id} dates={dates} location={location} title={title} organization={institution}>
+    {detail && <KnownFact fact={detail}>{(knownDetail: string) => <p class="detail">{knownDetail}</p>}</KnownFact>}
 </TimelineEntry>
 
 <style>

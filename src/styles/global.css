@@ -1,24 +1,24 @@
 :root {
     color-scheme: light;
-    --bg: #f7f9f9;
+    --bg: #f7f7fc;
     --surface: #ffffff;
-    --text: #0f1f1f;
-    --muted: #4f6262;
-    --accent: #0f766e;
-    --accent-strong: #115e59;
+    --text: #14122b;
+    --muted: #55527a;
+    --accent: #4318ff;
+    --accent-strong: #3311cc;
     --on-accent: #ffffff;
-    --line: #d5e0e0;
+    --line: #dcdaf0;
     --placeholder: #b45309;
     /* Badges that set an entry apart from the rest, such as "Volunteer": warm, so they never read as a Tag. */
     --badge-bg: #fde68a;
     --badge-text: #78350f;
-    --shadow: 0 1px 2px rgb(15 31 31 / 0.04), 0 6px 20px rgb(15 31 31 / 0.06);
+    --shadow: 0 1px 2px rgb(20 18 43 / 0.04), 0 6px 20px rgb(20 18 43 / 0.06);
     /*
      * The Skills Section's pills: a pale tint of the accent, with the theme's own text and accent colours.
      * `src/presentation/skillPill.ts` repeats --pill-bg, kept in step by a test.
      */
-    --pill-bg: #c8dedc;
-    --pill-line: #a3c9c6;
+    --pill-bg: #dcd6ff;
+    --pill-line: #c3b8ff;
     --pill-text: var(--text);
     --pill-accent: var(--accent);
 
@@ -39,20 +39,20 @@
 /* Set by the inline <head> script in SiteLayout, from the saved choice or the system preference. */
 :root[data-theme='dark'] {
     color-scheme: dark;
-    --bg: #0b1212;
-    --surface: #121c1c;
-    --text: #e2f0ee;
-    --muted: #93aaa7;
-    --accent: #2dd4bf;
-    --accent-strong: #5eead4;
-    --on-accent: #0b1212;
-    --line: #213131;
+    --bg: #0b0f29;
+    --surface: #0f1535;
+    --text: #e6e8f5;
+    --muted: #a0aec0;
+    --accent: #9f7aea;
+    --accent-strong: #b794f4;
+    --on-accent: #0b0f29;
+    --line: #232a52;
     --placeholder: #fbbf24;
     --badge-bg: #451a03;
     --badge-text: #fde68a;
     /* The dark theme's pills take its card colour. */
-    --pill-bg: #121c1c;
-    --pill-line: #213131;
+    --pill-bg: #0f1535;
+    --pill-line: #232a52;
     --shadow: 0 6px 20px rgb(0 0 0 / 0.3);
 }
 

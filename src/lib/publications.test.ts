@@ -1,35 +1,37 @@
 import { describe, expect, it } from 'vitest';
 import { punctuateAuthors } from './publications';
 
-const CITATION_NAME = 'N. Thennakoon';
+const CITATION_NAMES = ['Marasinghe, L.T.', 'Marasinghe, L.'];
 
 describe('punctuateAuthors', () => {
-    it('lists three or more authors with commas and a final ", and", picking Nipun out', () => {
-        expect(punctuateAuthors(['K. Dadallage', 'A. Brees', 'N. Thennakoon', 'L. R. Khot'], CITATION_NAME)).toEqual([
-            { name: 'K. Dadallage', trailingPunctuation: ', ', isNipun: false },
-            { name: 'A. Brees', trailingPunctuation: ', ', isNipun: false },
-            { name: 'N. Thennakoon', trailingPunctuation: ', and ', isNipun: true },
-            { name: 'L. R. Khot', trailingPunctuation: '', isNipun: false },
+    it('lists three or more authors with commas and a final ", and", picking the owner out', () => {
+        expect(
+            punctuateAuthors(['Andriamihajasoa, T.F.', 'Marasinghe, L.T.', 'McGee, R.J.', 'Sankaran, S.'], CITATION_NAMES),
+        ).toEqual([
+            { name: 'Andriamihajasoa, T.F.', trailingPunctuation: ', ', isOwner: false },
+            { name: 'Marasinghe, L.T.', trailingPunctuation: ', ', isOwner: true },
+            { name: 'McGee, R.J.', trailingPunctuation: ', and ', isOwner: false },
+            { name: 'Sankaran, S.', trailingPunctuation: '', isOwner: false },
         ]);
     });
 
     it('joins two authors with a plain "and"', () => {
-        expect(punctuateAuthors(['N. Thennakoon', 'L. Khot'], CITATION_NAME)).toEqual([
-            { name: 'N. Thennakoon', trailingPunctuation: ' and ', isNipun: true },
-            { name: 'L. Khot', trailingPunctuation: '', isNipun: false },
+        expect(punctuateAuthors(['Marasinghe, L.', 'Sankaran, S.'], CITATION_NAMES)).toEqual([
+            { name: 'Marasinghe, L.', trailingPunctuation: ' and ', isOwner: true },
+            { name: 'Sankaran, S.', trailingPunctuation: '', isOwner: false },
         ]);
     });
 
     it('leaves a sole author unpunctuated', () => {
-        expect(punctuateAuthors(['N. Thennakoon'], CITATION_NAME)).toEqual([
-            { name: 'N. Thennakoon', trailingPunctuation: '', isNipun: true },
+        expect(punctuateAuthors(['Marasinghe, L.'], CITATION_NAMES)).toEqual([
+            { name: 'Marasinghe, L.', trailingPunctuation: '', isOwner: true },
         ]);
     });
 
-    it('picks out no one when Nipun is cited under another name', () => {
-        expect(punctuateAuthors(['Nipun Thennakoon', 'L. Khot'], CITATION_NAME)).toEqual([
-            { name: 'Nipun Thennakoon', trailingPunctuation: ' and ', isNipun: false },
-            { name: 'L. Khot', trailingPunctuation: '', isNipun: false },
+    it('picks out no one when the owner is cited under a name not listed', () => {
+        expect(punctuateAuthors(['Lochana Marasinghe', 'Sankaran, S.'], CITATION_NAMES)).toEqual([
+            { name: 'Lochana Marasinghe', trailingPunctuation: ' and ', isOwner: false },
+            { name: 'Sankaran, S.', trailingPunctuation: '', isOwner: false },
         ]);
     });
 });

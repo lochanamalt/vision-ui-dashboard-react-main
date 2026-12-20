@@ -3,7 +3,7 @@ import { describePlaceholders, findPlaceholders, placeholder } from './placehold
 
 describe('findPlaceholders', () => {
     it('finds a Placeholder standing in for a fact, with its path and note', () => {
-        const content = { identity: { name: 'Nipun', photo: placeholder('Photo not supplied yet') } };
+        const content = { identity: { name: 'Lochana', photo: placeholder('Photo not supplied yet') } };
 
         expect(findPlaceholders(content)).toEqual([{ path: 'identity.photo', note: 'Photo not supplied yet' }]);
     });
@@ -11,7 +11,7 @@ describe('findPlaceholders', () => {
     it('finds Placeholders nested in arrays and objects, in content order, with indexed paths', () => {
         const content = {
             projects: [
-                { name: 'AWN CropAI', links: [{ kind: 'source', url: 'https://example.com/cropai' }] },
+                { name: 'ChickPeaAI', links: [{ kind: 'source', url: 'https://example.com/chickpeaai' }] },
                 {
                     name: 'HarvestTrace',
                     stack: placeholder('HarvestTrace stack'),
@@ -29,7 +29,7 @@ describe('findPlaceholders', () => {
     });
 
     it('returns nothing for content with no Placeholders', () => {
-        const content = { identity: { name: 'Nipun' }, highlights: [{ figure: '8x faster' }], summary: 'Engineer' };
+        const content = { identity: { name: 'Lochana' }, highlights: [{ figure: '8x faster' }], summary: 'Engineer' };
 
         expect(findPlaceholders(content)).toEqual([]);
     });

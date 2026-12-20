@@ -1,23 +1,16 @@
 ---
-import { siAndroid, siApple } from 'simple-icons';
 import { FOCUS_AREAS, type FocusArea } from '../data/profile';
-import { COMPUTER_VISION_SYMBOL, LAPTOP_SYMBOL, SERVER_SYMBOL } from '../presentation/genericSymbols';
+import { COMPUTER_VISION_SYMBOL, IOT_SYMBOL, SPROUT_SYMBOL } from '../presentation/genericSymbols';
 import IconRow, { type IconRowItem } from './IconRow.astro';
 
-// The laptop, server and eye are generic symbols drawn for the site, so none stands for any product.
-const ICONS: Record<FocusArea, readonly IconRowItem[]> = {
-    'Full-Stack': [
-        { name: 'Frontend', ...LAPTOP_SYMBOL },
-        { name: 'Backend', ...SERVER_SYMBOL },
-    ],
-    Mobile: [
-        { name: 'Android', path: siAndroid.path, isStroked: false },
-        { name: 'iOS', path: siApple.path, isStroked: false },
-    ],
-    'Computer Vision': [{ name: 'Computer Vision', ...COMPUTER_VISION_SYMBOL }],
+// Generic symbols drawn for the site, so none stands for any product.
+const ICONS: Record<FocusArea, IconRowItem> = {
+    'Agricultural Automation': { name: 'Agricultural Automation', ...SPROUT_SYMBOL },
+    IoT: { name: 'IoT', ...IOT_SYMBOL },
+    'Computer Vision': { name: 'Computer Vision', ...COMPUTER_VISION_SYMBOL },
 };
 
-const icons = FOCUS_AREAS.flatMap((focusArea) => ICONS[focusArea]);
+const icons = FOCUS_AREAS.map((focusArea) => ICONS[focusArea]);
 ---
 
 <!-- The tooltips show in the gap above the Section list, so they cover nothing. -->

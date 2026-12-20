@@ -1,8 +1,10 @@
 import { achievements as allAchievements, type Achievement } from '../data/achievement';
 import { qualifications as allQualifications, type Qualification } from '../data/education';
+import { presentations as allPresentations, type Presentation } from '../data/presentation';
 import { projects as allProjects, type Project } from '../data/project';
 import { publications as allPublications, type Publication } from '../data/publication';
-import { isRoleByProject, roles as allRoles, type Role } from '../data/role';
+import { roles as allRoles, type Role } from '../data/role';
+import { serviceActivities as allServiceActivities, type ServiceActivity } from '../data/service';
 import { formatSkillCategoryId, skillCategories as allSkillCategories, type SkillCategory } from '../data/skill';
 import { isPlaceholder, type Fact } from './placeholder';
 import type { SearchEntry } from './search';
@@ -12,9 +14,11 @@ import { findAnchorHref, findPublishedSections, findSectionHref, type Section, t
 export interface SearchableContent {
     readonly sections: readonly Section[];
     readonly roles: readonly Role[];
+    readonly publications: readonly Publication[];
+    readonly presentations: readonly Presentation[];
     readonly projects: readonly Project[];
     readonly achievements: readonly Achievement[];
-    readonly publications: readonly Publication[];
+    readonly serviceActivities: readonly ServiceActivity[];
     readonly qualifications: readonly Qualification[];
     readonly skillCategories: readonly SkillCategory[];
 }
@@ -22,9 +26,11 @@ export interface SearchableContent {
 const SITE_CONTENT: SearchableContent = {
     sections: findPublishedSections(),
     roles: allRoles,
+    publications: allPublications,
+    presentations: allPresentations,
     projects: allProjects,
     achievements: allAchievements,
-    publications: allPublications,
+    serviceActivities: allServiceActivities,
     qualifications: allQualifications,
     skillCategories: allSkillCategories,
 };
@@ -37,19 +43,23 @@ const SITE_CONTENT: SearchableContent = {
 const SECTION_SYNONYMS: Readonly<Record<SectionId, readonly string[]>> = {
     profile: ['about', 'bio', 'summary', 'overview'],
     experience: ['work', 'jobs', 'career', 'employment', 'roles', 'positions', 'employers'],
-    projects: ['portfolio', 'apps', 'products'],
-    achievements: ['awards', 'honors', 'prizes', 'recognition'],
-    publications: ['papers', 'research', 'articles'],
+    publications: ['papers', 'research', 'articles', 'journals'],
+    presentations: ['talks', 'posters', 'conferences', 'symposiums'],
+    projects: ['portfolio', 'systems', 'apps'],
+    achievements: ['awards', 'honors', 'prizes', 'competitions', 'recognition'],
+    service: ['leadership', 'outreach', 'volunteering', 'committees', 'mentoring'],
     skills: ['technologies', 'tech', 'stack', 'tools', 'languages', 'frameworks'],
     education: ['degrees', 'university', 'qualifications', 'studies', 'academic'],
     contact: ['email', 'message', 'hire', 'reach'],
 };
 
-/** Pairs of an abbreviation and its full name, so an entry holding either one is found by both. */
+/**
+ * Pairs of an abbreviation and its full name, so an entry holding either one is found by both. "CV" is left out: on
+ * this site it means the CV, not computer vision.
+ */
 const ABBREVIATIONS: readonly (readonly [string, string])[] = [
     ['AI', 'artificial intelligence'],
     ['ML', 'machine learning'],
-    ['CV', 'computer vision'],
     ['JS', 'JavaScript'],
     ['TS', 'TypeScript'],
 ];
@@ -79,28 +89,29 @@ const keepLinked = (entries: readonly (Omit<SearchEntry, 'href'> & { href: strin
 const indexRole = (role: Role) => ({
     title: role.title,
     kind: 'Experience',
-    context: role.organisation,
-    keywords: [
-        ...listKnownList(role.techStack),
-        ...(isRoleByProject(role) ? role.projects.map((project) => project.name) : []),
-        ...SECTION_SYNONYMS.experience,
-    ],
+    context: role.organization,
+    keywords: [...(role.techStack ? listKnownList(role.techStack) : []), ...SECTION_SYNONYMS.experience],
     href: findAnchorHref('experience', role.id),
 });
 
 const indexProject = (project: Project) => ({
     title: project.name,
     kind: 'Project',
-    context: project.organisation,
-    keywords: [...listKnownList(project.techStack), ...project.tags, project.description, ...SECTION_SYNONYMS.projects],
+    context: project.organization,
+    keywords: [
+        ...(project.techStack ? listKnownList(project.techStack) : []),
+        ...project.tags,
+        project.description,
+        ...SECTION_SYNONYMS.projects,
+    ],
     href: findAnchorHref('projects', project.id),
 });
 
 const indexAchievement = (achievement: Achievement) => ({
     title: achievement.title,
     kind: 'Achievement',
-    context: listKnown(achievement.issuer)[0],
-    keywords: [...('description' in achievement ? [achievement.description] : []), ...SECTION_SYNONYMS.achievements],
+    context: `${achievement.result}, ${achievement.year}`,
+    keywords: [achievement.host, ...SECTION_SYNONYMS.achievements],
     href: findAnchorHref('achievements', achievement.id),
 });
 
@@ -108,16 +119,32 @@ const indexPublication = (publication: Publication) =>
     listKnown(publication.title).map((title) => ({
         title,
         kind: 'Publication',
-        context: `${publication.venue}, ${publication.year}`,
+        context: [publication.venue, publication.year].filter(Boolean).join(', '),
         keywords: SECTION_SYNONYMS.publications,
         href: findSectionHref('publications'),
     }));
+
+const indexPresentation = (presentation: Presentation) => ({
+    title: presentation.title,
+    kind: 'Presentation',
+    context: `${presentation.event}, ${presentation.year}`,
+    keywords: SECTION_SYNONYMS.presentations,
+    href: findSectionHref('presentations'),
+});
+
+const indexServiceActivity = (activity: ServiceActivity) => ({
+    title: activity.title,
+    kind: 'Service',
+    context: activity.organization,
+    keywords: SECTION_SYNONYMS.service,
+    href: findSectionHref('service'),
+});
 
 const indexQualification = (qualification: Qualification) => ({
     title: qualification.title,
     kind: 'Education',
     context: qualification.institution,
-    keywords: [...listKnown(qualification.detail), ...SECTION_SYNONYMS.education],
+    keywords: [...(qualification.detail ? listKnown(qualification.detail) : []), ...SECTION_SYNONYMS.education],
     href: findAnchorHref('education', qualification.id),
 });
 
@@ -147,9 +174,11 @@ export const buildSearchIndex = (content: SearchableContent = SITE_CONTENT): rea
         ...content.sections.map(indexSection),
         ...keepLinked([
             ...content.roles.map(indexRole),
+            ...content.publications.flatMap(indexPublication),
+            ...content.presentations.map(indexPresentation),
             ...content.projects.map(indexProject),
             ...content.achievements.map(indexAchievement),
-            ...content.publications.flatMap(indexPublication),
+            ...content.serviceActivities.map(indexServiceActivity),
             ...content.skillCategories.flatMap(indexSkillCategory),
             ...content.qualifications.map(indexQualification),
         ]),

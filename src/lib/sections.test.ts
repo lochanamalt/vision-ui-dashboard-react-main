@@ -23,7 +23,7 @@ describe('findSectionHref', () => {
 
 describe('findAnchorHref', () => {
     it('links to an anchor on a published Section', () => {
-        expect(findAnchorHref('experience', 'wso2', sections)).toBe('/experience#wso2');
+        expect(findAnchorHref('experience', 'codegen', sections)).toBe('/experience#codegen');
     });
 
     it('gives no link to an anchor on a Section that has no page yet', () => {

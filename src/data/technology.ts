@@ -3,113 +3,71 @@
 
 /** A technology's name exactly as the site shows it. */
 export type Technology =
-    | 'Android SDK'
+    | 'AJAX'
+    | 'Alpha Vantage API'
+    | 'Amazon API Gateway'
+    | 'Amazon EC2'
     | 'Angular'
-    | 'Asgardeo'
-    | 'AWS'
-    | 'Azure'
-    | 'Ballerina'
-    | 'Choreo'
-    | 'Cucumber'
-    | 'Dart'
-    | 'Docker'
-    | 'Dramatiq'
-    | 'FastAPI'
-    | 'FIX Protocol'
-    | 'Flask'
-    | 'FLIR Mobile SDKs'
-    | 'Flutter'
-    | 'Grafana'
-    | 'Groovy'
-    | 'Infinispan'
+    | 'Arduino'
+    | 'Auth0'
+    | 'AWS Lambda'
+    | 'AWS SageMaker'
+    | 'Bitbucket'
+    | 'Bootstrap'
+    | 'C++'
+    | 'CSS'
+    | 'ESP32'
+    | 'Google Cloud'
+    | 'Hibernate'
+    | 'HTML'
     | 'Java'
     | 'Java EE'
-    | 'JBoss'
-    | 'Jenkins'
-    | 'JMeter'
-    | 'Jetpack Compose'
-    | 'Kotlin'
-    | 'Kubernetes'
+    | 'JavaScript'
     | 'MySQL'
+    | 'Node.js'
     | 'NumPy'
     | 'OpenCV'
-    | 'Oracle Database'
-    | 'OSGi'
-    | 'Pandas'
-    | 'PostgreSQL'
-    | 'PyGame'
-    | 'pytest'
+    | 'PHP'
     | 'Python'
-    | 'PyTorch'
-    | 'React'
-    | 'Redis'
-    | 'Redux'
-    | 'scikit-learn'
-    | 'Spring'
-    | 'SQLCipher'
-    | 'Sublime Snippets'
-    | 'Swift'
-    | 'SwiftUI'
-    | 'TensorFlow'
-    | 'TensorFlow Lite'
+    | 'Raspberry Pi'
+    | 'Spring Boot'
     | 'TypeScript';
 
 /** The kinds of technology a Project card's tech stack is grouped into, in the order it shows them. */
 export const TECHNOLOGY_CATEGORIES = ['language', 'library', 'database', 'cloud-platform', 'tool'] as const;
 
-/** A library also stands for a framework or SDK; a tool for anything that fits no other category. */
+/** A library also stands for a framework or SDK; a tool for anything that fits no other category, hardware included. */
 export type TechnologyCategory = (typeof TECHNOLOGY_CATEGORIES)[number];
 
 /** Each technology's category, set once so every tech stack groups it the same way. */
 export const TECHNOLOGY_CATEGORY: Readonly<Record<Technology, TechnologyCategory>> = {
-    'Android SDK': 'library',
+    AJAX: 'library',
+    'Alpha Vantage API': 'cloud-platform',
+    'Amazon API Gateway': 'cloud-platform',
+    'Amazon EC2': 'cloud-platform',
     Angular: 'library',
-    Asgardeo: 'cloud-platform',
-    AWS: 'cloud-platform',
-    Azure: 'cloud-platform',
-    Ballerina: 'language',
-    Choreo: 'cloud-platform',
-    Cucumber: 'tool',
-    Dart: 'language',
-    Docker: 'tool',
-    Dramatiq: 'library',
-    FastAPI: 'library',
-    'FIX Protocol': 'tool',
-    Flask: 'library',
-    'FLIR Mobile SDKs': 'library',
-    Flutter: 'library',
-    Grafana: 'tool',
-    Groovy: 'language',
-    Infinispan: 'database',
+    Arduino: 'tool',
+    Auth0: 'cloud-platform',
+    'AWS Lambda': 'cloud-platform',
+    'AWS SageMaker': 'cloud-platform',
+    Bitbucket: 'tool',
+    Bootstrap: 'library',
+    'C++': 'language',
+    CSS: 'language',
+    ESP32: 'tool',
+    'Google Cloud': 'cloud-platform',
+    Hibernate: 'library',
+    HTML: 'language',
     Java: 'language',
     'Java EE': 'library',
-    JBoss: 'tool',
-    Jenkins: 'tool',
-    JMeter: 'tool',
-    'Jetpack Compose': 'library',
-    Kotlin: 'language',
-    Kubernetes: 'tool',
+    JavaScript: 'language',
     MySQL: 'database',
+    'Node.js': 'tool',
     NumPy: 'library',
     OpenCV: 'library',
-    'Oracle Database': 'database',
-    OSGi: 'library',
-    Pandas: 'library',
-    PostgreSQL: 'database',
-    PyGame: 'library',
-    pytest: 'tool',
+    PHP: 'language',
     Python: 'language',
-    PyTorch: 'library',
-    React: 'library',
-    Redis: 'database',
-    Redux: 'library',
-    'scikit-learn': 'library',
-    Spring: 'library',
-    SQLCipher: 'database',
-    'Sublime Snippets': 'tool',
-    Swift: 'language',
-    SwiftUI: 'library',
-    TensorFlow: 'library',
-    'TensorFlow Lite': 'library',
+    'Raspberry Pi': 'tool',
+    'Spring Boot': 'library',
     TypeScript: 'language',
 };

@@ -4,7 +4,7 @@ import { identity } from '../data/profile';
 import { calculateRenderedWidths } from '../lib/imageWidths';
 import { findSectionHref, type SectionId } from '../lib/sections';
 import ContactLinkList from './ContactLinkList.astro';
-import DownloadResumeLink from './DownloadResumeLink.astro';
+import DownloadCvLink from './DownloadCvLink.astro';
 import FocusAreaList from './FocusAreaList.astro';
 import SectionNav from './SectionNav.astro';
 import CopyLinkButton from './CopyLinkButton.astro';
@@ -50,7 +50,7 @@ const PHOTO_DISPLAY_WIDTH = 56;
             <ThemeSwitch tooltipAlign="end" tooltipPlacement="above" />
         </div>
         <hr class="actions-divider" />
-        <DownloadResumeLink />
+        <DownloadCvLink />
         <ContactLinkList />
     </div>
 </aside>

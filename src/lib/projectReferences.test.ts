@@ -6,30 +6,27 @@ import { resolveProjectReferences } from './projectReferences';
 const ROLES: readonly Role[] = [
     {
         id: 'wsu',
-        kind: 'work',
         title: 'Graduate Research Assistant',
-        organisation: 'Washington State University',
+        organization: 'Washington State University',
         location: 'Pullman, WA',
-        dates: { start: { year: 2024, month: 5 }, end: { year: 2026, month: 8 } },
+        dates: { start: { year: 2024, month: 1 }, end: 'present' },
         bullets: [],
-        techStack: [],
     },
 ];
 
 const ACHIEVEMENTS: readonly Achievement[] = [
     {
-        id: 'ae50-2026',
-        kind: 'award',
-        title: 'AE50 Outstanding Innovations Award',
-        issuer: 'ASABE',
-        year: 2026,
-        description: 'For AWN CropAI.',
+        id: 'agathon-2025',
+        title: 'AgAID Digital AgATHON',
+        host: 'WSU, USA',
+        result: 'First Runners-up',
+        year: 2025,
     },
 ];
 
 describe('resolveProjectReferences', () => {
-    it('links a Project to its Role on Experience, named by the Role’s title and organisation', () => {
-        const references = resolveProjectReferences({ id: 'awn-cropai', roleId: 'wsu' }, ROLES, ACHIEVEMENTS);
+    it('links a Project to its Role on Experience, named by the Role’s title and organization', () => {
+        const references = resolveProjectReferences({ id: 'chickpeaai', roleId: 'wsu' }, ROLES, ACHIEVEMENTS);
 
         expect(references).toEqual([
             {
@@ -41,13 +38,13 @@ describe('resolveProjectReferences', () => {
 
     it('links a Project to its Role, then to its Achievement on Achievements', () => {
         const references = resolveProjectReferences(
-            { id: 'awn-cropai', roleId: 'wsu', achievementId: 'ae50-2026' },
+            { id: 'chickpeaai', roleId: 'wsu', achievementId: 'agathon-2025' },
             ROLES,
             ACHIEVEMENTS,
         );
 
-        expect(references.map(({ href }) => href)).toEqual(['/experience#wsu', '/achievements#ae50-2026']);
-        expect(references[1]?.label).toBe('AE50 Outstanding Innovations Award');
+        expect(references.map(({ href }) => href)).toEqual(['/experience#wsu', '/achievements#agathon-2025']);
+        expect(references[1]?.label).toBe('AgAID Digital AgATHON');
     });
 
     it('links a Project that relates to nothing to nothing', () => {
@@ -55,18 +52,18 @@ describe('resolveProjectReferences', () => {
     });
 
     it('fails on a Role that does not exist, naming the Project and the missing id', () => {
-        expect(() => resolveProjectReferences({ id: 'ntp', roleId: 'directfn' }, ROLES, ACHIEVEMENTS)).toThrow(
-            'Project "ntp" refers to Role "directfn", which does not exist.',
+        expect(() => resolveProjectReferences({ id: 'stockbot', roleId: 'codegen' }, ROLES, ACHIEVEMENTS)).toThrow(
+            'Project "stockbot" refers to Role "codegen", which does not exist.',
         );
     });
 
     it('fails on an Achievement that does not exist, naming the Project and the missing id', () => {
         expect(() =>
             resolveProjectReferences(
-                { id: 'harvesttrace', achievementId: 'digital-agathon-2025' },
+                { id: 'drowsiness-detector', achievementId: 'hackx-2018' },
                 ROLES,
                 ACHIEVEMENTS,
             ),
-        ).toThrow('Project "harvesttrace" refers to Achievement "digital-agathon-2025", which does not exist.');
+        ).toThrow('Project "drowsiness-detector" refers to Achievement "hackx-2018", which does not exist.');
     });
 });

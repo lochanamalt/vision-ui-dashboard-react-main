@@ -1,19 +1,10 @@
-import { siApple, siGithub, siYoutube, type SimpleIcon } from 'simple-icons';
-import googlePlayLogo from '../assets/link-logos/google-play.svg';
-import marketplaceLogo from '../assets/link-logos/marketplace.svg';
+import { siGithub, siYoutube } from 'simple-icons';
 import type { ProjectLinkKind } from '../data/project';
-import type { SkillLogo } from './skillLogos';
-
-/** A site's mark in its brand colour. */
-const fromSimpleIcons = (icon: SimpleIcon): SkillLogo => ({
-    icon: { path: icon.path, isStroked: false },
-    brandColor: `#${icon.hex}`,
-});
+import { fromSimpleIcons, type SkillLogo } from './skillLogos';
 
 /**
- * Each Project link kind's logo, in its own colours as the tech stack above it is. The stores, source and video show
- * the marks of the sites they are on (Google Play, the App Store, GitHub and YouTube), and a marketplace a full-colour
- * picture of checked stock; the rest are generic line symbols drawn for the site, in the accent.
+ * Each Project link kind's logo, in its own colours as the tech stack above it is. Source and video show the marks of
+ * the sites they are on (GitHub and YouTube); the rest are generic line symbols drawn for the site, in the accent.
  */
 export const PROJECT_LINK_LOGOS: Readonly<Record<ProjectLinkKind, SkillLogo>> = {
     // A globe.
@@ -25,11 +16,6 @@ export const PROJECT_LINK_LOGOS: Readonly<Record<ProjectLinkKind, SkillLogo>> = 
             isStroked: true,
         },
     },
-    // `simple-icons` draws Google Play in grey, so its four colours come as artwork.
-    'play-store': { artwork: googlePlayLogo },
-    'app-store': fromSimpleIcons(siApple),
-    // Boxes on a pallet under a magnifying glass with a tick, drawn for the site in full colour like Google Play's.
-    marketplace: { artwork: marketplaceLogo },
     source: fromSimpleIcons(siGithub),
     // A page with a folded corner and lines of text.
     paper: { icon: { path: 'M14 3H6v18h12V7zM14 3v4h4M9 12h6M9 16h6', isStroked: true } },

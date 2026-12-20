@@ -22,7 +22,7 @@ export const resolveProjectReferences = (
     const references: ProjectReference[] = [];
     if (project.roleId) {
         const role = findReferenced(roles, project.roleId, project.id, 'Role');
-        references.push({ label: `${role.title}, ${role.organisation}`, href: findAnchorHref('experience', role.id) });
+        references.push({ label: `${role.title}, ${role.organization}`, href: findAnchorHref('experience', role.id) });
     }
     if (project.achievementId) {
         const achievement = findReferenced(achievements, project.achievementId, project.id, 'Achievement');

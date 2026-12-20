@@ -1,9 +1,7 @@
 ---
-import { isRoleByProject, ROLE_KIND, type Role } from '../data/role';
+import type { Role } from '../data/role';
 import type { Technology } from '../data/technology';
-import { formatDateRange, orderByStartDate } from '../lib/dateRange';
 import { orderTechStack } from '../lib/techStackOrder';
-import Badge from './Badge.astro';
 import BulletList from './BulletList.astro';
 import KnownFact from './KnownFact.astro';
 import TechStackChips from './TechStackChips.astro';
@@ -13,49 +11,34 @@ interface Props {
     role: Role;
 }
 
-const { role } = Astro.props;
-const { id, kind, title, organisation, location, dates, techStack } = role;
+const { id, title, organization, location, dates, details = [], bullets, techStack } = Astro.props.role;
 const techStackLabelId = `${id}-tech-stack`;
 ---
 
-<TimelineEntry id={id} dates={dates} location={location} title={title} organisation={organisation}>
-    {kind === ROLE_KIND.volunteer && <Badge slot="badge" label="Volunteer" />}
-    {isRoleByProject(role) ? (
-        orderByStartDate(role.projects).map((project) => (
-            <div class="project">
-                <h3>
-                    {project.name} <span class="project-dates">· {formatDateRange(project.dates)}</span>
-                </h3>
-                <BulletList bullets={project.bullets} />
-            </div>
-        ))
-    ) : (
-        <BulletList bullets={role.bullets} />
-    )}
-    <div class="stack" slot="aside">
-        <p class="stack-label" id={techStackLabelId}>
-            Tech stack
+<TimelineEntry id={id} dates={dates} location={location} title={title} organization={organization}>
+    {details.map(({ label, text }) => (
+        <p class="detail">
+            <strong>{label}:</strong> {text}
         </p>
-        <KnownFact fact={techStack}>
-            {(technologies: readonly Technology[]) => (
-                <TechStackChips technologies={orderTechStack(technologies)} labelledBy={techStackLabelId} />
-            )}
-        </KnownFact>
-    </div>
+    ))}
+    <BulletList bullets={bullets} />
+    {techStack && (
+        <div class="stack" slot="aside">
+            <p class="stack-label" id={techStackLabelId}>
+                Tech stack
+            </p>
+            <KnownFact fact={techStack}>
+                {(technologies: readonly Technology[]) => (
+                    <TechStackChips technologies={orderTechStack(technologies)} labelledBy={techStackLabelId} />
+                )}
+            </KnownFact>
+        </div>
+    )}
 </TimelineEntry>
 
 <style>
-    .project + .project {
-        margin-top: 1rem;
-    }
-    h3 {
+    .detail {
         margin: 0 0 0.4rem;
-        font-size: 1rem;
-        line-height: 1.4;
-    }
-    .project-dates {
-        color: var(--muted);
-        font: 0.85rem var(--font-mono);
     }
     .stack-label {
         margin: 0 0 0.4rem;
