@@ -54,6 +54,6 @@ export const publications: readonly Publication[] = [
         status: REVIEW_STATUS.published,
         venue: 'Discover Agriculture',
         year: 2026,
-        url: placeholder('URL of the Discover Agriculture paper on smart crop stress monitoring'),
+        url: 'https://doi.org/10.1007/s44279-026-00549-9',
     },
 ];
