@@ -4,20 +4,20 @@
     --surface: #ffffff;
     --text: #14122b;
     --muted: #55527a;
-    --accent: #4318ff;
-    --accent-strong: #3311cc;
+    --accent: #7d6bb6;
+    --accent-strong: #1d2ddc;
     --on-accent: #ffffff;
     --line: #dcdaf0;
     --placeholder: #b45309;
     /* Badges that set an entry apart from the rest, such as "Volunteer": warm, so they never read as a Tag. */
-    --badge-bg: #fde68a;
-    --badge-text: #78350f;
+    --badge-bg: #111cd3;
+    --badge-text: #ffffff;
     --shadow: 0 1px 2px rgb(20 18 43 / 0.04), 0 6px 20px rgb(20 18 43 / 0.06);
     /*
      * The Skills Section's pills: a pale tint of the accent, with the theme's own text and accent colours.
      * `src/presentation/skillPill.ts` repeats --pill-bg, kept in step by a test.
      */
-    --pill-bg: #dcd6ff;
+    --pill-bg: rgb(232 229 250 / 0.67);
     --pill-line: #c3b8ff;
     --pill-text: var(--text);
     --pill-accent: var(--accent);
@@ -54,13 +54,13 @@
     --surface: #0f1535;
     --text: #e6e8f5;
     --muted: #a0aec0;
-    --accent: #9f7aea;
-    --accent-strong: #b794f4;
+    --accent: #6f79ec;
+    --accent-strong: #a28ad0;
     --on-accent: #0b0f29;
     --line: #232a52;
     --placeholder: #fbbf24;
-    --badge-bg: #451a03;
-    --badge-text: #fde68a;
+    --badge-bg: #752020;
+    --badge-text: #f5eece;
     /* The dark theme's pills take its card colour. */
     --pill-bg: #0f1535;
     --pill-line: #232a52;
