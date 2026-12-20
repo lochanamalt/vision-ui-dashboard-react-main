@@ -1,0 +1,45 @@
+---
+import Filter from '../components/Filter.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import { identity } from '../data/profile';
+import { projects } from '../data/project';
+import SiteLayout from '../layouts/SiteLayout.astro';
+import { formatProjectFilterValues, PROJECT_FILTER_ROWS } from '../presentation/sectionFilters';
+
+const LIST_ID = 'project-list';
+---
+
+<SiteLayout
+    title={`Projects · ${identity.name}`}
+    description={`Software ${identity.name} has built, by Project type and Tag, each with its tech stack and links.`}
+    section="projects"
+>
+    <h1>Projects</h1>
+    <Filter
+        rows={PROJECT_FILTER_ROWS}
+        items={projects.map(formatProjectFilterValues)}
+        listId={LIST_ID}
+        pluralNoun="projects"
+    />
+    {/* In the order set by hand in the data, so it is a list whose order means something. */}
+    <ol class="grid" id={LIST_ID} aria-label="Projects">
+        {projects.map((project) => (
+            <ProjectCard project={project} />
+        ))}
+    </ol>
+</SiteLayout>
+
+<style>
+    h1 {
+        margin: 0.25rem 0 1.5rem;
+        font-size: clamp(2rem, 5vw, 3rem);
+    }
+    .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+        gap: 1.25rem;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+</style>

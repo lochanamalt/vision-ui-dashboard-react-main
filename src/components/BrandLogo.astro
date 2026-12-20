@@ -1,0 +1,71 @@
+---
+// A logo in its own colours: a full-colour artwork, with its dark-theme copy where it has one, or a one-colour mark in
+// each theme's take on its brand colour, or the accent where it has none. Hidden from assistive technology, as the
+// name beside it or its tooltip says what it is.
+import { pickThemeLogoColors, type SkillLogo } from '../presentation/skillLogos';
+import Icon from './Icon.astro';
+
+interface Props {
+    logo: SkillLogo;
+}
+
+/** The size `Icon` draws every other logo at. */
+const ARTWORK_SIZE_PX = 18;
+
+const { logo } = Astro.props;
+
+/** Sets a brand-coloured logo's colour for each theme. */
+const formatLogoColors = (brandColor: string): string => {
+    const { light, dark } = pickThemeLogoColors(brandColor);
+    return `--logo-light: ${light}; --logo-dark: ${dark}`;
+};
+---
+
+{'artwork' in logo ? (
+    <>
+        <logo.artwork
+            class:list={['artwork', { 'is-light-only': logo.darkArtwork }]}
+            width={ARTWORK_SIZE_PX}
+            height={ARTWORK_SIZE_PX}
+            aria-hidden="true"
+        />
+        {logo.darkArtwork && (
+            <logo.darkArtwork
+                class="artwork is-dark-only"
+                width={ARTWORK_SIZE_PX}
+                height={ARTWORK_SIZE_PX}
+                aria-hidden="true"
+            />
+        )}
+    </>
+) : (
+    // On a wrapper, as the icon's own style carries its outline width.
+    <span class="logo" style={logo.brandColor && formatLogoColors(logo.brandColor)}>
+        <Icon {...logo.icon} />
+    </span>
+)}
+
+<style>
+    /* Sized with the marks, through the same --icon-size. */
+    .artwork {
+        flex: none;
+        width: var(--icon-size, auto);
+        height: var(--icon-size, auto);
+    }
+    /* A logo with a dark-theme copy shows only the copy for the current theme. */
+    .is-dark-only,
+    :global(:root[data-theme='dark']) .is-light-only {
+        display: none;
+    }
+    :global(:root[data-theme='dark']) .is-dark-only {
+        display: block;
+    }
+    /* Each theme's take on the brand colour; the accent where there is none. */
+    .logo {
+        display: contents;
+        color: var(--logo-light, var(--pill-accent));
+    }
+    :global(:root[data-theme='dark']) .logo {
+        color: var(--logo-dark, var(--pill-accent));
+    }
+</style>

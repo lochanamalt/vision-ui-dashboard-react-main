@@ -1,0 +1,124 @@
+---
+import { identity } from '../data/profile';
+import { PUBLICATION_TAGS, type Publication } from '../data/publication';
+import { isPlaceholder } from '../lib/placeholder';
+import { punctuateAuthors } from '../lib/publications';
+import { formatItemAttributes, pickItemValues } from '../lib/filter';
+import { formatPublicationFilterValues } from '../presentation/sectionFilters';
+import PlaceholderMark from './PlaceholderMark.astro';
+
+interface Props {
+    publication: Publication;
+}
+
+const { publication } = Astro.props;
+const { authors, title, tags, venue, year, url } = publication;
+const tagValues = pickItemValues(PUBLICATION_TAGS, tags);
+---
+
+<li class="publication" {...formatItemAttributes(formatPublicationFilterValues(publication))}>
+    <div class="details">
+        {isPlaceholder(title) ? (
+            // The mark's block markup cannot sit inside a heading, so a hidden one keeps every entry headed.
+            <>
+                <h2 class="visually-hidden">Untitled publication</h2>
+                <PlaceholderMark placeholder={title} />
+            </>
+        ) : isPlaceholder(url) ? (
+            <PlaceholderMark placeholder={url}>
+                <h2>{title}</h2>
+            </PlaceholderMark>
+        ) : (
+            <h2>{url === undefined ? title : <a href={url}>{title}</a>}</h2>
+        )}
+        {isPlaceholder(authors) ? (
+            <PlaceholderMark placeholder={authors} />
+        ) : (
+            <p class="authors">
+                {punctuateAuthors(authors, identity.citationName).map(({ name, trailingPunctuation, isNipun }) => (
+                    <>
+                        {isNipun ? <strong>{name}</strong> : name}
+                        {trailingPunctuation}
+                    </>
+                ))}
+            </p>
+        )}
+        <p class="venue">
+            <cite>{venue}</cite>
+        </p>
+        <ul class="tags" aria-label="Tags">
+            {tagValues.map(({ label }) => (
+                <li class="tag">{label}</li>
+            ))}
+        </ul>
+    </div>
+    <p class="year">{year}</p>
+</li>
+
+<style>
+    .publication {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 9rem;
+        gap: 2rem;
+        padding: 1.75rem 0;
+        border-top: 1px solid var(--line);
+    }
+    .year {
+        margin: 0;
+        place-self: center;
+        color: var(--muted);
+        font: 1.75rem var(--font-mono);
+    }
+    .tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        margin: 0.25rem 0 0;
+        padding: 0;
+        list-style: none;
+    }
+    /* Every tag is shown the same way, so no review status looks more settled than the source material makes it. */
+    .tag {
+        padding: 0.15rem 0.6rem;
+        border: 1px solid var(--accent);
+        border-radius: var(--radius-pill);
+        color: var(--accent-strong);
+        font: var(--font-label);
+    }
+    .details {
+        display: grid;
+        gap: 0.5rem;
+        justify-items: start;
+        max-width: var(--measure);
+    }
+    h2 {
+        margin: 0;
+        font-size: 1.2rem;
+        line-height: 1.4;
+    }
+    h2 a {
+        color: inherit;
+        text-decoration: none;
+    }
+    h2 a:hover {
+        color: var(--accent);
+    }
+    .authors,
+    .venue {
+        margin: 0;
+        color: var(--muted);
+    }
+    strong {
+        color: var(--text);
+    }
+    @media (--width-small) {
+        .publication {
+            grid-template-columns: 1fr;
+            gap: 0.75rem;
+        }
+        .year {
+            justify-self: start;
+            font-size: 1.25rem;
+        }
+    }
+</style>

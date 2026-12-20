@@ -1,0 +1,73 @@
+---
+import { findSectionHref } from '../lib/sections';
+import type { IconShape } from '../presentation/iconShape';
+import Icon from './Icon.astro';
+import Tooltip from './Tooltip.astro';
+
+const LABEL = 'Send a message';
+const CHAT_BUBBLE_ICON: IconShape = {
+    path: 'M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.9A8 8 0 1 1 21 12zM8.5 12h.01M12 12h.01M15.5 12h.01',
+    isStroked: true,
+};
+
+// Renders nothing until Contact is published, so the button never leads to a missing page.
+const contactHref = findSectionHref('contact');
+---
+
+{contactHref && (
+    <a class="contact-fab" href={contactHref} data-contact-fab>
+        <Icon class="contact-fab-icon" path={CHAT_BUBBLE_ICON.path} isStroked={CHAT_BUBBLE_ICON.isStroked} />
+        {/* Lined up with the button's end, as centered it would run past the screen's right edge. */}
+        <Tooltip text={LABEL} align="end" placement="above" />
+    </a>
+)}
+
+<style>
+    .contact-fab {
+        --fab-size: 56px;
+        --fab-gap: 24px;
+        --icon-size: 26px;
+        position: fixed;
+        right: calc(var(--fab-gap) + env(safe-area-inset-right));
+        bottom: calc(var(--fab-gap) + env(safe-area-inset-bottom));
+        z-index: 10;
+        display: grid;
+        place-items: center;
+        width: var(--fab-size);
+        height: var(--fab-size);
+        border-radius: 50%;
+        background: var(--accent);
+        color: var(--on-accent);
+        box-shadow: var(--shadow);
+        transition:
+            transform 0.15s,
+            background-color 0.15s;
+    }
+    /* Keyboard focus gets the same response as hover, so neither way of reaching the button feels inert. */
+    .contact-fab:hover,
+    .contact-fab:focus-visible {
+        transform: translateY(-2px);
+        background: var(--accent-strong);
+    }
+    .contact-fab:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 3px;
+    }
+
+    @media (--width-small) {
+        .contact-fab {
+            --fab-size: 52px;
+            --fab-gap: 16px;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .contact-fab {
+            transition: none;
+        }
+        .contact-fab:hover,
+        .contact-fab:focus-visible {
+            transform: none;
+        }
+    }
+</style>

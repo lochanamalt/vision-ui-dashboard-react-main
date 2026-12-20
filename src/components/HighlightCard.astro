@@ -1,0 +1,53 @@
+---
+import type { Highlight } from '../data/profile';
+import { findAnchorHref, findSectionHref } from '../lib/sections';
+
+interface Props {
+    highlight: Highlight;
+}
+
+const { highlight } = Astro.props;
+const href = highlight.achievement
+    ? findAnchorHref(highlight.section, highlight.achievement)
+    : findSectionHref(highlight.section);
+const Element = href ? 'a' : 'div';
+---
+
+<Element class:list={['highlight', { 'is-link': href }]} href={href ?? undefined}>
+    <strong>{highlight.title}</strong>
+    <span>{highlight.description}</span>
+</Element>
+
+<style>
+    .highlight {
+        display: grid;
+        align-content: start;
+        gap: 0.3rem;
+        padding: 1.25rem;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        background: var(--surface);
+        box-shadow: var(--shadow);
+        color: inherit;
+        text-align: center;
+        text-decoration: none;
+    }
+    .is-link {
+        transition:
+            transform 0.15s,
+            border-color 0.15s;
+    }
+    .is-link:hover {
+        transform: translateY(-2px);
+        border-color: var(--accent);
+    }
+    strong {
+        color: var(--accent);
+        font-size: 1.4rem;
+        letter-spacing: -0.02em;
+    }
+    span {
+        color: var(--muted);
+        font-size: 0.85rem;
+    }
+</style>

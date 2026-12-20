@@ -1,0 +1,28 @@
+---
+import QualificationEntry from '../components/QualificationEntry.astro';
+import Timeline from '../components/Timeline.astro';
+import { qualifications } from '../data/education';
+import { identity } from '../data/profile';
+import { orderByStartDate } from '../lib/dateRange';
+import SiteLayout from '../layouts/SiteLayout.astro';
+---
+
+<SiteLayout
+    title={`Education · ${identity.name}`}
+    description={`${identity.name}’s education: each qualification with its institution, place and dates.`}
+    section="education"
+>
+    <h1>Education</h1>
+    <Timeline label="Qualifications">
+        {orderByStartDate(qualifications).map((qualification) => (
+            <QualificationEntry qualification={qualification} />
+        ))}
+    </Timeline>
+</SiteLayout>
+
+<style>
+    h1 {
+        margin: 0.25rem 0 2rem;
+        font-size: clamp(2rem, 5vw, 3rem);
+    }
+</style>

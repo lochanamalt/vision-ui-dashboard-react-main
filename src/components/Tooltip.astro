@@ -1,0 +1,113 @@
+---
+interface Props {
+    /** Also names the element it belongs to for screen readers, so it should match that element's purpose. */
+    text: string;
+    /** Which part of its parent it lines up with; an edge keeps it from overflowing past a nearby boundary. */
+    align?: TooltipAlignment;
+    /** Which side of its parent it shows on. */
+    placement?: TooltipPlacement;
+}
+
+export type TooltipAlignment = 'start' | 'center' | 'end';
+export type TooltipPlacement = 'below' | 'above';
+
+const { text, align = 'center', placement = 'below' } = Astro.props;
+---
+
+<!--
+    Shown beside its parent on hover and focus, so it must be a direct child of a positioned element. Escape hides
+    it until its parent is left, so one that covers content can be dismissed without moving away (WCAG 1.4.13).
+-->
+<span class:list={['tooltip', `is-aligned-${align}`, `is-${placement}`]} data-tooltip>
+    {text}
+</span>
+
+<style>
+    /* Transparent rather than hidden, so the text still names its parent for screen readers. */
+    .tooltip {
+        --tooltip-gap: 6px;
+        position: absolute;
+        padding: 0.2rem 0.5rem;
+        border-radius: 6px;
+        background: var(--text);
+        color: var(--bg);
+        font: var(--font-label);
+        white-space: nowrap;
+        opacity: 0;
+        /* Until shown, so the pointer passing beside its parent does not bring it up. */
+        pointer-events: none;
+    }
+    .is-below {
+        top: calc(100% + var(--tooltip-gap));
+    }
+    .is-above {
+        bottom: calc(100% + var(--tooltip-gap));
+    }
+    .is-aligned-start {
+        left: 0;
+    }
+    /* A parent can move the anchor through --tooltip-anchor; 100% lines the tooltip's end up with its parent's end. */
+    .is-aligned-center {
+        left: var(--tooltip-anchor, 50%);
+        transform: translateX(calc(-1 * var(--tooltip-anchor, 50%)));
+    }
+    .is-aligned-end {
+        right: 0;
+    }
+    /* Bridges the gap to the parent, so the pointer can move onto the tooltip without it closing (WCAG 1.4.13). */
+    .tooltip::before {
+        position: absolute;
+        content: '';
+    }
+    .is-below::before {
+        inset: calc(-1 * var(--tooltip-gap)) 0 100%;
+    }
+    .is-above::before {
+        inset: 100% 0 calc(-1 * var(--tooltip-gap));
+    }
+    /*
+     * :focus rather than :focus-visible, so a tap shows it too. Browsers that do not focus a tapped element keep it
+     * hovered instead.
+     */
+    :global(:hover) > .tooltip,
+    :global(:focus) > .tooltip {
+        /* Above the parent's positioned siblings, such as the next row of a wrapping list of icons. */
+        z-index: 1;
+        opacity: 1;
+        pointer-events: auto;
+    }
+    /* Important, so a dismissed tooltip stays hidden while its parent is hovered or focused, in any rule order. */
+    .tooltip[data-dismissed] {
+        opacity: 0 !important;
+        pointer-events: none !important;
+    }
+</style>
+
+<script>
+    const SHOWN_PARENT_SELECTOR = ':hover, :focus';
+
+    const findTooltips = (): HTMLElement[] => [...document.querySelectorAll<HTMLElement>('[data-tooltip]')];
+
+    document.addEventListener('keydown', (event) => {
+        if (event.key !== 'Escape') {
+            return;
+        }
+        for (const tooltip of findTooltips()) {
+            if (tooltip.parentElement?.matches(SHOWN_PARENT_SELECTOR)) {
+                tooltip.dataset.dismissed = '';
+            }
+        }
+    });
+
+    // Leaving one way while still there the other, like the pointer moving off a focused link, keeps it hidden.
+    for (const tooltip of findTooltips()) {
+        const parent = tooltip.parentElement;
+        const restoreOnceLeft = (): void => {
+            if (!parent?.matches(SHOWN_PARENT_SELECTOR)) {
+                delete tooltip.dataset.dismissed;
+            }
+        };
+        parent?.addEventListener('mouseleave', restoreOnceLeft);
+        parent?.addEventListener('focusout', restoreOnceLeft);
+    }
+</script>

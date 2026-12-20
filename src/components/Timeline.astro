@@ -1,0 +1,21 @@
+---
+// An editorial timeline for a linear Section, holding one TimelineEntry per item, newest first.
+interface Props {
+    /** Names the list for assistive technology, for example "Roles". */
+    label: string;
+}
+
+const { label } = Astro.props;
+---
+
+<ol aria-label={label}>
+    <slot />
+</ol>
+
+<style>
+    ol {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+</style>

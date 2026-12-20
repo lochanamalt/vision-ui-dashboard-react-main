@@ -1,0 +1,177 @@
+:root {
+    color-scheme: light;
+    --bg: #f7f9f9;
+    --surface: #ffffff;
+    --text: #0f1f1f;
+    --muted: #4f6262;
+    --accent: #0f766e;
+    --accent-strong: #115e59;
+    --on-accent: #ffffff;
+    --line: #d5e0e0;
+    --placeholder: #b45309;
+    /* Badges that set an entry apart from the rest, such as "Volunteer": warm, so they never read as a Tag. */
+    --badge-bg: #fde68a;
+    --badge-text: #78350f;
+    --shadow: 0 1px 2px rgb(15 31 31 / 0.04), 0 6px 20px rgb(15 31 31 / 0.06);
+    /*
+     * The Skills Section's pills: a pale tint of the accent, with the theme's own text and accent colours.
+     * `src/presentation/skillPill.ts` repeats --pill-bg, kept in step by a test.
+     */
+    --pill-bg: #c8dedc;
+    --pill-line: #a3c9c6;
+    --pill-text: var(--text);
+    --pill-accent: var(--accent);
+
+    /* Inter, served by the site; see the `fonts` setting in astro.config.mjs. */
+    --font-sans: var(--font-inter);
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+
+    --panel-width: 280px;
+    --top-navigation-bar-height: 64px;
+    --content-width: 1120px;
+    --measure: 90ch;
+    --radius-pill: 999px;
+    --font-label: 0.8rem var(--font-mono);
+    /* The Profile greeting: a label, but read at the size of the content around it rather than as small print. */
+    --font-greeting: 1.5rem var(--font-mono);
+}
+
+/* Set by the inline <head> script in SiteLayout, from the saved choice or the system preference. */
+:root[data-theme='dark'] {
+    color-scheme: dark;
+    --bg: #0b1212;
+    --surface: #121c1c;
+    --text: #e2f0ee;
+    --muted: #93aaa7;
+    --accent: #2dd4bf;
+    --accent-strong: #5eead4;
+    --on-accent: #0b1212;
+    --line: #213131;
+    --placeholder: #fbbf24;
+    --badge-bg: #451a03;
+    --badge-text: #fde68a;
+    /* The dark theme's pills take its card colour. */
+    --pill-bg: #121c1c;
+    --pill-line: #213131;
+    --shadow: 0 6px 20px rgb(0 0 0 / 0.3);
+}
+
+@media (--width-large) {
+    :root {
+        --content-width: 1240px;
+    }
+}
+
+@media (--width-xlarge) {
+    :root {
+        --panel-width: 320px;
+        --content-width: 1440px;
+        font-size: 17px;
+    }
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    margin: 0;
+}
+
+/*
+ * Keeps room for a scrollbar the browser draws beside the page, so the page is as wide whether or not one shows.
+ * Otherwise a layout on the edge, such as the Skills cards on a short screen, fits only without one, and once a
+ * scrollbar has shown the page stays laid out for the narrower width.
+ */
+html {
+    scrollbar-gutter: stable;
+}
+
+body {
+    min-height: 100vh;
+    background: var(--bg);
+    color: var(--text);
+    font: 1rem/1.6 var(--font-sans);
+    overflow-wrap: break-word;
+}
+
+/* Pages size and space their own heading; the weight and tracking are the site's. */
+h1 {
+    font-weight: 800;
+    letter-spacing: -0.03em;
+}
+
+a:focus-visible,
+button:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+/* Hides content visually while keeping it in the accessibility tree, e.g. to name an icon-only control. */
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        transition: none !important;
+        animation: none !important;
+    }
+}
+
+/*
+ * The theme switch's reveal: the new theme grows as a circle from the switch over the old one. The switch's script
+ * sets the center and the radius that reaches the furthest corner, and sets data-theme-revealing only where the
+ * browser supports view transitions and the visitor has not asked for reduced motion.
+ */
+:root[data-theme-revealing]::view-transition-old(root),
+:root[data-theme-revealing]::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+}
+:root[data-theme-revealing]::view-transition-new(root) {
+    animation: theme-reveal 1000ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes theme-reveal {
+    from {
+        clip-path: circle(0 at var(--theme-reveal-x) var(--theme-reveal-y));
+    }
+    to {
+        clip-path: circle(var(--theme-reveal-radius) at var(--theme-reveal-x) var(--theme-reveal-y));
+    }
+}
+
+/* A 40px square button showing only an icon, such as the theme switch or the Top Navigation Bar's menu button. */
+.icon-button {
+    /* Positioned, so a Tooltip inside it lines up with it. */
+    position: relative;
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--text);
+    cursor: pointer;
+}
+.icon-button:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+}
+/* Important, so a component widening an icon button with its own display cannot show it while it is hidden. */
+.icon-button[hidden] {
+    display: none !important;
+}

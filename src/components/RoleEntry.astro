@@ -1,0 +1,76 @@
+---
+import { isRoleByProject, ROLE_KIND, type Role } from '../data/role';
+import type { Technology } from '../data/technology';
+import { formatDateRange, orderByStartDate } from '../lib/dateRange';
+import { orderTechStack } from '../lib/techStackOrder';
+import Badge from './Badge.astro';
+import BulletList from './BulletList.astro';
+import KnownFact from './KnownFact.astro';
+import TechStackChips from './TechStackChips.astro';
+import TimelineEntry from './TimelineEntry.astro';
+
+interface Props {
+    role: Role;
+}
+
+const { role } = Astro.props;
+const { id, kind, title, organisation, location, dates, techStack } = role;
+const techStackLabelId = `${id}-tech-stack`;
+---
+
+<TimelineEntry id={id} dates={dates} location={location} title={title} organisation={organisation}>
+    {kind === ROLE_KIND.volunteer && <Badge slot="badge" label="Volunteer" />}
+    {isRoleByProject(role) ? (
+        orderByStartDate(role.projects).map((project) => (
+            <div class="project">
+                <h3>
+                    {project.name} <span class="project-dates">· {formatDateRange(project.dates)}</span>
+                </h3>
+                <BulletList bullets={project.bullets} />
+            </div>
+        ))
+    ) : (
+        <BulletList bullets={role.bullets} />
+    )}
+    <div class="stack" slot="aside">
+        <p class="stack-label" id={techStackLabelId}>
+            Tech stack
+        </p>
+        <KnownFact fact={techStack}>
+            {(technologies: readonly Technology[]) => (
+                <TechStackChips technologies={orderTechStack(technologies)} labelledBy={techStackLabelId} />
+            )}
+        </KnownFact>
+    </div>
+</TimelineEntry>
+
+<style>
+    .project + .project {
+        margin-top: 1rem;
+    }
+    h3 {
+        margin: 0 0 0.4rem;
+        font-size: 1rem;
+        line-height: 1.4;
+    }
+    .project-dates {
+        color: var(--muted);
+        font: 0.85rem var(--font-mono);
+    }
+    .stack-label {
+        margin: 0 0 0.4rem;
+        color: var(--muted);
+        font: var(--font-label);
+        text-transform: uppercase;
+    }
+    /* Four tech stack chips a row once the tech stack has a column of its own, leaving the rest to the Role itself. */
+    @media (--width-large) {
+        .stack {
+            /*
+             * Each chip is 28px (an 18px icon, 4px padding and a 1px border on each side) and they sit 0.4rem apart, as
+             * TechStackChips draws them.
+             */
+            width: calc(4 * 28px + 3 * 0.4rem);
+        }
+    }
+</style>

@@ -1,0 +1,27 @@
+---
+// A short label that sets one entry apart from the others in its list, such as a volunteer Role's "Volunteer".
+interface Props {
+    label: string;
+    /** Data attributes for whatever reads the badge, such as a filter turning it into a toggle for its chip. */
+    dataAttributes?: Readonly<Record<string, string>>;
+}
+
+const { label, dataAttributes } = Astro.props;
+---
+
+<span class="badge" {...dataAttributes}>
+    {label}
+</span>
+
+<style>
+    .badge {
+        /* In em, so a list that sets a smaller --badge-font-size gets a proportionally smaller badge. */
+        padding: 0.13em 0.67em;
+        border-radius: 4px;
+        background: var(--badge-bg);
+        color: var(--badge-text);
+        font-size: var(--badge-font-size, 0.75rem);
+        font-weight: 700;
+        white-space: nowrap;
+    }
+</style>

@@ -1,0 +1,41 @@
+---
+import Filter from '../components/Filter.astro';
+import PublicationEntry from '../components/PublicationEntry.astro';
+import { identity } from '../data/profile';
+import { publications } from '../data/publication';
+import SiteLayout from '../layouts/SiteLayout.astro';
+import { formatPublicationFilterValues, PUBLICATION_FILTER_ROWS } from '../presentation/sectionFilters';
+
+const LIST_ID = 'publication-list';
+---
+
+<SiteLayout
+    title={`Publications · ${identity.name}`}
+    description={`${identity.name}’s publications, each with its venue and review status.`}
+    section="publications"
+>
+    <h1>Publications</h1>
+    <Filter
+        rows={PUBLICATION_FILTER_ROWS}
+        items={publications.map(formatPublicationFilterValues)}
+        listId={LIST_ID}
+        pluralNoun="publications"
+    />
+    <ol id={LIST_ID} aria-label="Publications">
+        {publications.map((publication) => (
+            <PublicationEntry publication={publication} />
+        ))}
+    </ol>
+</SiteLayout>
+
+<style>
+    h1 {
+        margin: 0.25rem 0 2rem;
+        font-size: clamp(2rem, 5vw, 3rem);
+    }
+    ol {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+</style>

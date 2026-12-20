@@ -1,0 +1,15 @@
+---
+// Shows a Fact: a PlaceholderMark when it is still a Placeholder, otherwise whatever the child function renders for the
+// known value, for example `<KnownFact fact={location}>{(known: string) => <p>{known}</p>}</KnownFact>`.
+import { isPlaceholder, type Fact } from '../lib/placeholder';
+import PlaceholderMark from './PlaceholderMark.astro';
+
+interface Props {
+    fact: Fact<unknown>;
+}
+
+const { fact } = Astro.props;
+const known = isPlaceholder(fact) ? '' : await Astro.slots.render('default', [fact]);
+---
+
+{isPlaceholder(fact) ? <PlaceholderMark placeholder={fact} /> : <Fragment set:html={known} />}
