@@ -49,6 +49,11 @@ A headline fact on Profile that a reader understands without any other context, 
 up.
 _Avoid_: Stat, metric, KPI
 
+**Page glow**:
+The soft light behind every page of the Personal site, under the content and the side panel. Decoration only: it never
+carries information.
+_Avoid_: Background image, gradient, blob
+
 **Profile action**:
 One of the labelled buttons on Profile that takes the reader to their next step: email, LinkedIn, GitHub or Projects.
 Not every Profile action is a Contact link.

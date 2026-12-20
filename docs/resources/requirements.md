@@ -36,6 +36,17 @@ Settled in a grilling session on 2026-12-20. Vocabulary is defined in `GLOSSARY.
 - New favicon set showing "LM" in the purple accent, replacing the portfolio's and Vision UI's favicons.
 - A new Link preview image (`public/link-preview.png`, 1200×630): the Photo beside the name and headline, in the
   purple theme.
+- **Detached look** (settled 2026-12-20, after the Vision UI site's sidenav and background; issue #7):
+  - From 900px up, the side panel is a floating card. It sits 16px in from the screen's top, left and bottom edges and
+    16px clear of the content, with no dividing line. It takes the content cards' opaque fill, shadow and 14px
+    radius, with no translucency or blur. Below 900px the menu under the Top Navigation Bar is unchanged.
+  - The card is shorter than the old full-height panel, so its spacing tightens in two steps on shorter screens
+    (below 920px and below 800px high). Every item stays in view without scrolling.
+  - Behind every page, in both themes and at every width, the Page glow stays still as the page scrolls:
+    indigo-blue blending into purple. It is drawn in CSS from theme tokens; Vision UI's background image is not used.
+  - Text sits directly on the glow, and axe cannot measure contrast over a gradient. A smoke test therefore checks
+    body, muted and accent text against every glow colour at WCAG AA. If a check fails, the glow is dimmed and the
+    text colours stay as they are.
 
 ### Content
 
