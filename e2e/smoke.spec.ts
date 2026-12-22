@@ -1268,11 +1268,11 @@ test.describe('Projects', () => {
         expect(chipTops.every((top) => top === chipTops[0])).toBe(true);
     });
 
-    test('links each research system to its Role, and no Personal Project to one', async ({ page }) => {
+    test('links no card to a Role or an Achievement', async ({ page }) => {
         await page.goto('/projects');
 
-        await expect(page.locator('#chickpeaai a[href="/experience#wsu"]')).toHaveCount(1);
-        await expect(page.locator('#stockbot a[href^="/experience"]')).toHaveCount(0);
+        const cards = findProjectCards(page);
+        await expect(cards.locator('a[href^="/experience"], a[href^="/achievements"]')).toHaveCount(0);
     });
 
     test('draws each Project’s tech stack in its brand colours', async ({ page }) => {
