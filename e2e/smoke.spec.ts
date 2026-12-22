@@ -56,6 +56,14 @@ const CONTACT_SECTION_LINKS = CONTACT_LINKS;
 const CONTACT_INTRO =
     'I’d be glad to hear about research collaborations, agricultural technology, or anything on this site. Send me a ' +
     'message here or reach out through the links below.';
+// The search dialog's widest size, and the gutter it keeps on each side of a narrow screen. The site asks for 1rem (16px
+// below 1920px), but browsers cap a modal dialog at `max-width: calc(100% - 6px - 2em)`, which is stricter and leaves
+// 3px more on each side.
+const SEARCH_DIALOG_DESKTOP_WIDTH = 720;
+const SEARCH_DIALOG_MIN_NARROW_GUTTER = 16;
+const SEARCH_DIALOG_MAX_NARROW_GUTTER = 19;
+// Centered boxes can land half a pixel apart once the browser rounds their edges.
+const SUBPIXEL_TOLERANCE = 1;
 /** Digits grouped like a phone number, with or without a country code, such as +1 509 555 0123 or (509) 555-0123. */
 const PHONE_NUMBER_PATTERN = /(?:\+\d{1,3}[\s.-]?)?\(?\d{2,4}\)?[\s.-]?\d{3}[\s.-]?\d{3,4}\b/;
 /** A Role and one technology in its tech stack, to ask for that technology's name. */
@@ -2524,6 +2532,41 @@ test.describe('site search', () => {
             await expect(dialog).toBeHidden();
         });
     }
+
+    test('opens 720px wide on a desktop screen', async ({ page, isMobile }) => {
+        test.skip(isMobile, 'The desktop width is checked on the desktop project');
+        await page.setViewportSize({ width: 1440, height: VIEWPORT_HEIGHT });
+        await page.goto('/');
+        const dialog = page.getByRole('dialog', { name: 'Search the site' });
+
+        await page.keyboard.press('ControlOrMeta+k');
+        await expect(dialog).toBeVisible();
+
+        expect((await findBox(dialog)).width).toBe(SEARCH_DIALOG_DESKTOP_WIDTH);
+    });
+
+    test('fills a narrow screen less a gutter of about 1rem each side, with no sideways scrolling', async ({
+        page,
+        isMobile,
+    }) => {
+        test.skip(!isMobile, 'The narrow width is checked on the mobile project');
+        await page.goto('/');
+        const dialog = page.getByRole('dialog', { name: 'Search the site' });
+
+        await page.keyboard.press('ControlOrMeta+k');
+        await expect(dialog).toBeVisible();
+
+        const viewportWidth = page.viewportSize()?.width ?? 0;
+        const box = await findBox(dialog);
+        const leftGutter = box.x;
+        const rightGutter = viewportWidth - box.x - box.width;
+        expect(leftGutter).toBeGreaterThanOrEqual(SEARCH_DIALOG_MIN_NARROW_GUTTER);
+        expect(leftGutter).toBeLessThanOrEqual(SEARCH_DIALOG_MAX_NARROW_GUTTER);
+        expect(Math.abs(leftGutter - rightGutter)).toBeLessThanOrEqual(SUBPIXEL_TOLERANCE);
+        expect(
+            await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth),
+        ).toBe(true);
+    });
 
     test('opens on Ctrl+K or ⌘K and closes on Escape', async ({ page }) => {
         await page.goto('/');

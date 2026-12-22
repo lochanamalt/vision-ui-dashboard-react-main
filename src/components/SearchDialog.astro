@@ -205,7 +205,12 @@ const serializedIndex = JSON.stringify(buildSearchIndex()).replaceAll('<', '\\u0
 
 <style>
     .search-dialog {
-        width: min(560px, calc(100vw - 2rem));
+        /*
+         * The 1rem gutter is the site's own floor on a narrow screen. Browsers already cap a modal dialog at
+         * `max-width: calc(100% - 6px - 2em)`, which is stricter, so today that cap sets the narrow width; the gutter
+         * is kept so the layout does not depend on a browser default.
+         */
+        width: min(var(--search-dialog-width), calc(100vw - 2rem));
         max-height: min(480px, calc(100vh - 4rem));
         margin: 12vh auto auto;
         padding: 0;

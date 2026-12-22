@@ -29,6 +29,7 @@
     --panel-width: 280px;
     --top-navigation-bar-height: 64px;
     --content-width: 1120px;
+    --search-dialog-width: 720px;
     --measure: 90ch;
     --radius-pill: 999px;
     --font-label: 0.8rem var(--font-mono);
