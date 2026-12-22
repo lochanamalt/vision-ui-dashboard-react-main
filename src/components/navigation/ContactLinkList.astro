@@ -1,0 +1,10 @@
+---
+import { contactLinks } from '../../data/contact';
+import { CONTACT_LINK_ICONS } from '../../presentation/icons/contactLinkIcons';
+import IconRow from '../shared/IconRow.astro';
+
+const icons = contactLinks.map((link) => ({ ...CONTACT_LINK_ICONS[link.kind], name: link.label, href: link.url }));
+---
+
+<!-- Above the icons, as the browser's link preview covers the bottom of the window while a link is hovered. -->
+<IconRow ariaLabel="Contact links" icons={icons} isSpread tooltipPlacement="above" />

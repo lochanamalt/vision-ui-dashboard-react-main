@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { DARK_THEME, LIGHT_THEME } from '../src/lib/theme';
+import { DARK_THEME, LIGHT_THEME } from '../src/lib/theme/theme';
 import { findBox, measureSkillRailAndFrame, saveThemeBeforeLoad } from './helpers';
 
 // The CV's Skills, word for word and in its order, each category with the tagline the site gives it.

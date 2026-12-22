@@ -1,0 +1,59 @@
+---
+import type { Role } from '../../data/role';
+import type { Technology } from '../../data/technology';
+import { orderTechStack } from '../../lib/techStackOrder/techStackOrder';
+import BulletList from '../shared/BulletList.astro';
+import KnownFact from '../shared/KnownFact.astro';
+import TechStackChips from '../shared/TechStackChips.astro';
+import TimelineEntry from './TimelineEntry.astro';
+
+interface Props {
+    role: Role;
+}
+
+const { id, title, organization, location, dates, details = [], bullets, techStack } = Astro.props.role;
+const techStackLabelId = `${id}-tech-stack`;
+---
+
+<TimelineEntry id={id} dates={dates} location={location} title={title} organization={organization}>
+    {details.map(({ label, text }) => (
+        <p class="detail">
+            <strong>{label}:</strong> {text}
+        </p>
+    ))}
+    <BulletList bullets={bullets} />
+    {techStack && (
+        <div class="stack" slot="aside">
+            <p class="stack-label" id={techStackLabelId}>
+                Tech stack
+            </p>
+            <KnownFact fact={techStack}>
+                {(technologies: readonly Technology[]) => (
+                    <TechStackChips technologies={orderTechStack(technologies)} labelledBy={techStackLabelId} />
+                )}
+            </KnownFact>
+        </div>
+    )}
+</TimelineEntry>
+
+<style>
+    .detail {
+        margin: 0 0 0.4rem;
+    }
+    .stack-label {
+        margin: 0 0 0.4rem;
+        color: var(--muted);
+        font: var(--font-label);
+        text-transform: uppercase;
+    }
+    /* Four tech stack chips a row once the tech stack has a column of its own, leaving the rest to the Role itself. */
+    @media (--width-large) {
+        .stack {
+            /*
+             * Each chip is 28px (an 18px icon, 4px padding and a 1px border on each side) and they sit 0.4rem apart, as
+             * TechStackChips draws them.
+             */
+            width: calc(4 * 28px + 3 * 0.4rem);
+        }
+    }
+</style>

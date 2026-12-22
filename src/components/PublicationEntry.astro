@@ -1,12 +1,12 @@
 ---
 import { identity } from '../data/profile';
 import { PUBLICATION_TAGS, type Publication } from '../data/publication';
-import { isPlaceholder } from '../lib/placeholder';
-import { REVEAL_ITEM_ATTRIBUTES } from '../lib/contentReveal';
-import { punctuateAuthors } from '../lib/publications';
-import { formatItemAttributes, pickItemValues } from '../lib/filter';
+import { isPlaceholder } from '../lib/util/placeholder';
+import { REVEAL_ITEM_ATTRIBUTES } from '../lib/contentReveal/contentReveal';
+import { punctuateAuthors } from '../lib/publications/publications';
+import { formatItemAttributes, pickItemValues } from '../lib/util/filter';
 import { formatPublicationFilterValues } from '../presentation/sectionFilters';
-import PlaceholderMark from './PlaceholderMark.astro';
+import PlaceholderMark from './shared/PlaceholderMark.astro';
 
 interface Props {
     publication: Publication;

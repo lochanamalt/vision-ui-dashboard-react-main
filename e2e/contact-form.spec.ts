@@ -1,7 +1,7 @@
 import { expect, test, type Page, type Route } from '@playwright/test';
 import { CONTACT_FORM_SETTINGS, EMAIL_ADDRESS } from '../src/data/contact';
-import { WEB3FORMS_ENDPOINT } from '../src/lib/contactForm';
-import { isPlaceholder } from '../src/lib/placeholder';
+import { WEB3FORMS_ENDPOINT } from '../src/lib/contactForm/contactForm';
+import { isPlaceholder } from '../src/lib/util/placeholder';
 
 /** The access key as the form posts it: empty while it is still a Placeholder. */
 const POSTED_ACCESS_KEY = isPlaceholder(CONTACT_FORM_SETTINGS.accessKey) ? '' : CONTACT_FORM_SETTINGS.accessKey;

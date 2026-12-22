@@ -6,9 +6,9 @@
 // The page renders every panel and the rail as links to their anchors, so with JavaScript off every category shows,
 // one after another. The script turns the rail into vertical tabs and shows the selected category's panel only.
 import { formatSkillCategoryAnchorId, type skillCategories } from '../../data/skill';
-import { REVEAL_ITEM_ATTRIBUTES } from '../../lib/contentReveal';
+import { REVEAL_ITEM_ATTRIBUTES } from '../../lib/contentReveal/contentReveal';
 import { formatCategoryPosition } from '../../lib/skills/skillCategoryRail';
-import KnownFact from '../KnownFact.astro';
+import KnownFact from '../shared/KnownFact.astro';
 import SkillCategoryPanel from './SkillCategoryPanel.astro';
 
 interface Props {
@@ -61,7 +61,7 @@ const { categories } = Astro.props;
 
 <script>
     import { calculateCenteringScrollLeft, pickSelectedCategoryId } from '../../lib/skills/skillCategoryRail';
-    import { requireElement } from '../../lib/requireElement';
+    import { requireElement } from '../../lib/util/requireElement';
     import { REDUCED_MOTION_QUERY } from '../../lib/util/constants';
 
     const OWNER = 'Skill category rail';

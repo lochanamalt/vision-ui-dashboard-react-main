@@ -364,7 +364,7 @@ button:focus-visible {
 /*
  * Content reveal: headings, intros, Filters and repeated items fade in and lift into place the first time the reader
  * sees them, those on screen as each page opens. The reveal scripts set these attributes (see REVEAL_ATTRIBUTE in
- * `src/lib/contentReveal.ts`); without JavaScript, or with reduced motion, nothing is hidden. Hidden items keep their
+ * `src/lib/contentReveal/contentReveal.ts`); without JavaScript, or with reduced motion, nothing is hidden. Hidden items keep their
  * space and stay readable to screen readers and find-in-page. `translate` rather than `transform`, so an item's own
  * hover lift still works.
  */

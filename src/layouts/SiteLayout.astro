@@ -2,16 +2,16 @@
 import { Font } from 'astro:assets';
 import '../styles/global.css';
 import ProfileStructuredData from '../components/ProfileStructuredData.astro';
-import SearchDialog from '../components/SearchDialog.astro';
-import SidePanel from '../components/SidePanel.astro';
-import TopNavigationBar from '../components/TopNavigationBar.astro';
+import SearchDialog from '../components/pageControls/SearchDialog.astro';
+import SidePanel from '../components/navigation/SidePanel.astro';
+import TopNavigationBar from '../components/navigation/TopNavigationBar.astro';
 import { LINK_PREVIEW_IMAGE_SIZE, linkPreviewImage } from '../data/linkPreview';
 import { identity } from '../data/profile';
-import { findSectionPath, type SectionId } from '../lib/sections';
-import { buildCanonicalUrl, requireSite } from '../lib/seo';
+import { findSectionPath, type SectionId } from '../lib/sections/sections';
+import { buildCanonicalUrl, requireSite } from '../lib/seo/seo';
 import { INITIAL_POINTER_SCRIPT } from '../lib/background/pointerFollowScript';
-import { INITIAL_REVEAL_SCRIPT } from '../lib/contentRevealScript';
-import { INITIAL_THEME_SCRIPT } from '../lib/theme';
+import { INITIAL_REVEAL_SCRIPT } from '../lib/contentReveal/contentRevealScript';
+import { INITIAL_THEME_SCRIPT } from '../lib/theme/theme';
 
 interface Props {
     /** Unique to the page: search results and link previews show it. */
@@ -90,7 +90,7 @@ const previewImageUrl = new URL(linkPreviewImage.path, site).href;
         </main>
         <SearchDialog />
         <script>
-            import '../lib/contentRevealController';
+            import '../lib/contentReveal/contentRevealController';
             import '../lib/contentCard/contentCardController';
             import '../lib/background/pointerFollowController';
         </script>

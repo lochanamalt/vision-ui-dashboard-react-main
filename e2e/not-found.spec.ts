@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { REVEAL_ATTRIBUTE, REVEALED_STATE } from '../src/lib/contentReveal';
-import type { Animal } from '../src/lib/notFoundAnimal';
+import { REVEAL_ATTRIBUTE, REVEALED_STATE } from '../src/lib/contentReveal/contentReveal';
+import type { Animal } from '../src/lib/notFoundAnimal/notFoundAnimal';
 import { saveThemeBeforeLoad, THEMES } from './helpers';
 
 /** An address that is not a Section. */

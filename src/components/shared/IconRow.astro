@@ -1,0 +1,65 @@
+---
+import type { IconShape } from '../../presentation/icons/iconShape';
+import IconTarget from './IconTarget.astro';
+import type { TooltipAlignment, TooltipPlacement } from './Tooltip.astro';
+
+export interface IconRowItem extends IconShape {
+    /** Shown as the tooltip and used as the accessible name. */
+    readonly name: string;
+    /** Where the icon leads; without one it only names something. */
+    readonly href?: string;
+}
+
+interface Props {
+    /** Names the list for screen readers. */
+    ariaLabel: string;
+    icons: readonly IconRowItem[];
+    /** Spread across the space it is given, with equal space around each icon, instead of lined up at the start. */
+    isSpread?: boolean;
+    /** Which side of the icons their tooltips show on; that side must have empty space beside the row. */
+    tooltipPlacement?: TooltipPlacement;
+}
+
+const { ariaLabel, icons, isSpread = false, tooltipPlacement = 'below' } = Astro.props;
+
+// Every row starts at the edge of its space, and a spread row ends at the other, so the icons at those edges line up
+// their tooltips with them to stay inside, such as inside the side panel card, which clips what crosses its edge.
+const findTooltipAlignment = (index: number): TooltipAlignment => {
+    if (index === 0) {
+        return 'start';
+    }
+    return isSpread && index === icons.length - 1 ? 'end' : 'center';
+};
+---
+
+<ul class:list={['icon-row', { 'is-spread': isSpread }]} aria-label={ariaLabel}>
+    {icons.map(({ name, href, ...icon }, index) => (
+        <li>
+            <IconTarget
+                icon={icon}
+                name={name}
+                href={href}
+                tooltipAlign={findTooltipAlignment(index)}
+                tooltipPlacement={tooltipPlacement}
+            />
+        </li>
+    ))}
+</ul>
+
+<style>
+    .icon-row {
+        /* Keeps each icon at least a 24px target (WCAG 2.5.8). */
+        --icon-target-padding: 4px;
+        display: flex;
+        gap: 0.25rem;
+        /* Offsets the first icon's padding, so the icons line up with the content above them. */
+        margin: 0 0 0 calc(-1 * var(--icon-target-padding));
+        padding: 0;
+        list-style: none;
+    }
+    /* Without the offset, which would pull a spread row off centre. */
+    .is-spread {
+        justify-content: space-around;
+        margin-left: 0;
+    }
+</style>

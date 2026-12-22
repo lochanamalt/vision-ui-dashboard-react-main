@@ -1,0 +1,46 @@
+---
+// A tech stack as icon chips in their brand colours, each named by its tooltip; any Section that shows a tech stack
+// uses it.
+import type { Technology } from '../../data/technology';
+import { TECH_STACK_LOGOS } from '../../presentation/icons/techStackLogos';
+import BrandLogo from './BrandLogo.astro';
+import IconTarget from './IconTarget.astro';
+
+interface Props {
+    /** In the order shown. */
+    technologies: readonly Technology[];
+    /** The id of the visible label that names the list for screen readers. */
+    labelledBy: string;
+}
+
+const { technologies, labelledBy } = Astro.props;
+---
+
+<ul class="chips" aria-labelledby={labelledBy}>
+    {technologies.map((technology) => (
+        <li>
+            <IconTarget class="chip" name={technology}>
+                <BrandLogo logo={TECH_STACK_LOGOS[technology]} />
+            </IconTarget>
+        </li>
+    ))}
+</ul>
+
+<style>
+    .chips {
+        /* At least a 24px target (WCAG 2.5.8): the 18px icon plus padding and border. */
+        --icon-target-padding: 4px;
+        --icon-target-border: 1px solid var(--line);
+        --icon-target-background: var(--surface);
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.4rem;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+    .chip:hover,
+    .chip:focus-visible {
+        --icon-target-border: 1px solid var(--accent);
+    }
+</style>

@@ -1,6 +1,6 @@
 import { findAnchorTarget } from '../util/anchorTarget';
 import { findKeyboardScrollTop } from './keyboardScroll';
-import { requireElement } from '../requireElement';
+import { requireElement } from '../util/requireElement';
 import { REDUCED_MOTION_QUERY } from '../util/constants';
 
 /*

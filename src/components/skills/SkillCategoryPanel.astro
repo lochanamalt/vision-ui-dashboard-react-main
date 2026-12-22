@@ -3,12 +3,12 @@
 // each skill as a square tile with its logo above its name. Skills are never rated, and tiles are not controls.
 // SkillCategoryRail turns the panel into a tab panel; without JavaScript every panel shows, one after another.
 import { formatSkillCategoryAnchorId, type skillCategories } from '../../data/skill';
-import { calculateRevealDelay } from '../../lib/contentReveal';
+import { calculateRevealDelay } from '../../lib/contentReveal/contentReveal';
 import { formatCategoryPosition } from '../../lib/skills/skillCategoryRail';
 import { SKILL_CATEGORY_SYMBOLS, SKILL_LOGOS } from '../../presentation/skills/skillLogos';
-import BrandLogo from '../BrandLogo.astro';
-import Icon from '../Icon.astro';
-import KnownFact from '../KnownFact.astro';
+import BrandLogo from '../shared/BrandLogo.astro';
+import Icon from '../shared/Icon.astro';
+import KnownFact from '../shared/KnownFact.astro';
 
 interface Props {
     category: (typeof skillCategories)[number];

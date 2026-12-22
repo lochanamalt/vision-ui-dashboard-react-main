@@ -1,10 +1,10 @@
 ---
-import { REVEAL_ITEM_ATTRIBUTES } from '../lib/contentReveal';
-import QualificationEntry from '../components/QualificationEntry.astro';
-import Timeline from '../components/Timeline.astro';
+import { REVEAL_ITEM_ATTRIBUTES } from '../lib/contentReveal/contentReveal';
+import QualificationEntry from '../components/timeline/QualificationEntry.astro';
+import Timeline from '../components/timeline/Timeline.astro';
 import { qualifications } from '../data/education';
 import { identity } from '../data/profile';
-import { orderByStartDate } from '../lib/dateRange';
+import { orderByStartDate } from '../lib/util/dateRange';
 import SiteLayout from '../layouts/SiteLayout.astro';
 ---
 

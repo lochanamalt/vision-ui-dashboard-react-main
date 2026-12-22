@@ -1,4 +1,4 @@
-import type { Theme } from '../../lib/theme';
+import type { Theme } from '../../lib/theme/theme';
 
 /**
  * The fill of the Skills Section's tiles in each theme, `--skill-tile-bg` in `src/styles/global.css`, so logo colors

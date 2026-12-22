@@ -1,12 +1,12 @@
 ---
-import ActionButton from '../components/ActionButton.astro';
+import ActionButton from '../components/shared/ActionButton.astro';
 import NotFoundAnimal from '../components/NotFoundAnimal.astro';
 import { identity } from '../data/profile';
 import SiteLayout from '../layouts/SiteLayout.astro';
-import { REVEAL_ITEM_ATTRIBUTES } from '../lib/contentReveal';
-import { INITIAL_ANIMAL_SCRIPT } from '../lib/notFoundAnimal';
-import { findSectionHref } from '../lib/sections';
-import { ARROW_SYMBOL, SEARCH_SYMBOL } from '../presentation/genericSymbols';
+import { REVEAL_ITEM_ATTRIBUTES } from '../lib/contentReveal/contentReveal';
+import { INITIAL_ANIMAL_SCRIPT } from '../lib/notFoundAnimal/notFoundAnimal';
+import { findSectionHref } from '../lib/sections/sections';
+import { ARROW_SYMBOL, SEARCH_SYMBOL } from '../presentation/icons/genericSymbols';
 
 const profileHref = findSectionHref('profile') ?? '/';
 ---

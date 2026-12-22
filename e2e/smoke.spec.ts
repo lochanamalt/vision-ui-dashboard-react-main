@@ -2,11 +2,11 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { roles, type RoleId } from '../src/data/role';
 import type { Technology } from '../src/data/technology';
-import { FILTER_ATTRIBUTE } from '../src/lib/filter';
-import { isPlaceholder } from '../src/lib/placeholder';
-import { findPublishedSections, type SectionId } from '../src/lib/sections';
-import { orderTechStack } from '../src/lib/techStackOrder';
-import { DARK_THEME, LIGHT_THEME, THEME_STORAGE_KEY, type Theme } from '../src/lib/theme';
+import { FILTER_ATTRIBUTE } from '../src/lib/util/filter';
+import { isPlaceholder } from '../src/lib/util/placeholder';
+import { findPublishedSections, type SectionId } from '../src/lib/sections/sections';
+import { orderTechStack } from '../src/lib/techStackOrder/techStackOrder';
+import { DARK_THEME, LIGHT_THEME, THEME_STORAGE_KEY, type Theme } from '../src/lib/theme/theme';
 import { findBox, HEADLINE, saveThemeBeforeLoad, THEMES, type Box } from './helpers';
 
 const publishedSections = findPublishedSections();

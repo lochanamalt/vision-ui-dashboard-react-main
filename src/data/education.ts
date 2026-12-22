@@ -1,6 +1,6 @@
 // The qualifications on the Education timeline.
-import { PRESENT, type DateRange } from '../lib/dateRange';
-import type { Fact } from '../lib/placeholder';
+import { PRESENT, type DateRange } from '../lib/util/dateRange';
+import type { Fact } from '../lib/util/placeholder';
 
 /**
  * Each qualification's anchor on the Education page, which other Sections can link to (for example

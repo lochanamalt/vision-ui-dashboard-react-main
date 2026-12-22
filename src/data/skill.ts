@@ -1,4 +1,4 @@
-import type { Fact } from '../lib/placeholder';
+import type { Fact } from '../lib/util/placeholder';
 
 /**
  * Each category's fixed id, which identifies it to the site, such as the anchor of its panel that links and the site

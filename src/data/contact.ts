@@ -1,5 +1,5 @@
 // Ways to reach or follow me, as the CV lists them.
-import { placeholder } from '../lib/placeholder';
+import { placeholder } from '../lib/util/placeholder';
 
 /** A link with the text that names it. */
 export interface Link {

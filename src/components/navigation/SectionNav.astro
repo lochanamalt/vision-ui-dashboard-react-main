@@ -1,0 +1,56 @@
+---
+import { findSectionHref, SECTIONS, type SectionId } from '../../lib/sections/sections';
+
+/** Shared with SidePanel, which passes it on here. */
+export interface Props {
+    /** The Section the page shows; none on the Not-found page, so no Section is highlighted. */
+    current?: SectionId;
+}
+
+const { current } = Astro.props;
+---
+
+<nav aria-label="Sections">
+    <ul>
+        {SECTIONS.map((section) => {
+            const href = findSectionHref(section.id);
+            return (
+                <li>
+                    {href ? (
+                        <a href={href} aria-current={section.id === current ? 'page' : undefined}>
+                            {section.label}
+                        </a>
+                    ) : (
+                        <span class="unpublished">{section.label}</span>
+                    )}
+                </li>
+            );
+        })}
+    </ul>
+</nav>
+
+<style>
+    ul {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+    li {
+        padding: 0.3rem 0;
+    }
+    a {
+        color: var(--text);
+        text-decoration: none;
+    }
+    a:hover {
+        color: var(--accent);
+    }
+    a[aria-current='page'] {
+        border-bottom: 2px solid var(--accent);
+        color: var(--accent-strong);
+        font-weight: 600;
+    }
+    .unpublished {
+        color: var(--muted);
+    }
+</style>

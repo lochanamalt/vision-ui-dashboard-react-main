@@ -1,6 +1,6 @@
 // The Projects shown as cards in the Projects Section.
-import type { Fact, Placeholder } from '../lib/placeholder';
-import type { FilterValue } from '../lib/filter';
+import type { Fact, Placeholder } from '../lib/util/placeholder';
+import type { FilterValue } from '../lib/util/filter';
 import type { AchievementId } from './achievement';
 import type { RoleId } from './role';
 import type { Technology } from './technology';

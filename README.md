@@ -44,7 +44,7 @@ Every fact on the site lives in the content module, one file per kind of content
 | `technology.ts`   | Technologies a tech stack can name (each needs a logo)      |
 
 Edit the file, then run the checks. Everything shown must come from the Source material. When a fact is missing, use
-`placeholder('what is missing')` from `src/lib/placeholder.ts` rather than inventing one: the page marks it, and a
+`placeholder('what is missing')` from `src/lib/util/placeholder.ts` rather than inventing one: the page marks it, and a
 production build fails and lists every Placeholder until it is replaced. Every file in `src/data/` is scanned, so a new
 one needs no extra wiring.
 

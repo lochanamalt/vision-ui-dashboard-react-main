@@ -29,11 +29,11 @@ import pandasDarkLogo from '../../assets/skill-logos/pandas-dark.svg';
 import pythonLogo from '../../assets/skill-logos/python.svg';
 import scikitLearnLogo from '../../assets/skill-logos/scikit-learn.svg';
 import { SKILL_CATEGORY_ID, type Skill, type SkillCategoryId } from '../../data/skill';
-import { adjustToContrast } from '../../lib/contrast';
-import type { Theme } from '../../lib/theme';
-import { COMPUTER_VISION_SYMBOL, IOT_SYMBOL } from '../genericSymbols';
-import type { IconShape } from '../iconShape';
-import { TECHNOLOGY_ICONS } from '../technologyIcons';
+import { adjustToContrast } from '../../lib/util/contrast';
+import type { Theme } from '../../lib/theme/theme';
+import { COMPUTER_VISION_SYMBOL, IOT_SYMBOL } from '../icons/genericSymbols';
+import type { IconShape } from '../icons/iconShape';
+import { TECHNOLOGY_ICONS } from '../icons/technologyIcons';
 import { SKILL_TILE_BACKGROUNDS } from './skillTile';
 
 /** A one-color mark, drawn in its brand color where it has one. */

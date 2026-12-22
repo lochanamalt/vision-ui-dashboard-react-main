@@ -4,7 +4,7 @@ import {
     REVEAL_DELAY_PROPERTY,
     REVEAL_ITEM_SELECTOR,
     REVEALED_STATE,
-} from '../src/lib/contentReveal';
+} from '../src/lib/contentReveal/contentReveal';
 import { POINTER_STORAGE_KEY } from '../src/lib/background/pointerFollow';
 import { measureLargestPixelDifference, readAverageColor } from './helpers';
 

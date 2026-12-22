@@ -1,6 +1,6 @@
 // The Personal site's Publications.
-import { placeholder, type Fact } from '../lib/placeholder';
-import type { FilterValue } from '../lib/filter';
+import { placeholder, type Fact } from '../lib/util/placeholder';
+import type { FilterValue } from '../lib/util/filter';
 
 /** A Publication's review status, exactly as the CV states it. */
 export const REVIEW_STATUS = { published: 'published', submitted: 'submitted' } as const;

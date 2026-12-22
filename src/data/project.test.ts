@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { resolveProjectReferences } from '../lib/projectReferences';
+import { resolveProjectReferences } from '../lib/projects/projectReferences';
 import { achievements } from './achievement';
 import { PROJECT_KIND, projects } from './project';
 import { roles } from './role';

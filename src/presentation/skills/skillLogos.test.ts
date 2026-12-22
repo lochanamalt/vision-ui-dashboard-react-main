@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { calculateContrastRatio, MIN_GRAPHIC_CONTRAST } from '../../lib/contrast';
+import { calculateContrastRatio, MIN_GRAPHIC_CONTRAST } from '../../lib/util/contrast';
 import { pickThemeLogoColors, SKILL_LOGOS } from './skillLogos';
 import { SKILL_TILE_BACKGROUNDS } from './skillTile';
 

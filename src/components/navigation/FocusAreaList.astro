@@ -1,0 +1,17 @@
+---
+import { FOCUS_AREAS, type FocusArea } from '../../data/profile';
+import { COMPUTER_VISION_SYMBOL, IOT_SYMBOL, SPROUT_SYMBOL } from '../../presentation/icons/genericSymbols';
+import IconRow, { type IconRowItem } from '../shared/IconRow.astro';
+
+// Generic symbols drawn for the site, so none stands for any product.
+const ICONS: Record<FocusArea, IconRowItem> = {
+    'Agricultural Automation': { name: 'Agricultural Automation', ...SPROUT_SYMBOL },
+    IoT: { name: 'IoT', ...IOT_SYMBOL },
+    'Computer Vision': { name: 'Computer Vision', ...COMPUTER_VISION_SYMBOL },
+};
+
+const icons = FOCUS_AREAS.map((focusArea) => ICONS[focusArea]);
+---
+
+<!-- The tooltips show in the gap above the Section list, so they cover nothing. -->
+<IconRow ariaLabel="Focus areas" icons={icons} />

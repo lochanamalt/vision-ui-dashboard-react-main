@@ -1,5 +1,5 @@
 import type { Locator, Page } from '@playwright/test';
-import { DARK_THEME, LIGHT_THEME, THEME_STORAGE_KEY, type Theme } from '../src/lib/theme';
+import { DARK_THEME, LIGHT_THEME, THEME_STORAGE_KEY, type Theme } from '../src/lib/theme/theme';
 
 /*
  * Helpers and facts more than one spec needs. Facts are written out rather than imported from the site, so the tests
