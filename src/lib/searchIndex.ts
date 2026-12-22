@@ -5,7 +5,7 @@ import { projects as allProjects, type Project } from '../data/project';
 import { publications as allPublications, type Publication } from '../data/publication';
 import { roles as allRoles, type Role } from '../data/role';
 import { serviceActivities as allServiceActivities, type ServiceActivity } from '../data/service';
-import { formatSkillCategoryId, skillCategories as allSkillCategories, type SkillCategory } from '../data/skill';
+import { formatSkillCategoryAnchorId, skillCategories as allSkillCategories, type SkillCategory } from '../data/skill';
 import { isPlaceholder, type Fact } from './placeholder';
 import type { SearchEntry } from './search';
 import { findAnchorHref, findPublishedSections, findSectionHref, type Section, type SectionId } from './sections';
@@ -154,7 +154,7 @@ const indexSkillCategory = (category: SkillCategory) =>
         kind: 'Skill',
         context: category.name,
         keywords: SECTION_SYNONYMS.skills,
-        href: findAnchorHref('skills', formatSkillCategoryId(category.name)),
+        href: findAnchorHref('skills', formatSkillCategoryAnchorId(category.id)),
     }));
 
 const indexSection = (section: Section) => ({

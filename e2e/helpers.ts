@@ -24,6 +24,16 @@ export const findBox = async (locator: Locator): Promise<Box> => {
     return box;
 };
 
+/**
+ * The Skills Section's rail and the frame its shown panel scrolls in, as laid out, for checks that the frame matches
+ * the rail.
+ */
+export const measureSkillRailAndFrame = async (page: Page): Promise<{ railBox: Box; frameBox: Box }> => ({
+    railBox: await findBox(page.getByRole('tablist')),
+    // The frame is the panel's parent, as it has no role of its own.
+    frameBox: await findBox(page.getByRole('tabpanel').locator('..')),
+});
+
 /** Saves `theme` as the visitor's choice before every page load, so the page starts in it. */
 export const saveThemeBeforeLoad = async (page: Page, theme: Theme): Promise<void> => {
     await page.addInitScript(([key, value]) => localStorage.setItem(key, value), [THEME_STORAGE_KEY, theme] as const);

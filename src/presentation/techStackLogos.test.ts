@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { calculateContrastRatio, MIN_GRAPHIC_CONTRAST } from '../lib/contrast';
-import { pickThemeLogoColors } from './skillLogos';
-import { SKILL_PILL_BACKGROUNDS } from './skillPill';
+import { pickThemeLogoColors } from './skills/skillLogos';
+import { SKILL_TILE_BACKGROUNDS } from './skills/skillTile';
 import { TECH_STACK_LOGOS } from './techStackLogos';
 
 const brandColors = Object.entries(TECH_STACK_LOGOS).flatMap(([technology, logo]) =>
@@ -9,10 +9,10 @@ const brandColors = Object.entries(TECH_STACK_LOGOS).flatMap(([technology, logo]
 );
 
 describe('TECH_STACK_LOGOS', () => {
-    // A tech stack chip's dark background, `--surface`, is the same colour as the Skills Section's dark pill.
+    // A tech stack chip's dark background, `--surface`, is the same color as the Skills Section's dark tile.
     it.each(brandColors)('draws %s so it stands out 3:1 from a dark theme chip', (_technology, brandColor) => {
         expect(
-            calculateContrastRatio(pickThemeLogoColors(brandColor).dark, SKILL_PILL_BACKGROUNDS.dark),
+            calculateContrastRatio(pickThemeLogoColors(brandColor).dark, SKILL_TILE_BACKGROUNDS.dark),
         ).toBeGreaterThanOrEqual(MIN_GRAPHIC_CONTRAST);
     });
 

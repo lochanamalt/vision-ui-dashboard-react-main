@@ -1,0 +1,356 @@
+---
+// The Skills Section: a rail listing every category beside a frame showing one category's panel. Each rail item shows
+// the category's position, name, tagline and skill count. The rail sets the height; the frame matches it, and its panel
+// scrolls inside it, so a new skill adds a tile and a new category adds one rail item.
+//
+// The page renders every panel and the rail as links to their anchors, so with JavaScript off every category shows,
+// one after another. The script turns the rail into vertical tabs and shows the selected category's panel only.
+import { formatSkillCategoryAnchorId, type skillCategories } from '../../data/skill';
+import { REVEAL_ITEM_ATTRIBUTES } from '../../lib/contentReveal';
+import { formatCategoryPosition } from '../../lib/skills/skillCategoryRail';
+import KnownFact from '../KnownFact.astro';
+import SkillCategoryPanel from './SkillCategoryPanel.astro';
+
+interface Props {
+    /** Every category, in the CV's order. */
+    categories: typeof skillCategories;
+}
+
+const { categories } = Astro.props;
+---
+
+<div class="layout" data-skill-rail>
+    <nav class="rail" aria-label="Skill categories" data-skill-tablist>
+        {categories.map(({ id, name, tagline, skills }, index) => {
+            const panelId = formatSkillCategoryAnchorId(id);
+            return (
+                <a
+                    class="rail-item"
+                    id={`${panelId}-tab`}
+                    href={`#${panelId}`}
+                    aria-labelledby={`${panelId}-name`}
+                    aria-describedby={`${panelId}-tagline ${panelId}-count`}
+                    data-skill-tab={panelId}
+                    {...REVEAL_ITEM_ATTRIBUTES}
+                >
+                    <span class="position" aria-hidden="true">
+                        {formatCategoryPosition(index)}
+                    </span>
+                    <span class="text">
+                        <span class="name" id={`${panelId}-name`}>
+                            {name}
+                        </span>
+                        <span class="tagline" id={`${panelId}-tagline`}>
+                            <KnownFact fact={tagline}>{(known: string) => <Fragment>{known}</Fragment>}</KnownFact>
+                        </span>
+                    </span>
+                    <span class="count" id={`${panelId}-count`}>
+                        {skills.length}
+                        <span class="visually-hidden">skills</span>
+                    </span>
+                </a>
+            );
+        })}
+    </nav>
+    <div class="frame" {...REVEAL_ITEM_ATTRIBUTES}>
+        {categories.map((category, index) => (
+            <SkillCategoryPanel category={category} index={index} categoryCount={categories.length} />
+        ))}
+    </div>
+</div>
+
+<script>
+    import { calculateCenteringScrollLeft, pickSelectedCategoryId } from '../../lib/skills/skillCategoryRail';
+    import { requireElement } from '../../lib/requireElement';
+
+    const OWNER = 'Skill category rail';
+
+    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+
+    /** Set on the layout once the script has turned the rail into tabs; the styles lay it out as tabs from then on. */
+    const ENHANCED_ATTRIBUTE = 'data-skill-rail-enhanced';
+
+    /**
+     * Set on a panel while it holds focus that Tab did not give it: a link to its category, such as a site search
+     * result, focuses it on arrival, and the browser would outline it as if tabbed to. The styles outline it otherwise.
+     */
+    const FOCUSED_WITHOUT_TAB_ATTRIBUTE = 'data-focused-without-tab';
+
+    /** The keys that move along the rail, to the tab they select from the current one's index. */
+    const KEY_TARGETS: Readonly<Record<string, (index: number, count: number) => number>> = {
+        ArrowDown: (index, count) => (index + 1) % count,
+        ArrowUp: (index, count) => (index - 1 + count) % count,
+        Home: () => 0,
+        End: (_index, count) => count - 1,
+    };
+
+    interface RailTab {
+        readonly tab: HTMLAnchorElement;
+        readonly panel: HTMLElement;
+        readonly categoryId: string;
+        /** The id of the element holding the category's name, which labels both the tab and its panel. */
+        readonly nameId: string;
+    }
+
+    const findRailTab = (tab: HTMLAnchorElement): RailTab => {
+        const categoryId = tab.dataset.skillTab;
+        const nameId = tab.getAttribute('aria-labelledby');
+        if (!categoryId || !nameId) {
+            throw new Error(`${OWNER} has a tab that does not name its category.`);
+        }
+        const panel = requireElement(document.getElementById(categoryId), OWNER, `the panel "${categoryId}"`);
+        return { tab, panel, categoryId, nameId };
+    };
+
+    /**
+     * True while Tab is down, the only key that moves focus to a panel, as a panel holds no control. Focus arriving any
+     * other way leaves it false: a link to a category picked in the site search with Enter or a click, the address bar,
+     * Back, or a screen reader in browse mode, which keeps its keys to itself.
+     */
+    let isTabPressed = false;
+    const releaseTab = (): void => {
+        isTabPressed = false;
+    };
+    document.addEventListener('keydown', (event) => (isTabPressed = event.key === 'Tab'), { capture: true });
+    document.addEventListener('keyup', releaseTab, { capture: true });
+    // Tab past the page's last control moves focus to the browser itself, so the page never sees the key come up.
+    window.addEventListener('blur', releaseTab);
+
+    const wireRail = (layout: HTMLElement): void => {
+        const tablist = requireElement(layout.querySelector<HTMLElement>('[data-skill-tablist]'), OWNER, 'its rail');
+        const railTabs = [...tablist.querySelectorAll<HTMLAnchorElement>('[data-skill-tab]')].map(findRailTab);
+        const categoryIds = railTabs.map(({ categoryId }) => categoryId);
+        let selectedCategoryId: string | undefined;
+
+        tablist.setAttribute('role', 'tablist');
+        tablist.setAttribute('aria-orientation', 'vertical');
+        railTabs.forEach(({ tab, panel, categoryId, nameId }) => {
+            tab.setAttribute('role', 'tab');
+            tab.setAttribute('aria-controls', categoryId);
+            panel.setAttribute('role', 'tabpanel');
+            // By the tab's name rather than the tab, whose text also holds its tagline and count: a label is not
+            // followed through the tab's own `aria-labelledby`.
+            panel.setAttribute('aria-labelledby', nameId);
+            // Focusable, as a panel holds no control and may scroll inside the frame.
+            panel.tabIndex = 0;
+            panel.addEventListener('focus', () => panel.toggleAttribute(FOCUSED_WITHOUT_TAB_ATTRIBUTE, !isTabPressed));
+            panel.addEventListener('blur', () => panel.removeAttribute(FOCUSED_WITHOUT_TAB_ATTRIBUTE));
+        });
+
+        /** Shows the category's panel and marks its tab selected, leaving the rest hidden and out of the Tab order. */
+        const select = (categoryId: string): void => {
+            if (categoryId === selectedCategoryId) {
+                return;
+            }
+            selectedCategoryId = categoryId;
+            railTabs.forEach(({ tab, panel, categoryId: tabCategoryId }) => {
+                const isSelected = tabCategoryId === categoryId;
+                tab.setAttribute('aria-selected', String(isSelected));
+                tab.tabIndex = isSelected ? 0 : -1;
+                panel.hidden = !isSelected;
+            });
+        };
+
+        /** Selects a category and makes the URL its anchor, without a history entry or a jump to the anchor. */
+        const selectAndShare = (categoryId: string): void => {
+            select(categoryId);
+            history.replaceState(history.state, '', `#${categoryId}`);
+        };
+
+        /**
+         * Scrolls the rail so the selected tab sits in its middle, or as near as the rail can scroll, so a tab picked
+         * while only partly in view comes fully into it. The rail scrolls only below 1280px, where it is a strip running
+         * sideways; wider, everything shows and this leaves it alone.
+         */
+        const centerSelectedTab = (isAnimated: boolean): void => {
+            const selectedTab = railTabs.find(({ categoryId }) => categoryId === selectedCategoryId)?.tab;
+            if (!selectedTab) {
+                return;
+            }
+            const railLeft = tablist.getBoundingClientRect().left + tablist.clientLeft;
+            const { left: tabLeft, width: tabWidth } = selectedTab.getBoundingClientRect();
+            const left = calculateCenteringScrollLeft({
+                itemStart: tablist.scrollLeft + tabLeft - railLeft,
+                itemWidth: tabWidth,
+                stripWidth: tablist.clientWidth,
+                contentWidth: tablist.scrollWidth,
+            });
+            tablist.scrollTo({ left, behavior: isAnimated && !reducedMotion.matches ? 'smooth' : 'instant' });
+        };
+
+        /** Selects the category the URL's hash names and brings its tab into view at once, as the page opens on it. */
+        const showCategoryFromHash = (): void => {
+            select(pickSelectedCategoryId(location.hash, categoryIds));
+            centerSelectedTab(false);
+        };
+
+        railTabs.forEach(({ tab, categoryId }) =>
+            tab.addEventListener('click', (event) => {
+                event.preventDefault();
+                selectAndShare(categoryId);
+                // Also when the tab was already selected, as it may have been scrolled partly out of view.
+                centerSelectedTab(true);
+            }),
+        );
+        tablist.addEventListener('keydown', (event) => {
+            const findTarget = KEY_TARGETS[event.key];
+            const currentIndex = railTabs.findIndex(({ tab }) => tab === event.target);
+            if (!findTarget || currentIndex < 0 || event.altKey || event.ctrlKey || event.metaKey) {
+                return;
+            }
+            event.preventDefault();
+            const { tab, categoryId } = railTabs[findTarget(currentIndex, railTabs.length)];
+            selectAndShare(categoryId);
+            tab.focus();
+            centerSelectedTab(true);
+        });
+        // A site search result for a skill on this page changes only the hash.
+        window.addEventListener('hashchange', showCategoryFromHash);
+
+        layout.setAttribute(ENHANCED_ATTRIBUTE, '');
+        showCategoryFromHash();
+    };
+
+    document.querySelectorAll<HTMLElement>('[data-skill-rail]').forEach(wireRail);
+</script>
+
+<style>
+    .layout {
+        display: grid;
+        grid-template-columns: 20rem minmax(0, 1fr);
+        gap: 1.25rem;
+        align-items: start;
+    }
+    /* As tabs, the frame stretches to the rail's height. */
+    .layout[data-skill-rail-enhanced] {
+        align-items: stretch;
+    }
+    .rail {
+        display: grid;
+        gap: 0.5rem;
+        align-content: start;
+    }
+    .rail-item {
+        display: flex;
+        gap: 0.85rem;
+        align-items: center;
+        padding: 0.7rem 0.9rem;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: var(--surface);
+        color: var(--text);
+        text-decoration: none;
+        transition:
+            background-color 150ms,
+            border-color 150ms,
+            translate 150ms;
+    }
+    .rail-item:hover {
+        border-color: var(--skill-tile-hover-line);
+    }
+    .rail-item[aria-selected='true'] {
+        border-color: transparent;
+        background: linear-gradient(120deg, var(--accent), var(--accent-strong));
+        color: var(--on-accent);
+        translate: 0.35rem 0;
+    }
+    .position {
+        color: var(--muted);
+        font: 600 1.05rem var(--font-mono);
+    }
+    .text {
+        display: grid;
+        flex: 1;
+        gap: 0.1rem;
+        min-width: 0;
+    }
+    .name {
+        font-weight: 700;
+        line-height: 1.2;
+    }
+    .tagline {
+        color: var(--muted);
+        font-size: 0.68rem;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+    }
+    .count {
+        display: grid;
+        place-items: center;
+        min-width: 1.7rem;
+        height: 1.4rem;
+        padding: 0 0.35rem;
+        border-radius: var(--radius-pill);
+        background: color-mix(in srgb, var(--text) 8%, transparent);
+        color: var(--muted);
+        font: 600 0.75rem var(--font-mono);
+    }
+    .rail-item[aria-selected='true'] :is(.position, .tagline, .count) {
+        color: inherit;
+    }
+    .rail-item[aria-selected='true'] .count {
+        background: var(--skill-rail-selected-count-bg);
+    }
+    .frame {
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        background: var(--skill-panel-bg);
+    }
+    /* As tabs, the visible panel fills the frame and scrolls inside it, so the rail alone sets the height. */
+    .layout[data-skill-rail-enhanced] .frame {
+        position: relative;
+        overflow: hidden;
+    }
+    .layout[data-skill-rail-enhanced] .frame > :global([data-skill-panel]) {
+        position: absolute;
+        inset: 0;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+    }
+    .frame > :global([data-skill-panel]:focus-visible:not([data-focused-without-tab])) {
+        outline: 2px solid var(--accent);
+        outline-offset: -2px;
+        border-radius: 14px;
+    }
+    /* A panel a link focused on arrival shows no ring, the browser's own included; see the script. */
+    .frame > :global([data-skill-panel][data-focused-without-tab]) {
+        outline: none;
+    }
+    /* Tighter on a short laptop screen, keeping the taglines. */
+    @media (--height-small) {
+        .rail {
+            gap: 0.35rem;
+        }
+        .rail-item {
+            padding: 0.45rem 0.8rem;
+        }
+    }
+    /*
+     * Below 1280px the rail is a strip scrolling sideways above the panel, which grows to fit its tiles: beside the
+     * panel there, it is too narrow for its names and taglines, which wrapped to two or three lines each.
+     */
+    @media (--width-small), (--width-medium) {
+        .layout {
+            grid-template-columns: minmax(0, 1fr);
+        }
+        .rail {
+            display: flex;
+            /* Room for the focus outline, which the scrolling strip would otherwise clip. */
+            padding: 4px;
+            margin: -4px;
+            overflow-x: auto;
+        }
+        /* Narrower than the strip, so the next item peeks in to show the strip scrolls. */
+        .rail-item {
+            flex: none;
+            max-width: 85%;
+        }
+        .rail-item[aria-selected='true'] {
+            translate: none;
+        }
+        .layout[data-skill-rail-enhanced] .frame > :global([data-skill-panel]) {
+            position: static;
+            overflow-y: visible;
+        }
+    }
+</style>

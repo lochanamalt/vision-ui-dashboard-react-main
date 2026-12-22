@@ -1,6 +1,6 @@
 ---
 import { REVEAL_ITEM_ATTRIBUTES } from '../lib/contentReveal';
-import SkillCategoryCard from '../components/SkillCategoryCard.astro';
+import SkillCategoryRail from '../components/skills/SkillCategoryRail.astro';
 import { identity } from '../data/profile';
 import { skillCategories } from '../data/skill';
 import SiteLayout from '../layouts/SiteLayout.astro';
@@ -12,68 +12,15 @@ import SiteLayout from '../layouts/SiteLayout.astro';
     section="skills"
 >
     <h1 {...REVEAL_ITEM_ATTRIBUTES}>Skills</h1>
-    <div class="cards">
-        {skillCategories.map(({ name, skills }) => (
-            <SkillCategoryCard name={name} skills={skills} />
-        ))}
-    </div>
+    <SkillCategoryRail categories={skillCategories} />
 </SiteLayout>
 
 <style>
-    /*
-     * The categories as a grid of three columns of cards the same size: as wide as a column and as tall as the card with
-     * the most skills.
-     */
-    .cards {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        grid-auto-rows: 1fr;
-        gap: 1rem;
-    }
-    /*
-     * On a short laptop screen the heading and gaps tighten so all nine cards fit without scrolling. Whatever height the
-     * content card has beyond what the tightened page needs is shared out evenly among the vertical gaps inside a
-     * column of cards, so the cards fill the content card rather than leaving empty space under them.
-     */
+    /* On a short laptop screen the heading tightens, leaving the rail and its panel as much height as it can. */
     @media (--height-small) {
         h1 {
             --heading-space-below: 1rem;
             font-size: 2rem;
-        }
-        .cards {
-            /*
-             * The page's height at the tightened spacing from 1440px wide, where narrower screens wrap more pills. It is
-             * in rem as the page grows with the root font size, which is larger on the widest screens.
-             */
-            --tightened-page-height: 40.75rem;
-            /*
-             * Each card's top and bottom padding and the gap under its header, three cards deep. The gaps between cards
-             * stay fixed, so they match across and down: the gap across a row cannot grow without wrapping more pills.
-             */
-            --vertical-gap-count: 9;
-            --spare-height-share: max(
-                0px,
-                (100dvh - var(--content-card-frame-height) - var(--tightened-page-height)) / var(--vertical-gap-count)
-            );
-            gap: 0.75rem;
-        }
-    }
-    /*
-     * Eight categories make two even rows of four once the content is wide enough for four cards across. Two cards deep
-     * there are six vertical gaps to share spare height among, and the tightened page is shorter.
-     */
-    @media (--width-large) {
-        .cards {
-            --tightened-page-height: 45.1rem;
-            --vertical-gap-count: 6;
-            grid-template-columns: repeat(4, minmax(0, 1fr));
-        }
-    }
-    /* Stacked in one column there is no row to line up with, so each card fits its skills. */
-    @media (--width-small) {
-        .cards {
-            grid-template-columns: minmax(0, 1fr);
-            grid-auto-rows: auto;
         }
     }
 </style>

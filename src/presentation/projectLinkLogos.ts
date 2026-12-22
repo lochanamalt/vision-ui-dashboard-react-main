@@ -1,6 +1,6 @@
 import { siGithub, siYoutube } from 'simple-icons';
 import type { ProjectLinkKind } from '../data/project';
-import { fromSimpleIcons, type SkillLogo } from './skillLogos';
+import { fromSimpleIcons, type SkillLogo } from './skills/skillLogos';
 
 /**
  * Each Project link kind's logo, in its own colours as the tech stack above it is. Source and video show the marks of

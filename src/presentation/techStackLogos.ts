@@ -12,7 +12,7 @@ import {
 } from 'simple-icons';
 import type { Skill } from '../data/skill';
 import type { Technology } from '../data/technology';
-import { fromSimpleIcons, JAVA_ORANGE, SKILL_LOGOS, type SkillLogo } from './skillLogos';
+import { fromSimpleIcons, JAVA_ORANGE, SKILL_LOGOS, type SkillLogo } from './skills/skillLogos';
 import { TECHNOLOGY_ICONS, type TechnologyWithIcon } from './technologyIcons';
 
 /** The logo the Skills Section shows for a skill, for a technology that is also one. */

@@ -193,7 +193,7 @@ test.describe('wide screens', () => {
         await expect(page.getByRole('complementary').getByRole('link').first()).toBeFocused();
     });
 
-    // Skills has nothing else to focus, so without this a keyboard could not reach its scrolling.
+    // The content card comes before anything focusable inside it, so a keyboard reaches its scrolling on every Section.
     test('reaches the content card by Tab after the side panel, with a focus outline', async ({ page }) => {
         await page.setViewportSize(LAPTOP_VIEWPORT);
         await page.goto('/skills');

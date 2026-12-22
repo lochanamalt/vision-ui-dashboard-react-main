@@ -2,7 +2,7 @@
 // A logo in its own colours: a full-colour artwork, with its dark-theme copy where it has one, or a one-colour mark in
 // each theme's take on its brand colour, or the accent where it has none. Hidden from assistive technology, as the
 // name beside it or its tooltip says what it is.
-import { pickThemeLogoColors, type SkillLogo } from '../presentation/skillLogos';
+import { pickThemeLogoColors, type SkillLogo } from '../presentation/skills/skillLogos';
 import Icon from './Icon.astro';
 
 interface Props {
@@ -63,9 +63,9 @@ const formatLogoColors = (brandColor: string): string => {
     /* Each theme's take on the brand colour; the accent where there is none. */
     .logo {
         display: contents;
-        color: var(--logo-light, var(--pill-accent));
+        color: var(--logo-light, var(--accent));
     }
     :global(:root[data-theme='dark']) .logo {
-        color: var(--logo-dark, var(--pill-accent));
+        color: var(--logo-dark, var(--accent));
     }
 </style>

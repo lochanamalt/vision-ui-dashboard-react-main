@@ -16,13 +16,16 @@
     --badge-text: #78350f;
     --shadow: 0 1px 2px rgb(20 18 43 / 0.04), 0 6px 20px rgb(20 18 43 / 0.06);
     /*
-     * The Skills Section's pills: a pale tint of the accent, with the theme's own text and accent colours.
-     * `src/presentation/skillPill.ts` repeats --pill-bg, kept in step by a test.
+     * The Skills Section's tiles: white on a pale tint of the panel, with a hairline edge and shadow, so the logos
+     * carry the color. `src/presentation/skills/skillTile.ts` repeats --skill-tile-bg, kept in step by a test.
      */
-    --pill-bg: #dcd6ff;
-    --pill-line: #c3b8ff;
-    --pill-text: var(--text);
-    --pill-accent: var(--accent);
+    --skill-panel-bg: #f4f3fd;
+    --skill-tile-bg: #ffffff;
+    --skill-tile-line: #dedcf2;
+    --skill-tile-shadow: 0 1px 1px rgb(20 18 43 / 0.05);
+    --skill-tile-hover-line: color-mix(in srgb, var(--accent) 40%, #ffffff);
+    /* A shade of the selected rail item's accent fill under its skill count, in either theme. */
+    --skill-rail-selected-count-bg: rgb(0 0 0 / 0.18);
     /*
      * The interactive background: a glow that follows the pointer, a wash in the top-right corner and one in the
      * bottom-left, in the Vision UI palette's purple, blue and cyan. See the background layer below.
@@ -74,9 +77,12 @@
     --tongue: #f9a8d4;
     --badge-bg: #451a03;
     --badge-text: #fde68a;
-    /* The dark theme's pills take its card colour. */
-    --pill-bg: #0f1535;
-    --pill-line: #232a52;
+    /* The dark theme's tiles take its card color, on a panel of the plain surface, and pick up the accent on hover. */
+    --skill-panel-bg: var(--surface);
+    --skill-tile-bg: #0f1535;
+    --skill-tile-line: #232a52;
+    --skill-tile-shadow: none;
+    --skill-tile-hover-line: var(--accent);
     --shadow: 0 6px 20px rgb(0 0 0 / 0.3);
     --glow-pointer: rgb(117 81 255 / 0.34);
     --glow-top-right: rgb(0 117 255 / 0.26);
@@ -132,8 +138,6 @@ body {
 :root {
     --card-gap: 12px;
     --card-radius: 28px;
-    /* The height the content card's insets and 1px edges take from the window. */
-    --content-card-frame-height: calc(2 * var(--card-gap) + 2px);
     /*
      * Where the glow starts on a page, as fractions of the way across and down the window: centered and 30% down,
      * where it stays with reduced motion. The inline `<head>` script moves the start to where the glow was heading on

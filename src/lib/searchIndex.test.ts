@@ -6,7 +6,7 @@ import { projects } from '../data/project';
 import { publications } from '../data/publication';
 import { roles } from '../data/role';
 import { serviceActivities } from '../data/service';
-import { skillCategories } from '../data/skill';
+import { SKILL_CATEGORY_ID, skillCategories } from '../data/skill';
 import { placeholder } from './placeholder';
 import { searchEntries } from './search';
 import { buildSearchIndex, type SearchableContent } from './searchIndex';
@@ -55,7 +55,7 @@ describe('buildSearchIndex', () => {
         ]);
     });
 
-    it('links each skill to its category’s card', () => {
+    it('links each skill to its category’s panel', () => {
         const index = buildSearchIndex({ ...EMPTY_CONTENT, skillCategories: [skillCategories[0]] });
 
         expect(index[0]).toMatchObject({
@@ -123,7 +123,14 @@ describe('buildSearchIndex', () => {
     it('finds content by the abbreviation or the full name of a term', () => {
         const index = buildSearchIndex({
             ...EMPTY_CONTENT,
-            skillCategories: [{ name: 'Fields', skills: ['Machine Learning', 'AI'] }],
+            skillCategories: [
+                {
+                    id: SKILL_CATEGORY_ID.machineLearningData,
+                    name: 'Fields',
+                    tagline: 'Areas of study',
+                    skills: ['Machine Learning', 'AI'],
+                },
+            ],
         });
 
         expect(searchEntries(index, 'ml').map((entry) => entry.title)).toEqual(['Machine Learning']);
