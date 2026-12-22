@@ -270,6 +270,15 @@ const serializedIndex = JSON.stringify(buildSearchIndex()).replaceAll('<', '\\u0
         border-color: var(--accent);
         color: var(--accent);
     }
+    /*
+     * Never where the main pointer cannot hover, such as a phone's touch screen, which has no Esc key for it to name;
+     * a tap on the backdrop closes the search there.
+     */
+    @media (hover: none) {
+        .close {
+            display: none;
+        }
+    }
     .results {
         margin: 0;
         padding: 0.5rem;

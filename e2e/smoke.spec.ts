@@ -2450,6 +2450,25 @@ test.describe('site search', () => {
         });
     }
 
+    test('hides its Esc button on a touch screen, closing on a tap outside it', async ({ page, isMobile }) => {
+        test.skip(!isMobile, 'Checks a touch screen');
+        await page.goto('/');
+        const dialog = page.getByRole('dialog', { name: 'Search the site' });
+
+        await page.getByRole('banner').getByRole('button', { name: 'Search' }).click();
+        await expect(dialog).toBeVisible();
+        await expect(dialog.getByRole('button', { name: 'Close search' })).toBeHidden();
+        await expect(dialog.getByRole('combobox', { name: 'Search' })).toBeFocused();
+
+        // The backdrop below the dialog, as its capped height leaves the bottom of the screen clear whatever it lists.
+        const viewport = page.viewportSize();
+        if (!viewport) {
+            throw new Error('The mobile project must set a viewport to tap outside the search');
+        }
+        await page.touchscreen.tap(viewport.width / 2, viewport.height - 1);
+        await expect(dialog).toBeHidden();
+    });
+
     test('opens 720px wide on a desktop screen', async ({ page, isMobile }) => {
         test.skip(isMobile, 'The desktop width is checked on the desktop project');
         await page.setViewportSize({ width: 1440, height: VIEWPORT_HEIGHT });
