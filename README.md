@@ -38,7 +38,7 @@ Every fact on the site lives in the content module, one file per kind of content
 | `project.ts`      | Projects, their tags and links                              |
 | `achievement.ts`  | Achievements                                                |
 | `service.ts`      | Service activities                                          |
-| `skill.ts`        | Skills, under the CV's categories                           |
+| `skill.ts`        | Skills, under the CV's categories, each with its tagline    |
 | `education.ts`    | Qualifications                                              |
 | `contact.ts`      | Contact links, the Contact intro and the Contact form's key |
 | `technology.ts`   | Technologies a tech stack can name (each needs a logo)      |

@@ -116,7 +116,8 @@ Lochana's.
 - **Achievements:** the CV's six, newest first.
 - **Service:** a Section of its own listing the CV's twelve Service activities with title, organization and dates as
   on the CV, newest first.
-- **Skills:** the CV's categories as cards, word for word, including a "Licenses" card for FAA Part 107.
+- **Skills:** the CV's categories, word for word, including "Licenses" for FAA Part 107, shown as a category rail with
+  skill tiles (see **Look and feel**).
 - **Education:** the CV's four Qualifications, each with its grade line where the CV gives one.
 - **Not shown:** the CV's Interests; the Focus areas cover that ground.
 - **Search:** "CV" is not treated as short for computer vision, since on this site it means the CV.
