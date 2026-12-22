@@ -1,16 +1,29 @@
 ---
-// Opens the site search. Drawn as a search field, filling the room its row leaves; typing into it carries on in the
-// search's own field. It shows its shortcut where it has room, written for the visitor's platform by the search's
-// script: ⌘ K on Apple devices, Ctrl K elsewhere. The wider Ctrl K takes the label's place where both do not fit, as the
-// icon still says what the field is for. Hidden until that script has wired it, so without JavaScript it never
-// shows a control that does nothing.
+// Opens the site search. In its `field` form it is drawn as a search field, filling the room its row leaves; typing
+// into it carries on in the search's own field. It shows its shortcut where it has room, written for the visitor's
+// platform by the search's script: ⌘ K on Apple devices, Ctrl K elsewhere. The wider Ctrl K takes the label's place
+// where both do not fit, as the icon still says what the field is for. Hidden until that script has wired it, so
+// without JavaScript it never shows a control that does nothing.
 import { SEARCH_SYMBOL } from '../presentation/genericSymbols';
 import Icon from './Icon.astro';
+import Tooltip from './Tooltip.astro';
+
+/**
+ * How the button is drawn: `field` is the side panel's search field; `icon` is the Top Navigation Bar's square icon
+ * button, named by its tooltip, with no label or shortcut.
+ */
+export type SearchButtonForm = 'field' | 'icon';
+
+interface Props {
+    form?: SearchButtonForm;
+}
+
+const { form = 'field' } = Astro.props;
 ---
 
 <button
     type="button"
-    class="icon-button search-button"
+    class:list={['icon-button', { 'search-button': form === 'field' }]}
     aria-label="Search"
     aria-haspopup="dialog"
     aria-keyshortcuts="Control+K Meta+K"
@@ -18,10 +31,16 @@ import Icon from './Icon.astro';
     data-search-open
 >
     <Icon class="search-icon" path={SEARCH_SYMBOL.path} isStroked={SEARCH_SYMBOL.isStroked} />
-    <span class="label">Search…</span>
-    <kbd class="shortcut" aria-hidden="true" data-search-shortcut>
-        Ctrl K
-    </kbd>
+    {form === 'icon' ? (
+        <Tooltip text="Search" placement="below" />
+    ) : (
+        <>
+            <span class="label">Search…</span>
+            <kbd class="shortcut" aria-hidden="true" data-search-shortcut>
+                Ctrl K
+            </kbd>
+        </>
+    )}
 </button>
 
 <style>
@@ -44,8 +63,8 @@ import Icon from './Icon.astro';
     .search-button:hover {
         color: var(--muted);
     }
-    /* A touch bolder than other icons, as it stands in for a field's text. */
-    .search-button .search-icon {
+    /* A touch bolder than other icons, as it stands in for a field's text, as it does in the search's own field. */
+    .search-icon {
         stroke-width: 2.25;
     }
     /* Shortened with an ellipsis rather than widening the row on a narrow panel. */

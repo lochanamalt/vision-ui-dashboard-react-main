@@ -1,3 +1,9 @@
+/**
+ * Dispatched on the document whenever the site search opens, however it was opened, so other parts of the page can
+ * give way to it, as the Top Navigation Bar's menu does.
+ */
+export const SEARCH_OPEN_EVENT = 'site-search-open';
+
 /** One thing the site search can find, such as a Role, a Project or a skill. */
 export interface SearchEntry {
     readonly title: string;

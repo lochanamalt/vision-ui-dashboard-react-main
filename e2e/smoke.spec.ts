@@ -21,6 +21,21 @@ const PNG_HEIGHT_OFFSET = 20;
 
 /** Tall enough that the whole Profile intro is in view at every tested width. */
 const VIEWPORT_HEIGHT = 900;
+/**
+ * The narrowest window where the Top Navigation Bar shows the full name on one line beside its buttons: 421px as
+ * measured on macOS, plus 4px for the wider text Chromium lays out on Linux. One pixel narrower, it shows the first
+ * name and the CV as a word instead of an icon.
+ */
+const FULL_NAME_FITS_FROM_WIDTH_PX = 425;
+/** A window where the Top Navigation Bar shows the first name and the worded CV. */
+const WORDED_CV_WIDTH_PX = FULL_NAME_FITS_FROM_WIDTH_PX - 1;
+/**
+ * The narrowest window where the first name still fits beside the worded CV without an ellipsis: 330px as measured
+ * on macOS, rounded up for the wider text Chromium lays out on Linux.
+ */
+const FIRST_NAME_FITS_FROM_WIDTH_PX = 340;
+/** The narrowest phone width the layout is checked at. */
+const NARROWEST_PHONE_WIDTH_PX = 320;
 // 899 and 900 straddle the breakpoint where the side panel collapses into the Top Navigation Bar; 1279 and 1280 the
 // one where the Profile stops stacking.
 /** Widths where the Profile stacks the Photo above the summary. */
@@ -330,16 +345,25 @@ test.describe('search and Link previews', () => {
     });
 });
 
-test('Download CV is visible and downloads the CV under its own filename', async ({ page }) => {
-    await page.goto('/');
+// The device's own width, then, on mobile, one where the Top Navigation Bar shows the CV as a word, not an icon.
+for (const viewportWidth of [undefined, WORDED_CV_WIDTH_PX]) {
+    const atWidth = viewportWidth === undefined ? '' : ` at ${viewportWidth}px`;
+    const title = `Download CV is visible and downloads the CV under its own filename${atWidth}`;
+    test(title, async ({ page, isMobile }) => {
+        if (viewportWidth !== undefined) {
+            test.skip(!isMobile, 'Only the Top Navigation Bar changes the CV’s form by width');
+            await page.setViewportSize({ width: viewportWidth, height: VIEWPORT_HEIGHT });
+        }
+        await page.goto('/');
 
-    const cvLink = page.getByRole('link', { name: /CV$/ }).filter({ visible: true });
-    await expect(cvLink).toHaveCount(1);
-    // Headless Chromium downloads PDFs regardless; real browsers open them inline without this attribute.
-    await expect(cvLink).toHaveAttribute('download');
-    const [download] = await Promise.all([page.waitForEvent('download'), cvLink.click()]);
-    expect(download.suggestedFilename()).toBe('Lochana_Academic_CV.pdf');
-});
+        const cvLink = page.getByRole('link', { name: 'Download CV' }).filter({ visible: true });
+        await expect(cvLink).toHaveCount(1);
+        // Headless Chromium downloads PDFs regardless; real browsers open them inline without this attribute.
+        await expect(cvLink).toHaveAttribute('download');
+        const [download] = await Promise.all([page.waitForEvent('download'), cvLink.click()]);
+        expect(download.suggestedFilename()).toBe('Lochana_Academic_CV.pdf');
+    });
+}
 
 test.describe('Profile', () => {
     test('greets the visitor above the name, keeping the heading exactly the name', async ({ page }) => {
@@ -1729,6 +1753,32 @@ test.describe('mobile menu', () => {
         await expect(page).toHaveURL('/');
     });
 
+    const SEARCH_OPENERS = [
+        {
+            how: 'the Search button',
+            openSearch: (page: Page) => page.getByRole('banner').getByRole('button', { name: 'Search' }).click(),
+        },
+        { how: 'Ctrl+K', openSearch: (page: Page) => page.keyboard.press('Control+K') },
+    ];
+
+    for (const { how, openSearch } of SEARCH_OPENERS) {
+        test(`closes when ${how} opens the search, staying closed once the search closes`, async ({ page }) => {
+            await page.goto('/');
+            const menuButton = page.getByRole('button', { name: 'Menu' });
+            await menuButton.click();
+            await expect(page.getByRole('navigation', { name: 'Sections' })).toBeVisible();
+
+            await openSearch(page);
+            const searchDialog = page.getByRole('dialog', { name: 'Search the site' });
+            await expect(searchDialog).toBeVisible();
+            await expect(menuButton).toHaveAttribute('aria-expanded', 'false');
+
+            await page.keyboard.press('Escape');
+            await expect(searchDialog).toBeHidden();
+            await expect(page.getByRole('navigation', { name: 'Sections' })).toBeHidden();
+        });
+    }
+
     test('shows only the Section list, leaving out the page controls and Contact links', async ({ page }) => {
         await page.goto('/');
         await page.getByRole('button', { name: 'Menu' }).click();
@@ -1750,35 +1800,56 @@ test.describe('mobile menu', () => {
     });
 });
 
+/** The side of every square icon button, such as the theme switch and the menu button. */
+const ICON_BUTTON_SIZE_PX = 40;
+
 /** Space between the top of the content card under the Top Navigation Bar and a Section's content: 1rem. */
 const GAP_BELOW_TOP_NAVIGATION_BAR_PX = 16;
 
-/** The name in the Top Navigation Bar, which links to Profile and is named in full even while showing the initials. */
+/**
+ * The name in the Top Navigation Bar, which links to Profile and is named in full even while showing the first name.
+ */
 const findTopNavigationBarName = (page: Page): Locator =>
     page.getByRole('banner').getByRole('link', { name: 'Lochana Marasinghe, Profile' });
 
 test.describe('Top Navigation Bar', () => {
     test.skip(({ isMobile }) => !isMobile, 'The Top Navigation Bar only exists below 900px');
 
-    // 359 and 360 straddle the breakpoint where the initials give way to the name stacked on two lines; 419 and 420
-    // the one where it fits on one.
-    const NAME_BY_WIDTH = [
-        { width: 320, form: 'the initials', text: 'LM', lineCount: 1 },
-        { width: 359, form: 'the initials', text: 'LM', lineCount: 1 },
-        { width: 360, form: 'the name on two lines', text: 'Lochana\nMarasinghe', lineCount: 2 },
-        { width: 419, form: 'the name on two lines', text: 'Lochana\nMarasinghe', lineCount: 2 },
-        { width: 420, form: 'the name on one line', text: 'Lochana Marasinghe', lineCount: 1 },
-        { width: 899, form: 'the name on one line', text: 'Lochana Marasinghe', lineCount: 1 },
+    const FULL_NAME = 'Lochana Marasinghe';
+    const FIRST_NAME = 'Lochana';
+    // The two widths either side of the switch, and the narrowest where the first name fits without an ellipsis.
+    const BAR_BY_WIDTH = [
+        { width: FIRST_NAME_FITS_FROM_WIDTH_PX, name: FIRST_NAME, isCvWorded: true },
+        { width: 360, name: FIRST_NAME, isCvWorded: true },
+        { width: WORDED_CV_WIDTH_PX, name: FIRST_NAME, isCvWorded: true },
+        { width: FULL_NAME_FITS_FROM_WIDTH_PX, name: FULL_NAME, isCvWorded: false },
+        { width: 899, name: FULL_NAME, isCvWorded: false },
     ];
 
-    for (const { width, form, text, lineCount } of NAME_BY_WIDTH) {
-        test(`shows ${form} at ${width}px, with nothing in the bar cut off`, async ({ page }) => {
+    /** How far the element's content runs past its box, leaving out the tooltips that hang below by design. */
+    const measureOverflow = (element: Locator) =>
+        element.evaluate((node) => {
+            const tooltips = [...node.querySelectorAll<HTMLElement>('[data-tooltip]')];
+            tooltips.forEach((tooltip) => (tooltip.style.display = 'none'));
+            const measured = {
+                width: node.scrollWidth - node.clientWidth,
+                height: node.scrollHeight - node.clientHeight,
+            };
+            tooltips.forEach((tooltip) => tooltip.style.removeProperty('display'));
+            return measured;
+        });
+
+    for (const { width, name: nameText, isCvWorded } of BAR_BY_WIDTH) {
+        const cvForm = isCvWorded ? 'the word CV' : 'a download icon';
+        test(`shows ${nameText} on one line and ${cvForm} at ${width}px, with nothing cut off`, async ({
+            page,
+        }) => {
             await page.setViewportSize({ width, height: VIEWPORT_HEIGHT });
             await page.goto('/projects');
             const name = findTopNavigationBarName(page);
 
             // innerText, as the hidden form of the name is still in the text content.
-            await expect(name).toHaveText(text, { useInnerText: true });
+            await expect(name).toHaveText(nameText, { useInnerText: true });
             const renderedLineCount = await name.evaluate((element) => {
                 // Text nodes only, as a range over the whole link would also count the boxes of the spans around them.
                 const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
@@ -1792,19 +1863,25 @@ test.describe('Top Navigation Bar', () => {
                 }
                 return lineTops.size;
             });
-            expect(renderedLineCount).toBe(lineCount);
+            expect(renderedLineCount).toBe(1);
+
+            // Named the same in both forms, so only its size and text tell them apart.
+            const cvLink = page
+                .getByRole('banner')
+                .getByRole('link', { name: 'Download CV' })
+                .filter({ visible: true });
+            await expect(cvLink).toHaveCount(1);
+            const cvBox = await findBox(cvLink);
+            expect(cvBox.height).toBe(ICON_BUTTON_SIZE_PX);
+            if (isCvWorded) {
+                await expect(cvLink).toHaveText('CV');
+                expect(cvBox.width).toBeGreaterThan(ICON_BUTTON_SIZE_PX);
+            } else {
+                expect(cvBox.width).toBe(ICON_BUTTON_SIZE_PX);
+            }
+
             for (const element of [name, page.getByRole('banner')]) {
-                // Tooltips hang below the bar's buttons by design, so they are left out of the measurement.
-                const overflow = await element.evaluate((node) => {
-                    const tooltips = [...node.querySelectorAll<HTMLElement>('[data-tooltip]')];
-                    tooltips.forEach((tooltip) => (tooltip.style.display = 'none'));
-                    const measured = {
-                        width: node.scrollWidth - node.clientWidth,
-                        height: node.scrollHeight - node.clientHeight,
-                    };
-                    tooltips.forEach((tooltip) => tooltip.style.removeProperty('display'));
-                    return measured;
-                });
+                const overflow = await measureOverflow(element);
                 expect(overflow, `${await element.evaluate((node) => node.className)} overflows`).toEqual({
                     width: 0,
                     height: 0,
@@ -1812,6 +1889,30 @@ test.describe('Top Navigation Bar', () => {
             }
         });
     }
+
+    // Narrower than the first name needs, so it may end in an ellipsis, but the bar's buttons must still fit.
+    test(`keeps every button inside the bar at ${NARROWEST_PHONE_WIDTH_PX}px`, async ({ page }) => {
+        await page.setViewportSize({ width: NARROWEST_PHONE_WIDTH_PX, height: VIEWPORT_HEIGHT });
+        await page.goto('/projects');
+        const bar = page.getByRole('banner');
+
+        expect(await measureOverflow(bar)).toEqual({ width: 0, height: 0 });
+        const barBox = await findBox(bar);
+        for (const button of await bar.locator('a, button').filter({ visible: true }).all()) {
+            const box = await findBox(button);
+            expect(box.x).toBeGreaterThanOrEqual(barBox.x);
+            expect(box.x + box.width).toBeLessThanOrEqual(barBox.x + barBox.width);
+        }
+    });
+
+    test('opens the site search from its Search button, with focus in the search field', async ({ page }) => {
+        await page.goto('/projects');
+        await page.getByRole('banner').getByRole('button', { name: 'Search' }).click();
+
+        const searchDialog = page.getByRole('dialog', { name: 'Search the site' });
+        await expect(searchDialog).toBeVisible();
+        await expect(searchDialog.getByRole('combobox', { name: 'Search' })).toBeFocused();
+    });
 
     test('links the name to Profile', async ({ page }) => {
         await page.goto('/projects');

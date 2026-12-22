@@ -257,13 +257,30 @@ test.describe('background glow', () => {
             return { x: Number.parseFloat(left), y: Number.parseFloat(top) };
         });
 
-    /** True when the glow moves while the test watches it, without the pointer moving. */
-    const isGlowMoving = async (page: Page): Promise<boolean> => {
-        const before = await readGlowCenter(page);
+    /**
+     * Where the glow is, with the window's size and how wide the page lays out. The glow's resting place is a fraction
+     * of the viewport, so a change in any of these explains a glow that moves without being drawn.
+     */
+    const readGlowState = (page: Page) =>
+        Promise.all([
+            readGlowCenter(page),
+            page.evaluate(() => ({
+                innerWidth: window.innerWidth,
+                innerHeight: window.innerHeight,
+                scrollWidth: document.documentElement.scrollWidth,
+            })),
+        ]).then(([center, viewport]) => ({ ...center, ...viewport }));
+
+    /** Watches the glow without the pointer moving, keeping what it saw so a failure can say what changed. */
+    const watchGlow = async (page: Page) => {
+        const before = await readGlowState(page);
         await page.waitForTimeout(WATCH_TIME_MS);
-        const after = await readGlowCenter(page);
-        return Math.hypot(after.x - before.x, after.y - before.y) > 1;
+        const after = await readGlowState(page);
+        return { isMoving: Math.hypot(after.x - before.x, after.y - before.y) > 1, before, after };
     };
+
+    /** True when the glow moves while the test watches it, without the pointer moving. */
+    const isGlowMoving = async (page: Page): Promise<boolean> => (await watchGlow(page)).isMoving;
 
     test.describe('with a mouse', () => {
         test.skip(({ isMobile }) => isMobile, 'A touch screen has no pointer to follow');
@@ -319,7 +336,8 @@ test.describe('background glow', () => {
         test.skip(!isMobile, 'Checks a touch screen');
         await page.goto('/experience');
 
-        expect(await isGlowMoving(page)).toBe(false);
+        const { isMoving, before, after } = await watchGlow(page);
+        expect(isMoving, `glow moved from ${JSON.stringify(before)} to ${JSON.stringify(after)}`).toBe(false);
     });
 });
 

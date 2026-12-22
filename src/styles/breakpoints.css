@@ -3,10 +3,6 @@
  * these names; postcss-global-data makes them visible to every stylesheet and postcss-custom-media compiles them away.
  */
 
-/* Too narrow for even the stacked name, so the Top Navigation Bar shows the initials. */
-@custom-media --width-xxsmall (width < 360px);
-/* Too narrow for the Top Navigation Bar to fit the full name on one line beside its buttons, so it stacks it. */
-@custom-media --width-xsmall (width < 420px);
 /* The side panel is hidden and the Top Navigation Bar's menu takes its place. */
 @custom-media --width-small (width < 900px);
 /* The side panel shows, but the content beside it is still too narrow for columns of cards next to a picture. */

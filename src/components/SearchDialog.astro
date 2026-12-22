@@ -49,7 +49,7 @@ const serializedIndex = JSON.stringify(buildSearchIndex()).replaceAll('<', '\\u0
 <script>
     import { DEFAULT_SEARCH_SHORTCUT, formatSearchShortcut } from '../lib/keyboardShortcut';
     import { requireElement } from '../lib/requireElement';
-    import { searchEntries, type SearchEntry } from '../lib/search';
+    import { SEARCH_OPEN_EVENT, searchEntries, type SearchEntry } from '../lib/search';
 
     const OWNER = 'Site search';
     /** Enough to scan at a glance; a longer list means the query should be narrowed. */
@@ -135,6 +135,7 @@ const serializedIndex = JSON.stringify(buildSearchIndex()).replaceAll('<', '\\u0
     const openSearch = (): void => {
         if (!dialog.open) {
             dialog.showModal();
+            document.dispatchEvent(new Event(SEARCH_OPEN_EVENT));
         }
         input.select();
     };

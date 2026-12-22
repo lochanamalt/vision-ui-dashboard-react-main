@@ -18,6 +18,9 @@ export const SEARCH_SYMBOL: IconShape = {
     isStroked: true,
 };
 
+/** An arrow pointing down onto a line, for downloading the CV. */
+export const DOWNLOAD_SYMBOL: IconShape = { path: 'M12 4v11M7 10l5 5 5-5M5 20h14', isStroked: true };
+
 /** An eye inside viewfinder corners. */
 export const COMPUTER_VISION_SYMBOL: IconShape = {
     path:
