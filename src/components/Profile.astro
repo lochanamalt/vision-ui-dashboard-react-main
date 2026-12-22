@@ -3,6 +3,7 @@ import { contactLinks } from '../data/contact';
 import { highlights, identity, summary } from '../data/profile';
 import { REVEAL_ITEM_ATTRIBUTES } from '../lib/contentReveal';
 import { listProfileActions } from '../lib/profileActions';
+import { REDUCED_MOTION_QUERY } from '../lib/util/constants';
 import HighlightCard from './HighlightCard.astro';
 import ProfileActionLink from './ProfileActionLink.astro';
 import ProfilePhoto from './ProfilePhoto.astro';
@@ -15,16 +16,13 @@ const profileActions = listProfileActions(contactLinks);
         <p class="greeting">Hi, I'm</p>
         <h1>{identity.name}</h1>
         <p class="headline">{identity.headline}</p>
-        <script is:inline>
+        <script is:inline define:vars={{ reducedMotionQuery: REDUCED_MOTION_QUERY }}>
             // Splits the headline before the first paint, so the full text never flashes before it is typed out. The
             // untyped rest keeps its space, so the line never shifts. Without scripts, or with reduced motion, the
             // headline stays whole. Screen readers get a hidden full copy instead of the typing, so they never read a
             // partly typed headline.
-            (() => {
-                const headline = document.currentScript.previousElementSibling;
-                if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
-                    return;
-                }
+            const headline = document.currentScript.previousElementSibling;
+            if (!matchMedia(reducedMotionQuery).matches) {
                 const fullText = document.createElement('span');
                 fullText.className = 'visually-hidden';
                 fullText.textContent = headline.textContent;
@@ -38,7 +36,7 @@ const profileActions = listProfileActions(contactLinks);
                 typing.replaceChildren(typed, rest);
                 headline.replaceChildren(fullText, typing);
                 headline.dataset.typing = '';
-            })();
+            }
         </script>
         <div class="details-and-photo">
             <div class="photo-slot" {...REVEAL_ITEM_ATTRIBUTES}>

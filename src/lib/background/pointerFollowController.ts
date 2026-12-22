@@ -10,6 +10,7 @@ import {
     type Point,
 } from './pointerFollow';
 import { readStoredValue, storeValue } from '../util/storage';
+import { REDUCED_MOTION_QUERY } from '../util/constants';
 
 /*
  * Eases the background glow after the pointer and writes where it is to the elements marked `data-follows-pointer`:
@@ -28,7 +29,7 @@ const SHADOW_PROPERTIES = ['--pointer-normalized-x', '--pointer-normalized-y'] a
 /** The start the inline `<head>` script carries over from the last page, set on the root. */
 const START_PROPERTIES = ['--pointer-start-x', '--pointer-start-y'] as const;
 
-const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const reducedMotion = matchMedia(REDUCED_MOTION_QUERY);
 const hasHoveringPointer = matchMedia('(hover: hover)');
 
 const readViewport = () => ({ width: window.innerWidth, height: window.innerHeight });

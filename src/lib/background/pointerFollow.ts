@@ -1,5 +1,3 @@
-import { readStoredValue } from '../util/storage';
-
 /** A position on screen, in CSS pixels from the viewport's top-left corner. */
 export interface Point {
     readonly x: number;
@@ -162,21 +160,3 @@ export const parseSavedPointer = (saved: string | null): Point | null => {
 
 /** Returns a position, as fractions across and down the viewport, in the form `parseSavedPointer` reads back. */
 export const formatSavedPointer = ({ x, y }: Point): string => JSON.stringify({ x, y });
-
-/**
- * Source of the inline `<head>` script that starts the glow where it was heading when the last page in the tab closed,
- * before the first paint, so moving between Sections never throws it back to the start. With reduced motion it stays
- * at the start. It sets the start fractions `global.css` places the glow and the shadows from.
- */
-export const INITIAL_POINTER_SCRIPT = `(() => {
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        return;
-    }
-    const parseSavedPointer = ${parseSavedPointer};
-    const readStoredValue = ${readStoredValue};
-    const fraction = parseSavedPointer(readStoredValue(() => sessionStorage, ${JSON.stringify(POINTER_STORAGE_KEY)}));
-    if (fraction) {
-        document.documentElement.style.setProperty('--pointer-start-x', String(fraction.x));
-        document.documentElement.style.setProperty('--pointer-start-y', String(fraction.y));
-    }
-})();`;

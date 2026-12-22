@@ -33,13 +33,6 @@ export const CONCEAL_ANIMATION_NAME = 'content-conceal';
 /** The CSS animation that shows items anyway if the reveal script is late or never starts; `global.css` defines it. */
 export const REVEAL_FALLBACK_ANIMATION_NAME = 'content-reveal-fallback';
 
-/** The inline <head> script that turns reveals on before the first paint, so content on screen can enter too. */
-export const INITIAL_REVEAL_SCRIPT = `(() => {
-    if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
-        document.documentElement.setAttribute(${JSON.stringify(REVEAL_ATTRIBUTE.enabled)}, '');
-    }
-})();`;
-
 /** The attribute to spread onto an item that fades in the first time the reader sees it. */
 export const REVEAL_ITEM_ATTRIBUTES = { [REVEAL_ATTRIBUTE.item]: '' } as const;
 

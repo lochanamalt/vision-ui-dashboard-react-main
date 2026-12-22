@@ -62,10 +62,11 @@ const { categories } = Astro.props;
 <script>
     import { calculateCenteringScrollLeft, pickSelectedCategoryId } from '../../lib/skills/skillCategoryRail';
     import { requireElement } from '../../lib/requireElement';
+    import { REDUCED_MOTION_QUERY } from '../../lib/util/constants';
 
     const OWNER = 'Skill category rail';
 
-    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+    const reducedMotion = matchMedia(REDUCED_MOTION_QUERY);
 
     /** Set on the layout once the script has turned the rail into tabs; the styles lay it out as tabs from then on. */
     const ENHANCED_ATTRIBUTE = 'data-skill-rail-enhanced';

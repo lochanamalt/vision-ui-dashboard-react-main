@@ -1,6 +1,7 @@
 import { findAnchorTarget } from '../util/anchorTarget';
 import { findKeyboardScrollTop } from './keyboardScroll';
 import { requireElement } from '../requireElement';
+import { REDUCED_MOTION_QUERY } from '../util/constants';
 
 /*
  * Wires up the content card, the part of the shell that scrolls inside itself (see SiteLayout):
@@ -21,7 +22,7 @@ const OWN_SPACE_SELECTOR = 'button, summary, [role]:not([role="link"])';
 const contentCard = requireElement(document.querySelector<HTMLElement>('main.content'), 'Content card', 'its <main>');
 const heading = contentCard.querySelector<HTMLElement>(':scope > .column > h1:first-child');
 const filter = heading?.nextElementSibling?.matches('.filter') ? (heading.nextElementSibling as HTMLElement) : null;
-const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const reducedMotion = matchMedia(REDUCED_MOTION_QUERY);
 
 // The pinned header repaints the background, glow included, so it follows the pointer; see the shell in `global.css`.
 for (const pinnedItem of [heading, filter]) {

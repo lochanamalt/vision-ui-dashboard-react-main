@@ -54,6 +54,7 @@ const { tooltipAlign, tooltipPlacement } = Astro.props;
     import { DARK_THEME, resolveTheme, THEME_LABELS, THEME_STORAGE_KEY, toggleTheme, type Theme } from '../lib/theme';
     import { storeValue } from '../lib/util/storage';
     import { calculateRevealRadius } from '../lib/themeReveal';
+    import { REDUCED_MOTION_QUERY } from '../lib/util/constants';
 
     const root = document.documentElement;
     const themeSwitches = document.querySelectorAll<HTMLButtonElement>('[data-theme-switch]');
@@ -73,7 +74,7 @@ const { tooltipAlign, tooltipPlacement } = Astro.props;
     };
 
     const canRevealTheme = (): boolean =>
-        typeof document.startViewTransition === 'function' && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+        typeof document.startViewTransition === 'function' && !matchMedia(REDUCED_MOTION_QUERY).matches;
 
     /**
      * Shows `theme` in a circle that grows from the center of `themeSwitch` until it covers the screen. Browsers without

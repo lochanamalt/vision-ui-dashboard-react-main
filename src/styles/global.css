@@ -304,6 +304,7 @@ button:focus-visible {
     white-space: nowrap;
 }
 
+/* CSS cannot import REDUCED_MOTION_QUERY (src/lib/util/constants.ts), so this and the reveal rule below repeat it. */
 @media (prefers-reduced-motion: reduce) {
     *,
     *::before,
@@ -418,7 +419,8 @@ button:focus-visible {
 }
 /*
  * Reduced motion shows everything, whatever state the reveal is in: also when it is turned on mid-visit, or after the
- * reveal script failed, where the global rule above would otherwise cancel the fallback that shows hidden items.
+ * reveal script failed, where the global rule above would otherwise cancel the fallback that shows hidden items. The
+ * query repeats REDUCED_MOTION_QUERY (src/lib/util/constants.ts).
  */
 @media (prefers-reduced-motion: reduce) {
     [data-reveal] {
