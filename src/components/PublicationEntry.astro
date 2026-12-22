@@ -2,6 +2,7 @@
 import { identity } from '../data/profile';
 import { PUBLICATION_TAGS, type Publication } from '../data/publication';
 import { isPlaceholder } from '../lib/placeholder';
+import { REVEAL_ITEM_ATTRIBUTES } from '../lib/contentReveal';
 import { punctuateAuthors } from '../lib/publications';
 import { formatItemAttributes, pickItemValues } from '../lib/filter';
 import { formatPublicationFilterValues } from '../presentation/sectionFilters';
@@ -16,7 +17,11 @@ const { authors, title, status, venue, year, url } = publication;
 const tagValues = pickItemValues(PUBLICATION_TAGS, [status]);
 ---
 
-<li class="publication" {...formatItemAttributes(formatPublicationFilterValues(publication))}>
+<li
+    class="publication"
+    {...REVEAL_ITEM_ATTRIBUTES}
+    {...formatItemAttributes(formatPublicationFilterValues(publication))}
+>
     <div class="details">
         {isPlaceholder(title) ? (
             // The mark's block markup cannot sit inside a heading, so a hidden one keeps every entry headed.

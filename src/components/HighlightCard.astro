@@ -1,5 +1,6 @@
 ---
 import type { Highlight } from '../data/profile';
+import { REVEAL_ITEM_ATTRIBUTES } from '../lib/contentReveal';
 import { findAnchorHref, findSectionHref } from '../lib/sections';
 
 interface Props {
@@ -13,7 +14,7 @@ const href = highlight.achievement
 const Element = href ? 'a' : 'div';
 ---
 
-<Element class:list={['highlight', { 'is-link': href }]} href={href ?? undefined}>
+<Element class:list={['highlight', { 'is-link': href }]} href={href ?? undefined} {...REVEAL_ITEM_ATTRIBUTES}>
     <strong>{highlight.title}</strong>
     <span>{highlight.description}</span>
 </Element>

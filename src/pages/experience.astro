@@ -1,4 +1,5 @@
 ---
+import { REVEAL_ITEM_ATTRIBUTES } from '../lib/contentReveal';
 import RoleEntry from '../components/RoleEntry.astro';
 import Timeline from '../components/Timeline.astro';
 import { identity } from '../data/profile';
@@ -12,7 +13,7 @@ import SiteLayout from '../layouts/SiteLayout.astro';
     description={`${identity.name}’s research and industry experience: each Role, what it involved and the tech stack it used.`}
     section="experience"
 >
-    <h1>Experience</h1>
+    <h1 {...REVEAL_ITEM_ATTRIBUTES}>Experience</h1>
     <Timeline label="Roles">
         {orderByStartDate(roles).map((role) => (
             <RoleEntry role={role} />

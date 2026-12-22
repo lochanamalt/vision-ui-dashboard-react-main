@@ -9,6 +9,7 @@ import { LINK_PREVIEW_IMAGE_SIZE, linkPreviewImage } from '../data/linkPreview';
 import { identity } from '../data/profile';
 import { findSectionPath, type SectionId } from '../lib/sections';
 import { buildCanonicalUrl, requireSite } from '../lib/seo';
+import { INITIAL_REVEAL_SCRIPT } from '../lib/contentReveal';
 import { INITIAL_THEME_SCRIPT } from '../lib/theme';
 
 interface Props {
@@ -60,6 +61,7 @@ const previewImageUrl = new URL(linkPreviewImage.path, site).href;
         <meta name="twitter:image:alt" content={linkPreviewImage.description} />
         <Font cssVariable="--font-inter" preload />
         <script is:inline set:html={INITIAL_THEME_SCRIPT} />
+        <script is:inline set:html={INITIAL_REVEAL_SCRIPT} />
     </head>
     <body>
         <TopNavigationBar />
@@ -70,6 +72,9 @@ const previewImageUrl = new URL(linkPreviewImage.path, site).href;
             </div>
         </main>
         <SearchDialog />
+        <script>
+            import '../lib/contentRevealController';
+        </script>
     </body>
 </html>
 

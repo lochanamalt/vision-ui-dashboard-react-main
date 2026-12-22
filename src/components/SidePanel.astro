@@ -69,6 +69,10 @@ const PHOTO_DISPLAY_WIDTH = 56;
         background: var(--surface);
         overflow-y: auto;
     }
+    /* Holds the panel still while the page transition cross-fades the content; see `global.css`. */
+    :global(:root:not([data-theme-revealing])) .panel {
+        view-transition-name: side-panel;
+    }
     /*
      * The link, not the image, is the circle, so its focus outline is round too and it keeps its size and a visible
      * shape if the Photo fails to load.

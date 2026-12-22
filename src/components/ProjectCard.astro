@@ -5,6 +5,7 @@
 import { PROJECT_KIND_LABELS, PROJECT_TAGS, type Project } from '../data/project';
 import type { Technology } from '../data/technology';
 import { isPlaceholder } from '../lib/placeholder';
+import { REVEAL_ITEM_ATTRIBUTES } from '../lib/contentReveal';
 import { hasNoProjectLinks, labelProjectLinks } from '../lib/projectLinks';
 import { formatItemAttributes, formatToggleAttributes, pickItemValues } from '../lib/filter';
 import { orderTechStack } from '../lib/techStackOrder';
@@ -29,7 +30,7 @@ const linksLabelId = `${id}-links`;
 const tagValues = pickItemValues(PROJECT_TAGS, tags);
 ---
 
-<li class="project" id={id} {...formatItemAttributes(formatProjectFilterValues(project))}>
+<li class="project" id={id} {...REVEAL_ITEM_ATTRIBUTES} {...formatItemAttributes(formatProjectFilterValues(project))}>
     <article aria-labelledby={headingId}>
         <header>
             <Badge

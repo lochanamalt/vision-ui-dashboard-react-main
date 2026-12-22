@@ -1,4 +1,5 @@
 ---
+import { REVEAL_ITEM_ATTRIBUTES } from '../lib/contentReveal';
 import SkillCategoryCard from '../components/SkillCategoryCard.astro';
 import { identity } from '../data/profile';
 import { skillCategories } from '../data/skill';
@@ -10,7 +11,7 @@ import SiteLayout from '../layouts/SiteLayout.astro';
     description={`The tools, hardware, languages and concepts ${identity.name} works with, grouped by category.`}
     section="skills"
 >
-    <h1>Skills</h1>
+    <h1 {...REVEAL_ITEM_ATTRIBUTES}>Skills</h1>
     <div class="cards">
         {skillCategories.map(({ name, skills }) => (
             <SkillCategoryCard name={name} skills={skills} />

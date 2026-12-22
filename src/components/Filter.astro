@@ -1,4 +1,5 @@
 ---
+import { REVEAL_ITEM_ATTRIBUTES } from '../lib/contentReveal';
 // Filters a list by one or more rows of chips, such as Projects' Project type and Project tag rows. The page renders
 // every item, and items opt in with the attributes from `formatItemAttributes`, so with JavaScript off nothing is
 // filtered. An item may also hold labels for its own values, marked by `formatToggleAttributes`; the script turns them
@@ -30,7 +31,7 @@ const formatRowLabelId = (parameter: string): string => `${listId}-filter-${para
 const filterAttributes = { [FILTER_ATTRIBUTE.listId]: listId, [FILTER_ATTRIBUTE.pluralNoun]: pluralNoun };
 ---
 
-<div class="filter" {...filterAttributes} hidden>
+<div class="filter" {...filterAttributes} {...REVEAL_ITEM_ATTRIBUTES} hidden>
     <div class="rows">
         {rows.map(({ parameter, label, values }) => (
             <div
@@ -94,6 +95,7 @@ const filterAttributes = { [FILTER_ATTRIBUTE.listId]: listId, [FILTER_ATTRIBUTE.
         type FilterSelection,
         type FilterValueRef,
     } from '../lib/filter';
+    import { showFilteredItems } from '../lib/contentRevealController';
     import { requireElement } from '../lib/requireElement';
 
     const OWNER = 'Filter';
@@ -155,13 +157,19 @@ const filterAttributes = { [FILTER_ATTRIBUTE.listId]: listId, [FILTER_ATTRIBUTE.
                 toggle.setAttribute('aria-pressed', String(isValueSelected(selection, readValueRef(toggle)))),
             );
 
-        /** Shows the matching items and hides the rest, returning how many are shown. */
-        const showMatchingItems = (): number =>
-            items.filter((item) => {
-                const isShown = matchesFilter(itemValues.get(item) ?? {}, selection);
-                item.hidden = !isShown;
-                return isShown;
-            }).length;
+        // Which items the selection shows. Kept here rather than read from `hidden`, which an item fading out only gets
+        // once its fade ends.
+        let shownItems: ReadonlySet<HTMLElement> = new Set(items);
+
+        /**
+         * Shows the matching items and hides the rest, returning how many are shown. Every item on screen fades out,
+         * then each shown item replays its entrance.
+         */
+        const showMatchingItems = (): number => {
+            shownItems = new Set(items.filter((item) => matchesFilter(itemValues.get(item) ?? {}, selection)));
+            void showFilteredItems(items, shownItems);
+            return shownItems.size;
+        };
 
         // The count is a live region, so it is only rewritten when it changes, never just because the page loaded.
         const showCount = (shownCount: number): void => {
@@ -187,7 +195,8 @@ const filterAttributes = { [FILTER_ATTRIBUTE.listId]: listId, [FILTER_ATTRIBUTE.
                 toggle(itemToggle);
                 // Focus stays on the toggle, unless turning its value off has just hidden its own item; then it moves
                 // to the matching chip rather than falling back to the page.
-                if (itemToggle.closest<HTMLElement>(`[${FILTER_ATTRIBUTE.item}]`)?.hidden) {
+                const ownItem = itemToggle.closest<HTMLElement>(`[${FILTER_ATTRIBUTE.item}]`);
+                if (ownItem && !shownItems.has(ownItem)) {
                     const valueRef = readValueRef(itemToggle);
                     chips.find((chip) => isSameFilterValue(readValueRef(chip), valueRef))?.focus();
                 }

@@ -1,6 +1,7 @@
 ---
 // One Service activity: its title and organization, with when it ran in a column of its own.
 import type { ServiceActivity } from '../data/service';
+import { REVEAL_ITEM_ATTRIBUTES } from '../lib/contentReveal';
 
 interface Props {
     activity: ServiceActivity;
@@ -9,7 +10,7 @@ interface Props {
 const { title, organization, when } = Astro.props.activity;
 ---
 
-<li class="activity">
+<li class="activity" {...REVEAL_ITEM_ATTRIBUTES}>
     <div class="details">
         <h2>{title}</h2>
         <p class="organization">{organization}</p>

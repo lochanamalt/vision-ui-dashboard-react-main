@@ -1,4 +1,5 @@
 ---
+import { REVEAL_ITEM_ATTRIBUTES } from '../lib/contentReveal';
 // The Contact Section's Contact links, each a card with its label and handle, as there is room for more than the side
 // panel's icons.
 import { contactLinks } from '../data/contact';
@@ -11,7 +12,7 @@ import Icon from './Icon.astro';
     {contactLinks
         .filter((link) => link.placements.includes('contact-section'))
         .map((link) => (
-            <li class="contact-link">
+            <li class="contact-link" {...REVEAL_ITEM_ATTRIBUTES}>
                 <a class="link" href={link.url}>
                     <Icon class="link-icon" {...CONTACT_LINK_ICONS[link.kind]} />
                     <span class="label">{link.label}</span>

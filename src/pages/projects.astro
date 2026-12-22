@@ -1,4 +1,5 @@
 ---
+import { REVEAL_ITEM_ATTRIBUTES } from '../lib/contentReveal';
 import Filter from '../components/Filter.astro';
 import ProjectCard from '../components/ProjectCard.astro';
 import { identity } from '../data/profile';
@@ -14,7 +15,7 @@ const LIST_ID = 'project-list';
     description={`Systems ${identity.name} has built, by Project type and Tag, each with its tech stack and links.`}
     section="projects"
 >
-    <h1>Projects</h1>
+    <h1 {...REVEAL_ITEM_ATTRIBUTES}>Projects</h1>
     <Filter
         rows={PROJECT_FILTER_ROWS}
         items={projects.map(formatProjectFilterValues)}

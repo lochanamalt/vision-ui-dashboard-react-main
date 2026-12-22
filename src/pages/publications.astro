@@ -1,4 +1,5 @@
 ---
+import { REVEAL_ITEM_ATTRIBUTES } from '../lib/contentReveal';
 import Filter from '../components/Filter.astro';
 import PublicationEntry from '../components/PublicationEntry.astro';
 import { identity } from '../data/profile';
@@ -14,7 +15,7 @@ const LIST_ID = 'publication-list';
     description={`${identity.name}’s publications, each with its review status and, once published, its journal.`}
     section="publications"
 >
-    <h1>Publications</h1>
+    <h1 {...REVEAL_ITEM_ATTRIBUTES}>Publications</h1>
     <Filter
         rows={PUBLICATION_FILTER_ROWS}
         items={publications.map(formatPublicationFilterValues)}

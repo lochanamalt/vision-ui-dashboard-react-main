@@ -1,4 +1,5 @@
 ---
+import { REVEAL_ITEM_ATTRIBUTES } from '../lib/contentReveal';
 import PresentationEntry from '../components/PresentationEntry.astro';
 import { identity } from '../data/profile';
 import { presentations } from '../data/presentation';
@@ -10,7 +11,7 @@ import SiteLayout from '../layouts/SiteLayout.astro';
     description={`${identity.name}’s oral, poster and field day presentations, each with where it was given.`}
     section="presentations"
 >
-    <h1>Presentations</h1>
+    <h1 {...REVEAL_ITEM_ATTRIBUTES}>Presentations</h1>
     <ol aria-label="Presentations">
         {presentations.map((presentation) => (
             <PresentationEntry presentation={presentation} />

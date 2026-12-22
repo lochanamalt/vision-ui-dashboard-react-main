@@ -3,6 +3,7 @@
 // and whatever the default slot holds. A `badge` slot sits beside the title, and an `aside` slot below the details,
 // moving into a column of its own on wide screens.
 import { formatDateRange, type DateRange } from '../lib/dateRange';
+import { REVEAL_ITEM_ATTRIBUTES } from '../lib/contentReveal';
 import type { Fact } from '../lib/placeholder';
 import KnownFact from './KnownFact.astro';
 
@@ -19,7 +20,7 @@ const { id, dates, location, title, organization } = Astro.props;
 const hasAside = Astro.slots.has('aside');
 ---
 
-<li class:list={['entry', { 'has-aside': hasAside }]} id={id}>
+<li class:list={['entry', { 'has-aside': hasAside }]} id={id} {...REVEAL_ITEM_ATTRIBUTES}>
     <div class="when">
         <p class="dates">{formatDateRange(dates)}</p>
         <KnownFact fact={location}>{(knownLocation: string) => <p class="where">{knownLocation}</p>}</KnownFact>

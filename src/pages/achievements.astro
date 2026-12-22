@@ -1,4 +1,5 @@
 ---
+import { REVEAL_ITEM_ATTRIBUTES } from '../lib/contentReveal';
 import AchievementEntry from '../components/AchievementEntry.astro';
 import { achievements } from '../data/achievement';
 import { identity } from '../data/profile';
@@ -10,7 +11,7 @@ import SiteLayout from '../layouts/SiteLayout.astro';
     description={`${identity.name}’s competition results, each with where it was held and its year.`}
     section="achievements"
 >
-    <h1>Achievements</h1>
+    <h1 {...REVEAL_ITEM_ATTRIBUTES}>Achievements</h1>
     <ol aria-label="Achievements">
         {achievements.map((achievement) => (
             <AchievementEntry achievement={achievement} />

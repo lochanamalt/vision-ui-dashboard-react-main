@@ -151,6 +151,99 @@ button:focus-visible {
     }
 }
 
+/*
+ * The page transition: moving between Sections cross-fades the content while the side panel and the Top Navigation
+ * Bar stay still. Visitors who prefer reduced motion, and browsers without cross-document view transitions, get the
+ * new page at once. The panel and the bar name themselves only outside the theme switch's reveal, which must cover
+ * them along with the rest of the page.
+ */
+@media (prefers-reduced-motion: no-preference) {
+    @view-transition {
+        navigation: auto;
+    }
+}
+:root:not([data-theme-revealing])::view-transition-old(root),
+:root:not([data-theme-revealing])::view-transition-new(root) {
+    animation-duration: var(--page-transition-duration);
+}
+::view-transition-group(side-panel),
+::view-transition-group(top-navigation-bar),
+::view-transition-old(side-panel),
+::view-transition-old(top-navigation-bar),
+::view-transition-new(side-panel),
+::view-transition-new(top-navigation-bar) {
+    animation: none;
+    mix-blend-mode: normal;
+}
+
+/*
+ * Content reveal: headings, intros, Filters and repeated items fade in and lift into place the first time the reader
+ * sees them, those on screen as each page opens. The reveal scripts set these attributes (see REVEAL_ATTRIBUTE in
+ * `src/lib/contentReveal.ts`); without JavaScript, or with reduced motion, nothing is hidden. Hidden items keep their
+ * space and stay readable to screen readers and find-in-page. `translate` rather than `transform`, so an item's own
+ * hover lift still works.
+ */
+:root {
+    --page-transition-duration: 200ms;
+    --reveal-lift: 20px;
+    --reveal-duration: 600ms;
+    --reveal-easing: cubic-bezier(0.2, 0.7, 0.2, 1);
+    --conceal-duration: 300ms;
+    --conceal-easing: cubic-bezier(0.64, 0, 0.78, 0);
+    /* How long items wait for the reveal script before showing anyway, in case it is late or fails to load. */
+    --reveal-fallback-delay: 2s;
+}
+:root[data-reveal-enabled] [data-reveal]:not([data-revealed]) {
+    opacity: 0;
+    translate: 0 var(--reveal-lift);
+}
+:root[data-reveal-enabled]:not([data-reveal-running]) [data-reveal]:not([data-revealed]) {
+    animation: content-reveal-fallback 0s var(--reveal-fallback-delay) forwards;
+}
+@keyframes content-reveal-fallback {
+    to {
+        opacity: 1;
+        translate: none;
+    }
+}
+:root[data-reveal-enabled] [data-revealed='animated'] {
+    animation: content-reveal var(--reveal-duration) var(--reveal-easing) var(--reveal-delay, 0ms) backwards;
+}
+@keyframes content-reveal {
+    from {
+        opacity: 0;
+        translate: 0 var(--reveal-lift);
+    }
+}
+/* On a Filter change every item on screen fades out and drops back before the shown ones enter again; after the
+   reveal rule, so it wins. */
+:root[data-reveal-enabled] [data-reveal-leaving] {
+    animation: content-conceal var(--conceal-duration) var(--conceal-easing) forwards;
+}
+@keyframes content-conceal {
+    to {
+        opacity: 0;
+        translate: 0 var(--reveal-lift);
+    }
+}
+/*
+ * Reduced motion shows everything, whatever state the reveal is in: also when it is turned on mid-visit, or after the
+ * reveal script failed, where the global rule above would otherwise cancel the fallback that shows hidden items.
+ */
+@media (prefers-reduced-motion: reduce) {
+    [data-reveal] {
+        opacity: 1 !important;
+        translate: none !important;
+    }
+}
+@media print {
+    [data-reveal] {
+        opacity: 1 !important;
+        translate: none !important;
+        animation: none !important;
+    }
+}
+
 /* A 40px square button showing only an icon, such as the theme switch or the Top Navigation Bar's menu button. */
 .icon-button {
     /* Positioned, so a Tooltip inside it lines up with it. */

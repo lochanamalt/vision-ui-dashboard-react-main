@@ -2,6 +2,7 @@
 // One category of skills as a card: its symbol and name, then each skill as a pill with its logo where it has one.
 // Skills are never rated.
 import { formatSkillCategoryId, type SkillCategoryName, type Skill } from '../data/skill';
+import { REVEAL_ITEM_ATTRIBUTES } from '../lib/contentReveal';
 import { SKILL_CATEGORY_SYMBOLS, SKILL_LOGOS } from '../presentation/skillLogos';
 import BrandLogo from './BrandLogo.astro';
 import Icon from './Icon.astro';
@@ -18,7 +19,7 @@ const { name, skills } = Astro.props;
 const headingId = formatSkillCategoryId(name);
 ---
 
-<section class="card" aria-labelledby={headingId}>
+<section class="card" aria-labelledby={headingId} {...REVEAL_ITEM_ATTRIBUTES}>
     <div class="header">
         <div class="symbol">
             <Icon {...SKILL_CATEGORY_SYMBOLS[name]} width={CATEGORY_SYMBOL_SIZE_PX} height={CATEGORY_SYMBOL_SIZE_PX} />

@@ -55,6 +55,10 @@ const [firstName, ...otherNames] = identity.name.split(' ');
     .top-navigation-bar {
         display: none;
     }
+    /* Holds the bar still while the page transition cross-fades the content; see `global.css`. */
+    :global(:root:not([data-theme-revealing])) .top-navigation-bar {
+        view-transition-name: top-navigation-bar;
+    }
     @media (--width-small) {
         .top-navigation-bar {
             position: sticky;

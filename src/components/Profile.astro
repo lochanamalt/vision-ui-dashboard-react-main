@@ -1,6 +1,7 @@
 ---
 import { contactLinks } from '../data/contact';
 import { highlights, identity, summary } from '../data/profile';
+import { REVEAL_ITEM_ATTRIBUTES } from '../lib/contentReveal';
 import { listProfileActions } from '../lib/profileActions';
 import HighlightCard from './HighlightCard.astro';
 import ProfileActionLink from './ProfileActionLink.astro';
@@ -40,11 +41,13 @@ const profileActions = listProfileActions(contactLinks);
             })();
         </script>
         <div class="details-and-photo">
-            <div class="photo-slot">
+            <div class="photo-slot" {...REVEAL_ITEM_ATTRIBUTES}>
                 <ProfilePhoto />
             </div>
             <div class="details">
-                <p class="summary">{summary}</p>
+                <p class="summary" {...REVEAL_ITEM_ATTRIBUTES}>
+                    {summary}
+                </p>
                 <section class="highlights" aria-label="Highlights">
                     {highlights.map((highlight) => (
                         <HighlightCard highlight={highlight} />
@@ -52,7 +55,7 @@ const profileActions = listProfileActions(contactLinks);
                 </section>
                 <ul class="actions" aria-label="Profile actions">
                     {profileActions.map((action) => (
-                        <li>
+                        <li {...REVEAL_ITEM_ATTRIBUTES}>
                             <ProfileActionLink action={action} />
                         </li>
                     ))}

@@ -2,6 +2,7 @@
 // One Presentation: its kind, title, authors and where it was given, with its year in a column of its own.
 import { identity } from '../data/profile';
 import { PRESENTATION_KIND_LABELS, type Presentation } from '../data/presentation';
+import { REVEAL_ITEM_ATTRIBUTES } from '../lib/contentReveal';
 import Badge from './Badge.astro';
 
 interface Props {
@@ -12,7 +13,7 @@ const { kind, authors, title, event, year } = Astro.props.presentation;
 const AUTHOR_SEPARATOR = ', ';
 ---
 
-<li class="presentation">
+<li class="presentation" {...REVEAL_ITEM_ATTRIBUTES}>
     <div class="details">
         <Badge label={PRESENTATION_KIND_LABELS[kind]} />
         <h2>{title}</h2>

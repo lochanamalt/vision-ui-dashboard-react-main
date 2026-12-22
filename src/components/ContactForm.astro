@@ -1,4 +1,5 @@
 ---
+import { REVEAL_ITEM_ATTRIBUTES } from '../lib/contentReveal';
 // Sends the site's owner a message through Web3Forms (ADR-0002). With JavaScript off the form posts natively and
 // Web3Forms shows its own success page; with JavaScript the script below submits it in place and reports the outcome
 // on the page.
@@ -15,7 +16,14 @@ if (!emailLink) {
 }
 ---
 
-<form class="contact-form" action={WEB3FORMS_ENDPOINT} method="post" aria-label="Contact form" data-contact-form>
+<form
+    class="contact-form"
+    {...REVEAL_ITEM_ATTRIBUTES}
+    action={WEB3FORMS_ENDPOINT}
+    method="post"
+    aria-label="Contact form"
+    data-contact-form
+>
     <input type="hidden" name="access_key" value={isPlaceholder(accessKey) ? '' : accessKey} />
     <input type="hidden" name="subject" value={CONTACT_FORM_SETTINGS.subject} />
     <input type="hidden" name="from_name" value={CONTACT_FORM_SETTINGS.fromName} />

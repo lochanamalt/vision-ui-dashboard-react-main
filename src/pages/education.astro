@@ -1,4 +1,5 @@
 ---
+import { REVEAL_ITEM_ATTRIBUTES } from '../lib/contentReveal';
 import QualificationEntry from '../components/QualificationEntry.astro';
 import Timeline from '../components/Timeline.astro';
 import { qualifications } from '../data/education';
@@ -12,7 +13,7 @@ import SiteLayout from '../layouts/SiteLayout.astro';
     description={`${identity.name}’s education: each qualification with its institution, place and dates.`}
     section="education"
 >
-    <h1>Education</h1>
+    <h1 {...REVEAL_ITEM_ATTRIBUTES}>Education</h1>
     <Timeline label="Qualifications">
         {orderByStartDate(qualifications).map((qualification) => (
             <QualificationEntry qualification={qualification} />

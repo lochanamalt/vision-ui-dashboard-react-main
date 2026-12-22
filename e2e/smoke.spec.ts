@@ -198,6 +198,8 @@ for (const theme of THEMES) {
         for (const section of publishedSections) {
             test(`${section.label} renders with no console problems or accessibility violations`, async ({ page }) => {
                 const consoleProblems = collectConsoleProblems(page);
+                // A half-faded item could fail the contrast check, so content shows at once.
+                await page.emulateMedia({ reducedMotion: 'reduce' });
                 await page.goto(section.path);
 
                 await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
@@ -416,6 +418,8 @@ test.describe('Profile', () => {
 
     test.describe('at every width', () => {
         test.skip(({ isMobile }) => isMobile, 'Checks widths independently of the device');
+        // Measures the layout at rest, not while the opening cascade lifts the Photo and summary into place.
+        test.use({ reducedMotion: 'reduce' });
 
         for (const width of STACKED_WIDTHS) {
             test(`stacks the Photo above the summary at ${width}px`, async ({ page }) => {
@@ -1397,6 +1401,8 @@ test.describe('Projects', () => {
                 page,
             }) => {
                 await saveThemeBeforeLoad(page, theme);
+                // A card fading back in could fail the contrast check, so content shows at once.
+                await page.emulateMedia({ reducedMotion: 'reduce' });
                 await page.goto('/projects');
                 const card = page.locator('#drowsiness-detector');
                 const badge = card.getByRole('button', { name: 'Personal', exact: true });
@@ -1829,6 +1835,8 @@ test.describe('Top Navigation Bar', () => {
 
 test.describe('desktop layout', () => {
     test.skip(({ isMobile }) => isMobile, 'Checks widths and keyboard use independently of the device');
+    // Measures the layout at rest, not while the opening cascade lifts headings into place.
+    test.use({ reducedMotion: 'reduce' });
 
     // 899 and 900 straddle the breakpoint where the side panel collapses into the Top Navigation Bar.
     for (const width of [320, 768, 899, 900, 1024, 1440, 1920]) {
