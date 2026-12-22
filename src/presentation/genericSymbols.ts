@@ -9,6 +9,15 @@ export const LAPTOP_SYMBOL: IconShape = {
 
 export const SERVER_SYMBOL: IconShape = { path: 'M4 4h16v6H4zM4 14h16v6H4zM8 7h.01M8 17h.01', isStroked: true };
 
+/** An arrow pointing onward, to the right. */
+export const ARROW_SYMBOL: IconShape = { path: 'M5 12h14M13 6l6 6-6 6', isStroked: true };
+
+/** A magnifier, for the site search. */
+export const SEARCH_SYMBOL: IconShape = {
+    path: 'M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 1 0 0-13zM15.5 15.5L20 20',
+    isStroked: true,
+};
+
 /** An eye inside viewfinder corners. */
 export const COMPUTER_VISION_SYMBOL: IconShape = {
     path:

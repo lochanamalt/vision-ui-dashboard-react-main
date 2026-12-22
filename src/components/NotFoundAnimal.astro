@@ -1,0 +1,177 @@
+---
+import { REVEAL_ITEM_ATTRIBUTES } from '../lib/contentReveal';
+---
+
+<!--
+    The Not-found page's cat and dog: line drawings in theme colors, both always in the page. The inline animal script
+    sets `data-animal` on the root before the first paint, and `global.css` shows the matching one; without it, the cat
+    shows.
+    Decorative, as the line under the heading names the animal.
+-->
+<div class="animal" {...REVEAL_ITEM_ATTRIBUTES}>
+    <svg class="sketch cat" data-for-animal="cat" viewBox="0 0 160 160" aria-hidden="true" focusable="false">
+        <path class="ear ear-twitching" d="M86 31 L101 16 L103 41" />
+        <path class="ear" d="M74 31 L59 16 L57 41" />
+        <path d="M57 41 C49 59 58 80 80 81 C102 80 111 59 103 41 C96 31 64 31 57 41" />
+        <g class="eyes">
+            <ellipse class="filled" cx="70" cy="55" rx="3" ry="4" />
+            <ellipse class="filled" cx="90" cy="55" rx="3" ry="4" />
+        </g>
+        <path class="filled" d="M77 63 L83 63 L80 66 Z" />
+        <path d="M80 66 Q77 71 73 69 M80 66 Q83 71 87 69" />
+        <path d="M64 64 L48 61 M64 68 L49 70 M96 64 L112 61 M96 68 L111 70" />
+        <path d="M66 79 C52 95 46 120 50 140 M94 79 C108 95 114 120 110 140 M50 140 Q80 144 110 140" />
+        <path d="M72 112 L72 140 M88 112 L88 140" />
+        <path d="M64 84 Q80 92 96 84" />
+        <circle class="accent" cx="80" cy="93" r="4" />
+        <path class="tail tail-swishing" d="M110 136 C130 136 140 120 132 100 C128 92 134 86 140 88" />
+    </svg>
+
+    <svg class="sketch dog" data-for-animal="dog" viewBox="0 0 160 160" aria-hidden="true" focusable="false">
+        <path class="ear" d="M60 36 C46 36 42 56 50 66 C56 60 58 50 60 46" />
+        <path class="ear ear-flopping" d="M100 36 C114 36 118 56 110 66 C104 60 102 50 100 46" />
+        <path d="M60 36 C64 28 96 28 100 36 C106 58 100 76 80 78 C60 76 54 58 60 36" />
+        <circle class="filled" cx="71" cy="50" r="3" />
+        <circle class="filled" cx="89" cy="50" r="3" />
+        <ellipse class="filled" cx="80" cy="61" rx="5" ry="3.5" />
+        <path d="M80 64.5 L80 68 M72 67 Q80 73 88 67" />
+        <path class="tongue" d="M76 70 Q76 80 80 80 Q84 80 84 70 Z" />
+        <path d="M64 76 C52 95 48 120 50 140 M96 76 C108 95 112 120 110 140 M50 140 Q80 144 110 140" />
+        <path d="M72 108 L72 140 M88 108 L88 140" />
+        <path d="M64 84 Q80 92 96 84" />
+        <circle class="accent" cx="80" cy="93" r="4" />
+        <path class="tail tail-wagging" d="M110 134 C124 132 132 124 136 112" />
+    </svg>
+</div>
+
+<style>
+    .animal {
+        width: clamp(9rem, 30vw, 12rem);
+        margin: 0 auto;
+    }
+    .sketch {
+        display: block;
+        width: 100%;
+        height: auto;
+        overflow: visible;
+        fill: none;
+        stroke: var(--text);
+        stroke-width: 3;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+    .filled {
+        fill: var(--text);
+        stroke: none;
+    }
+    .accent {
+        fill: var(--accent);
+        stroke: none;
+    }
+    .tongue {
+        fill: var(--tongue);
+        stroke: none;
+    }
+    /* Each moving part turns or stretches about its own box, from where it joins the body. */
+    .ear,
+    .eyes,
+    .tail,
+    .tongue {
+        transform-box: fill-box;
+    }
+
+    /*
+     * The idle loop runs only on screen and with scripts, so a printout or a page without scripts shows one still
+     * drawing; the global reduced-motion rule stops it too. It starts once the animal has entered.
+     */
+    @media screen {
+        :global(:root[data-reveal-running]) [data-revealed] .tail-swishing {
+            transform-origin: 0% 100%;
+            animation: tail-swish 3s ease-in-out var(--reveal-duration) infinite;
+        }
+        :global(:root[data-reveal-running]) [data-revealed] .eyes {
+            transform-origin: 50% 50%;
+            animation: slow-blink 5s ease-in-out var(--reveal-duration) infinite;
+        }
+        :global(:root[data-reveal-running]) [data-revealed] .ear-twitching {
+            transform-origin: 0% 100%;
+            animation: ear-twitch 7s ease-in-out var(--reveal-duration) infinite;
+        }
+        :global(:root[data-reveal-running]) [data-revealed] .tail-wagging {
+            transform-origin: 0% 100%;
+            animation: tail-wag 600ms ease-in-out var(--reveal-duration) infinite alternate;
+        }
+        :global(:root[data-reveal-running]) [data-revealed] .tongue {
+            transform-origin: 50% 0%;
+            animation: pant 500ms ease-in-out var(--reveal-duration) infinite alternate;
+        }
+        :global(:root[data-reveal-running]) [data-revealed] .ear-flopping {
+            transform-origin: 0% 0%;
+            animation: ear-flop 6s ease-in-out var(--reveal-duration) infinite;
+        }
+    }
+
+    @keyframes tail-swish {
+        0%,
+        100% {
+            rotate: 0deg;
+        }
+        50% {
+            rotate: -14deg;
+        }
+    }
+    /* Eyes open nearly all the time, closing slowly once a loop. */
+    @keyframes slow-blink {
+        0%,
+        86%,
+        100% {
+            scale: 1 1;
+        }
+        92% {
+            scale: 1 0.1;
+        }
+    }
+    /* Still most of the loop, then a quick double flick. */
+    @keyframes ear-twitch {
+        0%,
+        80%,
+        86%,
+        92%,
+        100% {
+            rotate: 0deg;
+        }
+        83%,
+        89% {
+            rotate: 12deg;
+        }
+    }
+    @keyframes tail-wag {
+        from {
+            rotate: -10deg;
+        }
+        to {
+            rotate: 18deg;
+        }
+    }
+    @keyframes pant {
+        from {
+            scale: 1 0.8;
+        }
+        to {
+            scale: 1 1.1;
+        }
+    }
+    @keyframes ear-flop {
+        0%,
+        70%,
+        100% {
+            rotate: 0deg;
+        }
+        76% {
+            rotate: 16deg;
+        }
+        84% {
+            rotate: -4deg;
+        }
+    }
+</style>

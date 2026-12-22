@@ -9,6 +9,8 @@
     --on-accent: #ffffff;
     --line: #dcdaf0;
     --placeholder: #b45309;
+    /* The Not-found page dog's tongue: pink, as the accent read as a blue tongue. */
+    --tongue: #ec4899;
     /* Badges that set an entry apart from the rest, such as "Volunteer": warm, so they never read as a Tag. */
     --badge-bg: #fde68a;
     --badge-text: #78350f;
@@ -69,6 +71,7 @@
     --on-accent: #0b0f29;
     --line: #232a52;
     --placeholder: #fbbf24;
+    --tongue: #f9a8d4;
     --badge-bg: #451a03;
     --badge-text: #fde68a;
     /* The dark theme's pills take its card colour. */
@@ -450,4 +453,13 @@ button:focus-visible {
 /* Important, so a component widening an icon button with its own display cannot show it while it is hidden. */
 .icon-button[hidden] {
     display: none !important;
+}
+
+/*
+ * The Not-found page's cat and dog, and the line naming each: only what matches the animal the inline animal script
+ * picked is shown, and the cat's without the script. Both live in the page so the pick needs no request.
+ */
+:root:not([data-animal='dog']) [data-for-animal='dog'],
+:root[data-animal='dog'] [data-for-animal='cat'] {
+    display: none;
 }

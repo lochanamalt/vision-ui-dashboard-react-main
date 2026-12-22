@@ -4,6 +4,8 @@
 // script: ⌘ K on Apple devices, Ctrl K elsewhere. The wider Ctrl K takes the label's place where both do not fit, as the
 // icon still says what the field is for. Hidden until that script has wired it, so without JavaScript it never
 // shows a control that does nothing.
+import { SEARCH_SYMBOL } from '../presentation/genericSymbols';
+import Icon from './Icon.astro';
 ---
 
 <button
@@ -15,19 +17,7 @@
     hidden
     data-search-open
 >
-    <svg
-        aria-hidden="true"
-        width="18"
-        height="18"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="2.25"
-        stroke-linecap="round"
-    >
-        <circle cx="10.5" cy="10.5" r="6.5"></circle>
-        <path d="M15.5 15.5L20 20"></path>
-    </svg>
+    <Icon class="search-icon" path={SEARCH_SYMBOL.path} isStroked={SEARCH_SYMBOL.isStroked} />
     <span class="label">Search…</span>
     <kbd class="shortcut" aria-hidden="true" data-search-shortcut>
         Ctrl K
@@ -53,6 +43,10 @@
     /* Like the other page controls, its outline takes the accent on hover; its text stays muted, as a field's would. */
     .search-button:hover {
         color: var(--muted);
+    }
+    /* A touch bolder than other icons, as it stands in for a field's text. */
+    .search-button .search-icon {
+        stroke-width: 2.25;
     }
     /* Shortened with an ellipsis rather than widening the row on a narrow panel. */
     .label {

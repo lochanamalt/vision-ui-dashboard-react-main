@@ -1,8 +1,10 @@
 ---
 import { findSectionHref, SECTIONS, type SectionId } from '../lib/sections';
 
-interface Props {
-    current: SectionId;
+/** Shared with SidePanel, which passes it on here. */
+export interface Props {
+    /** The Section the page shows; none on the Not-found page, so no Section is highlighted. */
+    current?: SectionId;
 }
 
 const { current } = Astro.props;

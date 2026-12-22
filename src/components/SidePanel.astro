@@ -2,18 +2,16 @@
 import { Image } from 'astro:assets';
 import { identity } from '../data/profile';
 import { calculateRenderedWidths } from '../lib/imageWidths';
-import { findSectionHref, type SectionId } from '../lib/sections';
+import { findSectionHref } from '../lib/sections';
 import ContactLinkList from './ContactLinkList.astro';
 import DownloadCvLink from './DownloadCvLink.astro';
 import FocusAreaList from './FocusAreaList.astro';
-import SectionNav from './SectionNav.astro';
+import SectionNav, { type Props as SectionNavProps } from './SectionNav.astro';
 import CopyLinkButton from './CopyLinkButton.astro';
 import SearchButton from './SearchButton.astro';
 import ThemeSwitch from './ThemeSwitch.astro';
 
-interface Props {
-    current: SectionId;
-}
+type Props = SectionNavProps;
 
 const { current } = Astro.props;
 

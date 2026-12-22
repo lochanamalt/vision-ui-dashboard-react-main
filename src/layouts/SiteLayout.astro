@@ -18,7 +18,11 @@ interface Props {
     title: string;
     /** Unique to the page: the summary search results and link previews show under the title. */
     description: string;
-    section: SectionId;
+    /**
+     * The Section the page shows. Omitted only for the Not-found page, which is kept out of search engines and has no
+     * canonical URL or Link preview, and highlights no Section.
+     */
+    section?: SectionId;
     /** Centres content shorter than the screen in its middle; otherwise it starts at the top, like every long Section. */
     isCentredVertically?: boolean;
 }
@@ -26,7 +30,7 @@ interface Props {
 const { title, description, section, isCentredVertically = false } = Astro.props;
 const site = requireSite(Astro.site);
 // From the Section, not the request: a page is built to `/projects.html` but served and indexed as `/projects`.
-const canonicalUrl = buildCanonicalUrl(findSectionPath(section), site);
+const canonicalUrl = section && buildCanonicalUrl(findSectionPath(section), site);
 const previewImageUrl = new URL(linkPreviewImage.path, site).href;
 ---
 
@@ -37,33 +41,41 @@ const previewImageUrl = new URL(linkPreviewImage.path, site).href;
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <title>{title}</title>
         <meta name="description" content={description} />
-        <link rel="canonical" href={canonicalUrl} />
-        {/* Lets search results show the Link preview or Photo large, rather than as a small thumbnail at most. */}
-        <meta name="robots" content="max-image-preview:large" />
-        {section === 'profile' && <ProfileStructuredData url={canonicalUrl} />}
         {/* The SVG for browsers; the rasters for Google, which wants a multiple of 48px, and for older browsers and iOS. */}
         <link rel="icon" href="/favicon.ico" sizes="32x32 48x48" />
         <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
         <link rel="icon" href="/favicon-192.png" type="image/png" sizes="192x192" />
         <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-        <meta property="og:type" content="website" />
-        <meta property="og:site_name" content={identity.name} />
-        <meta property="og:title" content={title} />
-        <meta property="og:description" content={description} />
-        <meta property="og:url" content={canonicalUrl} />
-        <meta property="og:image" content={previewImageUrl} />
-        <meta property="og:image:width" content={String(LINK_PREVIEW_IMAGE_SIZE.width)} />
-        <meta property="og:image:height" content={String(LINK_PREVIEW_IMAGE_SIZE.height)} />
-        <meta property="og:image:alt" content={linkPreviewImage.description} />
-        <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content={title} />
-        <meta name="twitter:description" content={description} />
-        <meta name="twitter:image" content={previewImageUrl} />
-        <meta name="twitter:image:alt" content={linkPreviewImage.description} />
+        {canonicalUrl ? (
+            <>
+                <link rel="canonical" href={canonicalUrl} />
+                {/* Lets search results show the Link preview or Photo large, rather than as a small thumbnail at most. */}
+                <meta name="robots" content="max-image-preview:large" />
+                {section === 'profile' && <ProfileStructuredData url={canonicalUrl} />}
+                <meta property="og:type" content="website" />
+                <meta property="og:site_name" content={identity.name} />
+                <meta property="og:title" content={title} />
+                <meta property="og:description" content={description} />
+                <meta property="og:url" content={canonicalUrl} />
+                <meta property="og:image" content={previewImageUrl} />
+                <meta property="og:image:width" content={String(LINK_PREVIEW_IMAGE_SIZE.width)} />
+                <meta property="og:image:height" content={String(LINK_PREVIEW_IMAGE_SIZE.height)} />
+                <meta property="og:image:alt" content={linkPreviewImage.description} />
+                <meta name="twitter:card" content="summary_large_image" />
+                <meta name="twitter:title" content={title} />
+                <meta name="twitter:description" content={description} />
+                <meta name="twitter:image" content={previewImageUrl} />
+                <meta name="twitter:image:alt" content={linkPreviewImage.description} />
+            </>
+        ) : (
+            <meta name="robots" content="noindex" />
+        )}
         <Font cssVariable="--font-inter" preload />
         <script is:inline set:html={INITIAL_THEME_SCRIPT} />
         <script is:inline set:html={INITIAL_REVEAL_SCRIPT} />
         <script is:inline set:html={INITIAL_POINTER_SCRIPT} />
+        {/* A page's own scripts that must run before the first paint. */}
+        <slot name="head" />
     </head>
     <body>
         {/* The interactive background, decorative; see the shell in `global.css`. */}

@@ -1,8 +1,9 @@
 ---
 import type { ProfileActionKind, ProfileAction } from '../lib/profileActions';
 import { CONTACT_LINK_ICONS } from '../presentation/contactLinkIcons';
+import { ARROW_SYMBOL } from '../presentation/genericSymbols';
 import type { IconShape } from '../presentation/iconShape';
-import Icon from './Icon.astro';
+import ActionButton from './ActionButton.astro';
 
 interface Props {
     action: ProfileAction;
@@ -13,7 +14,7 @@ interface ActionIcon extends IconShape {
     readonly isTrailing: boolean;
 }
 
-const PROJECTS_ICON: ActionIcon = { path: 'M5 12h14M13 6l6 6-6 6', isStroked: true, isTrailing: true };
+const PROJECTS_ICON: ActionIcon = { ...ARROW_SYMBOL, isTrailing: true };
 
 const findActionIcon = (kind: ProfileActionKind): ActionIcon =>
     kind === 'projects' ? PROJECTS_ICON : { ...CONTACT_LINK_ICONS[kind], isTrailing: false };
@@ -22,51 +23,6 @@ const { action } = Astro.props;
 const icon = findActionIcon(action.kind);
 ---
 
-<a class:list={['action', { 'is-icon-trailing': icon.isTrailing }]} href={action.url}>
-    <Icon class="action-icon" path={icon.path} isStroked={icon.isStroked} />
+<ActionButton href={action.url} icon={icon} isIconTrailing={icon.isTrailing}>
     {action.label}
-</a>
-
-<style>
-    .action {
-        display: inline-flex;
-        align-items: center;
-        gap: 0.5rem;
-        padding: 0.5rem 0.9rem;
-        border: 1px solid var(--line);
-        border-radius: 8px;
-        background: var(--surface);
-        color: inherit;
-        font-size: 0.9rem;
-        font-weight: 600;
-        text-decoration: none;
-        white-space: nowrap;
-        transition:
-            transform 0.15s,
-            border-color 0.15s,
-            color 0.15s;
-    }
-    .action-icon {
-        transition: transform 0.15s;
-    }
-    /* The icon is decorative, so moving it after the label visually leaves the reading order unchanged. */
-    .is-icon-trailing .action-icon {
-        order: 1;
-    }
-    /* Keyboard focus gets the same response as hover, so neither way of reaching a button feels inert. */
-    .action:hover,
-    .action:focus-visible {
-        transform: translateY(-2px);
-        border-color: var(--accent);
-        color: var(--accent);
-    }
-    .action:hover .action-icon,
-    .action:focus-visible .action-icon {
-        transform: scale(1.12);
-    }
-    /* A trailing arrow moves the way it points instead of growing. */
-    .is-icon-trailing:hover .action-icon,
-    .is-icon-trailing:focus-visible .action-icon {
-        transform: translateX(3px);
-    }
-</style>
+</ActionButton>
