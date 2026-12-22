@@ -11,7 +11,18 @@ _Avoid_: Portfolio, Website (when a specific part is meant)
 **Section**:
 One top-level area of the Personal site, listed in the side panel: Profile, Experience, Publications, Presentations,
 Projects, Achievements, Service, Skills, Education, Contact.
-_Avoid_: Tab, page (when the content area is meant)
+_Avoid_: Tab, page (when the Content card is meant)
+
+**Content card**:
+The rounded card that holds the open Section, beside the side panel (or below the top navigation bar on narrow
+screens). It is the only part of the Personal site that scrolls, inside itself, under the Section's pinned heading.
+_Avoid_: Content area, main, sheet
+
+**Not-found page**:
+The page shown for any address on the Personal site that is not a Section. It shows a cat or a dog, chosen at random,
+a button on to Profile and a button that opens the site search. It is not a Section, so it is never listed in the side
+panel.
+_Avoid_: 404 page, error page
 
 **CV**:
 The downloadable PDF of Lochana's academic CV, and the single source of truth for every fact on the Personal site.
