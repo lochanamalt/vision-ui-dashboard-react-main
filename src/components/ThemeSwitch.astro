@@ -51,15 +51,8 @@ const { tooltipAlign, tooltipPlacement } = Astro.props;
 </script>
 
 <script>
-    import {
-        DARK_THEME,
-        resolveTheme,
-        saveTheme,
-        THEME_LABELS,
-        THEME_STORAGE_KEY,
-        toggleTheme,
-        type Theme,
-    } from '../lib/theme';
+    import { DARK_THEME, resolveTheme, THEME_LABELS, THEME_STORAGE_KEY, toggleTheme, type Theme } from '../lib/theme';
+    import { storeValue } from '../lib/util/storage';
     import { calculateRevealRadius } from '../lib/themeReveal';
 
     const root = document.documentElement;
@@ -118,7 +111,7 @@ const { tooltipAlign, tooltipPlacement } = Astro.props;
         themeSwitch.addEventListener('click', () => {
             chosenTheme = toggleTheme(chosenTheme);
             revealTheme(chosenTheme, themeSwitch);
-            saveTheme(() => localStorage, THEME_STORAGE_KEY, chosenTheme);
+            storeValue(() => localStorage, THEME_STORAGE_KEY, chosenTheme);
         }),
     );
 </script>

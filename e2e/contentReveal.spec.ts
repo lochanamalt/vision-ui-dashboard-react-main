@@ -5,6 +5,8 @@ import {
     REVEAL_ITEM_SELECTOR,
     REVEALED_STATE,
 } from '../src/lib/contentReveal';
+import { POINTER_STORAGE_KEY } from '../src/lib/background/pointerFollow';
+import { measureLargestPixelDifference, readAverageColor } from './helpers';
 
 /** The script bundle that starts content reveal on every page; Astro names it after the layout that loads it. */
 const REVEAL_SCRIPT_URL = '**/_astro/SiteLayout.astro*';
@@ -73,7 +75,7 @@ test('opens with a cascade of what is on screen and fades in an item below the f
     await expect(lastRole).toHaveCSS('opacity', '1');
 
     // Scrolling away and back never fades it again.
-    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.getByRole('main').evaluate((contentCard) => contentCard.scrollTo(0, 0));
     await lastRole.scrollIntoViewIfNeeded();
     await expect(lastRole).toHaveAttribute(REVEAL_ATTRIBUTE.revealed, REVEALED_STATE.animated);
     await expect(lastRole).toHaveCSS('opacity', '1');
@@ -161,7 +163,7 @@ test.describe('Projects filter', () => {
         );
         await recordFadeOuts(page);
 
-        await findProjectTypeChip(page, 'Professional').click();
+        await findProjectTypeChip(page, 'Research & Engineering').click();
         const inertWhileFading = await page
             .locator(`[${REVEAL_ATTRIBUTE.leaving}]`)
             .evaluateAll((items) => items.map((item) => ({ id: item.id, isInert: (item as HTMLElement).inert })));
@@ -200,7 +202,7 @@ test.describe('Projects filter', () => {
         // Clicked from script, as pressing or focusing the chip would scroll the page back up to the Filter.
         await findProjectTypeChip(page, 'Personal').evaluate((chip: HTMLElement) => chip.click());
         await waitForFadeOuts(page);
-        expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+        expect(await page.getByRole('main').evaluate((contentCard) => contentCard.scrollTop)).toBeGreaterThan(0);
 
         const fadedOutIds = await readFadedOutIds(page);
         expect(fadedOutIds.filter((id) => aboveScreenIds.includes(id))).toEqual([]);
@@ -210,7 +212,7 @@ test.describe('Projects filter', () => {
         await page.goto('/projects');
         await waitForReveals(page);
         const firstCard = findProjectCards(page).first();
-        await expect(firstCard).toHaveAttribute('id', 'awn-cropai');
+        await expect(firstCard).toHaveAttribute('id', 'wheat-phenotyping');
 
         await findProjectTypeChip(page, 'Personal').click();
         await expect(firstCard).toHaveAttribute(REVEAL_ATTRIBUTE.leaving, '');
@@ -241,7 +243,7 @@ test.describe('Publications filter', () => {
 
         await page
             .getByRole('group', { name: 'Filter by tag' })
-            .getByRole('button', { name: 'Journal', exact: true })
+            .getByRole('button', { name: 'Published', exact: true })
             .click();
         await waitForFadeOuts(page);
 
@@ -288,6 +290,115 @@ test('keeps what the fallback showed when the reveal script starts late', async 
     await waitForReveals(page);
     await expect(heading).toHaveAttribute(REVEAL_ATTRIBUTE.revealed, REVEALED_STATE.instant);
     await expect(heading).toHaveCSS('opacity', '1');
+});
+
+test.describe('pinned heading and Filter', () => {
+    /** How far apart two readings of the same spot may be, per color channel out of 255; the misplaced face was 5. */
+    const COLOR_TOLERANCE = 1;
+    /** How long the face may take to stop changing; a mobile screenshot alone can take seconds on a busy machine. */
+    const FACE_SETTLE_TIMEOUT_MS = 10_000;
+
+    /**
+     * The average color of a strip inside the pinned heading, clear of its text, once its entrance has ended: what the
+     * card's face, repainted behind the header, looks like there.
+     *
+     * Read until two back-to-back readings agree, as on a slow machine the face can be repainted a frame or more after the
+     * entrance's animation ends. A face painted wrong but steady, as the misplaced one was, still settles and fails.
+     */
+    const readHeaderFaceColor = async (page: Page): Promise<number[]> => {
+        const heading = page.getByRole('heading', { level: 1 });
+        await expect(heading).toHaveCSS('opacity', '1');
+        await expect.poll(() => heading.evaluate((element) => element.getAnimations().length)).toBe(0);
+        const cardBox = (await page.getByRole('main').boundingBox())!;
+        const headingBox = (await heading.boundingBox())!;
+        const strip = {
+            x: cardBox.x + cardBox.width * 0.6,
+            y: headingBox.y + headingBox.height * 0.25,
+            width: 40,
+            height: headingBox.height * 0.5,
+        };
+        let reading: number[] = [];
+        await expect
+            .poll(
+                async () => {
+                    const firstReading = await readAverageColor(page, strip);
+                    reading = await readAverageColor(page, strip);
+                    return measureLargestPixelDifference(reading, firstReading);
+                },
+                { message: 'the face behind the heading should stop changing', timeout: FACE_SETTLE_TIMEOUT_MS },
+            )
+            .toBeLessThanOrEqual(COLOR_TOLERANCE);
+        return reading;
+    };
+
+    // Chromium once painted it as the plain page color, without the glow, until the pointer moved.
+    test('paints the card face behind the heading once it has faded in, without the pointer moving', async ({
+        page,
+    }) => {
+        // Carried over from a page before at the glow's start, so it rests there rather than drifting, as with reduced
+        // motion below.
+        await page.addInitScript(
+            ([key, start]) => sessionStorage.setItem(key, start),
+            [POINTER_STORAGE_KEY, JSON.stringify({ x: 0.5, y: 0.3 })],
+        );
+        await page.goto('/projects');
+        await waitForReveals(page);
+        const afterEntrance = await readHeaderFaceColor(page);
+
+        // With reduced motion nothing enters, so the face is painted once, at rest.
+        await page.emulateMedia({ reducedMotion: 'reduce' });
+        await page.reload();
+        const atRest = await readHeaderFaceColor(page);
+
+        afterEntrance.forEach((value, channel) => {
+            expect(Math.abs(value - atRest[channel]), `channel ${channel}`).toBeLessThanOrEqual(COLOR_TOLERANCE);
+        });
+    });
+
+    /** Records every `translate` the heading and the Filter are drawn at, frame by frame, from here on. */
+    const recordTranslates = (page: Page): Promise<void> =>
+        page.evaluate(() => {
+            const heading = document.querySelector('main h1')!;
+            const translates = new Set<string>();
+            Object.assign(window, { translates });
+            const record = (): void => {
+                for (const element of [heading, heading.nextElementSibling!]) {
+                    translates.add(getComputedStyle(element).translate);
+                }
+                requestAnimationFrame(record);
+            };
+            record();
+        });
+
+    test('fade in with the content but never lift', async ({ page }) => {
+        // As soon as the heading exists, while the opening cascade is still under way.
+        await page.goto('/projects', { waitUntil: 'domcontentloaded' });
+        await recordTranslates(page);
+        await waitForReveals(page);
+        const heading = page.getByRole('heading', { level: 1 });
+        const filter = page.getByRole('group', { name: 'Type', exact: true });
+
+        await expect(heading).toHaveAttribute(REVEAL_ATTRIBUTE.revealed, REVEALED_STATE.animated);
+        await expect(heading).toHaveCSS('opacity', '1');
+        await expect(filter).toBeVisible();
+        const translates = await page.evaluate(() => [
+            ...(window as unknown as { translates: Set<string> }).translates,
+        ]);
+        expect(translates).toEqual(['none']);
+    });
+
+    test('still show when the reveal script is late', async ({ page }) => {
+        await page.route(REVEAL_SCRIPT_URL, async (route) => {
+            await new Promise((resolve) => setTimeout(resolve, LATE_SCRIPT_DELAY_MS));
+            await route.continue();
+        });
+        await page.goto('/projects', { waitUntil: 'commit' });
+
+        await expect(page.getByRole('heading', { level: 1 })).toHaveCSS('opacity', '1');
+        await waitForReveals(page);
+        await expect(page.getByRole('group', { name: 'Type', exact: true })).toBeVisible();
+        await expect(page.locator('main h1 + .filter')).toHaveCSS('opacity', '1');
+    });
 });
 
 test.describe('with reduced motion', () => {

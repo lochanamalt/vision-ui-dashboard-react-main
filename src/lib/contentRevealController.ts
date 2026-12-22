@@ -1,3 +1,4 @@
+import { findAnchorTarget } from './util/anchorTarget';
 import {
     calculateRevealDelay,
     CONCEAL_ANIMATION_NAME,
@@ -65,19 +66,6 @@ const resetReveal = (item: HTMLElement): void => {
     item.removeAttribute(REVEAL_ATTRIBUTE.revealed);
     item.style.removeProperty(REVEAL_DELAY_PROPERTY);
     observer?.observe(item);
-};
-
-/** Returns the element the URL's hash names, if any. A malformed hash names nothing rather than failing. */
-const findAnchorTarget = (): Element | null => {
-    const encodedId = location.hash.slice(1);
-    if (!encodedId) {
-        return null;
-    }
-    try {
-        return document.getElementById(decodeURIComponent(encodedId));
-    } catch {
-        return document.getElementById(encodedId);
-    }
 };
 
 /** True for an item that is, holds, sits inside, or comes before the given element. */

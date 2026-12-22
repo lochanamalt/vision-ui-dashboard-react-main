@@ -20,10 +20,6 @@ import SiteLayout from '../layouts/SiteLayout.astro';
 </SiteLayout>
 
 <style>
-    h1 {
-        margin: 0.25rem 0 2rem;
-        font-size: clamp(2rem, 5vw, 3rem);
-    }
     /*
      * The categories as a grid of three columns of cards the same size: as wide as a column and as tall as the card with
      * the most skills.
@@ -35,13 +31,13 @@ import SiteLayout from '../layouts/SiteLayout.astro';
         gap: 1rem;
     }
     /*
-     * On a short laptop screen the heading and gaps tighten so all the cards fit without scrolling. Whatever height the
-     * screen has beyond what the tightened page needs is shared out evenly among the vertical gaps inside a column of
-     * cards, so the cards fill the screen rather than leaving empty space under them.
+     * On a short laptop screen the heading and gaps tighten so all nine cards fit without scrolling. Whatever height the
+     * content card has beyond what the tightened page needs is shared out evenly among the vertical gaps inside a
+     * column of cards, so the cards fill the content card rather than leaving empty space under them.
      */
     @media (--height-small) {
         h1 {
-            margin-bottom: 1rem;
+            --heading-space-below: 1rem;
             font-size: 2rem;
         }
         .cards {
@@ -55,7 +51,10 @@ import SiteLayout from '../layouts/SiteLayout.astro';
              * stay fixed, so they match across and down: the gap across a row cannot grow without wrapping more pills.
              */
             --vertical-gap-count: 9;
-            --spare-height-share: max(0px, (100vh - var(--tightened-page-height)) / var(--vertical-gap-count));
+            --spare-height-share: max(
+                0px,
+                (100dvh - var(--content-card-frame-height) - var(--tightened-page-height)) / var(--vertical-gap-count)
+            );
             gap: 0.75rem;
         }
     }

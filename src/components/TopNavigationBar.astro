@@ -9,7 +9,7 @@ const [firstName, ...otherNames] = identity.name.split(' ');
 ---
 
 <!-- Shown below 900px in place of the side panel; the menu button opens the panel as a menu. -->
-<header class="top-navigation-bar">
+<header class="top-navigation-bar" data-follows-pointer="glow shadow">
     <!-- The link's name is always the full name, so screen readers never hear just the initials. -->
     <a class="brand" href={findSectionHref('profile')} aria-label={`${identity.name}, Profile`}>
         <span class="full-name">
@@ -59,18 +59,31 @@ const [firstName, ...otherNames] = identity.name.split(' ');
     :global(:root:not([data-theme-revealing])) .top-navigation-bar {
         view-transition-name: top-navigation-bar;
     }
+    /*
+     * A rounded card floating at the top of the screen, above the content card; see the shell in `global.css`. Opaque,
+     * as nothing scrolls behind it, but painted to match the content card's tint.
+     */
     @media (--width-small) {
         .top-navigation-bar {
-            position: sticky;
-            top: 0;
+            position: fixed;
+            inset: var(--card-gap) var(--card-gap) auto;
             z-index: 10;
             display: flex;
             gap: 0.75rem;
             align-items: center;
             height: var(--top-navigation-bar-height);
             padding: 0 1rem;
-            border-bottom: 1px solid var(--line);
-            background: var(--surface);
+            border: 1px solid var(--card-edge);
+            border-radius: var(--card-radius);
+            background: var(--card-face-opaque);
+            background-attachment: fixed;
+            box-shadow: var(--card-depth);
+        }
+    }
+    /* Printed once, at the top, rather than fixed over the content. */
+    @media print {
+        .top-navigation-bar {
+            position: static;
         }
     }
     .brand {

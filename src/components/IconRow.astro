@@ -22,15 +22,13 @@ interface Props {
 
 const { ariaLabel, icons, isSpread = false, tooltipPlacement = 'below' } = Astro.props;
 
-// A spread row puts its end icons at the edges of its space, so their tooltips line up with those edges to stay inside.
+// Every row starts at the edge of its space, and a spread row ends at the other, so the icons at those edges line up
+// their tooltips with them to stay inside, such as inside the side panel card, which clips what crosses its edge.
 const findTooltipAlignment = (index: number): TooltipAlignment => {
-    if (!isSpread) {
-        return 'center';
-    }
     if (index === 0) {
         return 'start';
     }
-    return index === icons.length - 1 ? 'end' : 'center';
+    return isSpread && index === icons.length - 1 ? 'end' : 'center';
 };
 ---
 

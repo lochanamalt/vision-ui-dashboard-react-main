@@ -21,6 +21,26 @@
     --pill-line: #c3b8ff;
     --pill-text: var(--text);
     --pill-accent: var(--accent);
+    /*
+     * The interactive background: a glow that follows the pointer, a wash in the top-right corner and one in the
+     * bottom-left, in the Vision UI palette's purple, blue and cyan. See the background layer below.
+     */
+    --glow-pointer: rgb(117 81 255 / 0.3);
+    --glow-top-right: rgb(0 117 255 / 0.2);
+    --glow-bottom-left: rgb(33 212 253 / 0.24);
+    /*
+     * The face of the rounded cards the side panel, the content and the Top Navigation Bar sit in: a light tint the
+     * background shows through, an edge, a lit top edge, a faint sheen from above, and a near and a far shadow.
+     */
+    --card-tint: color-mix(in srgb, var(--surface) 35%, transparent);
+    --card-edge: rgb(255 255 255 / 0.7);
+    --card-highlight: rgb(255 255 255 / 0.9);
+    --card-sheen: rgb(255 255 255 / 0.35);
+    --card-shadow-near: rgb(15 21 53 / 0.08);
+    --card-shadow-far: rgb(15 21 53 / 0.14);
+    /* The content card's scrollbar thumb, and the same while the pointer is on it. */
+    --scrollbar-thumb: color-mix(in srgb, var(--text) 22%, transparent);
+    --scrollbar-thumb-hover: color-mix(in srgb, var(--text) 40%, transparent);
 
     /* Inter, served by the site; see the `fonts` setting in astro.config.mjs. */
     --font-sans: var(--font-inter);
@@ -55,6 +75,14 @@
     --pill-bg: #0f1535;
     --pill-line: #232a52;
     --shadow: 0 6px 20px rgb(0 0 0 / 0.3);
+    --glow-pointer: rgb(117 81 255 / 0.34);
+    --glow-top-right: rgb(0 117 255 / 0.26);
+    --glow-bottom-left: rgb(33 212 253 / 0.18);
+    --card-edge: rgb(255 255 255 / 0.08);
+    --card-highlight: rgb(255 255 255 / 0.1);
+    --card-sheen: rgb(255 255 255 / 0.04);
+    --card-shadow-near: rgb(0 0 0 / 0.3);
+    --card-shadow-far: rgb(0 0 0 / 0.5);
 }
 
 @media (--width-large) {
@@ -83,23 +111,171 @@ body {
 }
 
 /*
- * Keeps room for a scrollbar the browser draws beside the page, so the page is as wide whether or not one shows.
- * Otherwise a layout on the edge, such as the Skills cards on a short screen, fits only without one, and once a
- * scrollbar has shown the page stays laid out for the narrower width.
+ * No minimum height: everything on screen is fixed to the window, and one as tall as the larger viewport would let a
+ * phone scroll the page by the height of its address bar.
  */
-html {
-    scrollbar-gutter: stable;
-}
-
 body {
-    min-height: 100vh;
     background: var(--bg);
     color: var(--text);
     font: 1rem/1.6 var(--font-sans);
     overflow-wrap: break-word;
 }
 
-/* Pages size and space their own heading; the weight and tracking are the site's. */
+/*
+ * The shell: the side panel and the content are rounded cards floating over the interactive background, inset from
+ * the window and from each other; below 900px the Top Navigation Bar and the content are. Both are fixed to the window
+ * and only the content card scrolls, inside itself, so the page itself never does.
+ */
+:root {
+    --card-gap: 12px;
+    --card-radius: 28px;
+    /* The height the content card's insets and 1px edges take from the window. */
+    --content-card-frame-height: calc(2 * var(--card-gap) + 2px);
+    /*
+     * Where the glow starts on a page, as fractions of the way across and down the window: centered and 30% down,
+     * where it stays with reduced motion. The inline `<head>` script moves the start to where the glow was heading on
+     * the last page in the tab, and `src/lib/background/pointerFollowController.ts` eases on from it.
+     */
+    --pointer-start-x: 0.5;
+    --pointer-start-y: 0.3;
+    --pointer-x: calc(var(--pointer-start-x) * 100vw);
+    --pointer-y: calc(var(--pointer-start-y) * 100dvh);
+    /* How far the glow's shape is turned at the start; the numbers are GLOW_TURN_PER_VIEWPORT in the controller's. */
+    --glow-turn: calc(var(--pointer-start-x) * 270deg + var(--pointer-start-y) * 180deg);
+    /* A card's own face, scrolling with nothing: its sheen over its tint. */
+    --card-face: linear-gradient(180deg, var(--card-sheen), transparent 160px), var(--card-tint);
+    /* Where the content card's sheen starts in the window: below the card's inset and its edge. */
+    --content-card-sheen-top: calc(var(--card-gap) + 1px);
+}
+
+/*
+ * Following the pointer. `src/lib/background/pointerFollowController.ts` writes where it is to the elements marked
+ * `data-follows-pointer`, never to the root: a custom property changed on the root restyles the whole page, on every
+ * frame the glow moves. `glow` marks a surface painted with the background, which gets the pointer's position in
+ * pixels and works out its own copy of the background from it; `shadow` marks a card whose shadow falls away from the
+ * pointer, which gets its position from −1 to 1 across and down the window. A shadow's values are not inherited, so
+ * changing them on the content card restyles the card alone, not everything in it.
+ */
+@property --pointer-normalized-x {
+    syntax: '<number>';
+    inherits: false;
+    initial-value: 0;
+}
+@property --pointer-normalized-y {
+    syntax: '<number>';
+    inherits: false;
+    initial-value: 0;
+}
+@property --card-depth {
+    syntax: '*';
+    inherits: false;
+}
+:root,
+[data-follows-pointer~='glow'] {
+    /*
+     * The background, shared by its own layer and by everything that repaints it to match a card. The pointer's glow is
+     * an irregular blob rather than a circle: a wide ellipse on the pointer with two fainter lobes pushing out of it at
+     * odd angles. It stays plain gradients, as a mask or a filter could not be repainted on the cards to match.
+     *
+     * The blob turns by `--glow-turn` as it moves: the lobes circle the pointer, and as a gradient's ellipse cannot be
+     * tilted, each one's axes trade length instead, so a wide ellipse is tall a quarter turn on.
+     */
+    --glow-pointer-lobe: color-mix(in srgb, var(--glow-pointer) 60%, transparent);
+    --glow-stretch: cos(2 * var(--glow-turn));
+    --spotlight:
+        radial-gradient(
+            calc(630px + 90px * var(--glow-stretch)) calc(630px - 90px * var(--glow-stretch)) at
+                calc(var(--pointer-x) + 40px * cos(var(--glow-turn) + 166deg))
+                calc(var(--pointer-y) + 40px * sin(var(--glow-turn) + 166deg)),
+            var(--glow-pointer),
+            transparent 60%
+        ),
+        radial-gradient(
+            calc(520px - 100px * var(--glow-stretch)) calc(520px + 100px * var(--glow-stretch)) at
+                calc(var(--pointer-x) + 250px * cos(var(--glow-turn) - 29deg))
+                calc(var(--pointer-y) + 250px * sin(var(--glow-turn) - 29deg)),
+            var(--glow-pointer-lobe),
+            transparent 60%
+        ),
+        radial-gradient(
+            calc(460px + 100px * var(--glow-stretch)) calc(460px - 100px * var(--glow-stretch)) at
+                calc(var(--pointer-x) + 250px * cos(var(--glow-turn) + 119deg))
+                calc(var(--pointer-y) + 250px * sin(var(--glow-turn) + 119deg)),
+            var(--glow-pointer-lobe),
+            transparent 60%
+        ),
+        radial-gradient(1100px circle at 100% 0%, var(--glow-top-right), transparent 55%),
+        radial-gradient(900px circle at 0% 100%, var(--glow-bottom-left), transparent 50%);
+    /*
+     * The content card's face exactly as the window shows it, every layer pinned to the window with
+     * `background-attachment: fixed`, so a surface painted with it cannot be told apart from the card: its sheen, its
+     * tint, the background and the page color.
+     */
+    --content-card-face-fixed:
+        linear-gradient(180deg, var(--card-sheen), transparent) 0 var(--content-card-sheen-top) / 100% 160px no-repeat,
+        linear-gradient(var(--card-tint), var(--card-tint)), var(--spotlight), var(--bg);
+    /* The same without the sheen, for an opaque card that must match the content card's tint. */
+    --card-face-opaque: linear-gradient(var(--card-tint), var(--card-tint)), var(--spotlight), var(--bg);
+}
+/* Depth: a lit top edge and a stacked shadow that falls away from the pointer, as if the glow were the light. */
+[data-follows-pointer~='shadow'] {
+    --pointer-normalized-x: calc(var(--pointer-start-x) * 2 - 1);
+    --pointer-normalized-y: calc(var(--pointer-start-y) * 2 - 1);
+    --card-depth:
+        inset 0 1px 0 var(--card-highlight), 0 1px 2px var(--card-shadow-near),
+        calc(var(--pointer-normalized-x) * -7px) calc(var(--pointer-normalized-y) * -7px + 5px) 12px
+            var(--card-shadow-near),
+        calc(var(--pointer-normalized-x) * -14px) calc(var(--pointer-normalized-y) * -14px + 10px) 40px
+            var(--card-shadow-far);
+}
+
+/*
+ * Below 900px the frame is tighter and still: the Top Navigation Bar card sits above the content card, and the cards'
+ * shadows stay put, as there is usually no pointer to fall away from.
+ */
+@media (--width-small) {
+    :root {
+        --card-gap: 8px;
+        --card-radius: 20px;
+        --content-card-top: calc(var(--top-navigation-bar-height) + 2 * var(--card-gap));
+        --content-card-sheen-top: calc(var(--content-card-top) + 1px);
+    }
+    [data-follows-pointer~='shadow'] {
+        --card-depth:
+            inset 0 1px 0 var(--card-highlight), 0 1px 2px var(--card-shadow-near), 0 6px 24px var(--card-shadow-far);
+    }
+}
+
+/*
+ * iOS and iPadOS browsers, all WebKit, paint `background-attachment: fixed` as if it scrolled, so the window-fixed
+ * faces would not line up with the background behind them. There they are a plain opaque tint instead, the same at
+ * every point. `-webkit-touch-callout` is supported by iOS WebKit alone.
+ */
+@supports (-webkit-touch-callout: none) {
+    :root,
+    [data-follows-pointer~='glow'] {
+        --content-card-face-fixed: linear-gradient(var(--card-tint), var(--card-tint)), var(--bg);
+        --card-face-opaque: var(--content-card-face-fixed);
+    }
+}
+
+/* The interactive background, fixed behind everything; see SiteLayout. */
+.backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background: var(--spotlight);
+    pointer-events: none;
+}
+
+/* Printed on plain paper: no background, and the content in normal flow rather than a card that scrolls. */
+@media print {
+    .backdrop {
+        display: none;
+    }
+}
+
+/* The weight and tracking are the site's; SiteLayout sizes and spaces a Section's heading, and Profile its own. */
 h1 {
     font-weight: 800;
     letter-spacing: -0.03em;
@@ -214,6 +390,12 @@ button:focus-visible {
     from {
         opacity: 0;
         translate: 0 var(--reveal-lift);
+    }
+}
+/* The entrance without the lift, for the content card's pinned heading and Filter; see SiteLayout. */
+@keyframes content-reveal-fade {
+    from {
+        opacity: 0;
     }
 }
 /* On a Filter change every item on screen fades out and drops back before the shown ones enter again; after the

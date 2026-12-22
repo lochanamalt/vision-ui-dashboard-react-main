@@ -7,9 +7,9 @@ import { isPlaceholder } from '../src/lib/placeholder';
 import { findPublishedSections, type SectionId } from '../src/lib/sections';
 import { orderTechStack } from '../src/lib/techStackOrder';
 import { DARK_THEME, LIGHT_THEME, THEME_STORAGE_KEY, type Theme } from '../src/lib/theme';
+import { findBox, HEADLINE, saveThemeBeforeLoad, THEMES, type Box } from './helpers';
 
 const publishedSections = findPublishedSections();
-const THEMES = [LIGHT_THEME, DARK_THEME] as const;
 /** The bare domain every canonical and link preview URL points at, whichever host the page was served from. */
 const SITE_URL = 'https://lochana-marasinghe.com';
 // Written out rather than imported, so the tests check the size the spec asks for, not whatever the code says.
@@ -29,7 +29,6 @@ const STACKED_WIDTHS = [320, 899, 900, 1279];
 const SIDE_BY_SIDE_WIDTHS = [1280, 1440, 1920];
 const PROFILE_WIDTHS = [...STACKED_WIDTHS, ...SIDE_BY_SIDE_WIDTHS];
 const GREETING_FONT_SIZE_REM = 1.5;
-const HEADLINE = 'PhD Candidate | Agricultural Automation · IoT · Computer Vision';
 /** Long enough for the headline to finish typing, with room to spare on a slow machine. */
 const TYPING_TIMEOUT_MS = 10_000;
 const SUMMARY =
@@ -588,8 +587,6 @@ test.describe('Profile', () => {
     });
 });
 
-type Box = NonNullable<Awaited<ReturnType<Locator['boundingBox']>>>;
-
 /**
  * Below this many characters a line, a paragraph reads as a narrow column rather than prose. It is 35 rather than 40
  * to leave room for wider fallback fonts, such as the CI runner's.
@@ -617,6 +614,10 @@ const findProfileActions = (page: Page): Locator => page.getByRole('list', { nam
 
 const findSidePanel = (page: Page): Locator => page.getByRole('complementary');
 
+/** How far the content card, which scrolls inside itself, could scroll down; 0 when the Section fits it. */
+const measureContentCardOverflow = (page: Page): Promise<number> =>
+    page.getByRole('main').evaluate((card) => card.scrollHeight - card.clientHeight);
+
 /** The Focus area icons in the side panel, in the order they are shown. */
 const findFocusAreaIcons = (page: Page): Locator =>
     findSidePanel(page).getByRole('list', { name: 'Focus areas' }).getByRole('button');
@@ -624,15 +625,6 @@ const findFocusAreaIcons = (page: Page): Locator =>
 /** The Contact links in the side panel, in the order they are shown. */
 const findContactLinks = (page: Page): Locator =>
     findSidePanel(page).getByRole('list', { name: 'Contact links' }).getByRole('link');
-
-/** The element's laid-out box, failing the test if it has none. */
-const findBox = async (locator: Locator): Promise<Box> => {
-    const box = await locator.boundingBox();
-    if (!box) {
-        throw new Error(`${locator} must be laid out to measure its position`);
-    }
-    return box;
-};
 
 const measurePhotoAndSummary = async (page: Page): Promise<{ photoBox: Box; summaryBox: Box }> => {
     const [photoBox, summaryBox] = await Promise.all([
@@ -1632,12 +1624,13 @@ test.describe('Skills', () => {
             [1440, 799],
             [1920, 799],
         ] as const) {
-            test(`fits every card on a ${width} × ${height} screen without scrolling`, async ({ page }) => {
+            test(`fits every card in the content card on a ${width} × ${height} screen without scrolling`, async ({
+                page,
+            }) => {
                 await page.setViewportSize({ width, height });
                 await page.goto('/skills');
 
-                const pageHeight = await page.evaluate(() => document.documentElement.scrollHeight);
-                expect(pageHeight).toBeLessThanOrEqual(height);
+                expect(await measureContentCardOverflow(page)).toBeLessThanOrEqual(0);
             });
         }
     });
@@ -1757,7 +1750,7 @@ test.describe('mobile menu', () => {
     });
 });
 
-/** Space between the Top Navigation Bar and the start of a Section's content: 1rem. */
+/** Space between the top of the content card under the Top Navigation Bar and a Section's content: 1rem. */
 const GAP_BELOW_TOP_NAVIGATION_BAR_PX = 16;
 
 /** The name in the Top Navigation Bar, which links to Profile and is named in full even while showing the initials. */
@@ -1827,15 +1820,14 @@ test.describe('Top Navigation Bar', () => {
         await expect(page).toHaveURL('/');
     });
 
-    test('starts every Section 1rem below it', async ({ page }) => {
+    test('starts every Section 1rem inside the content card below it', async ({ page }) => {
         for (const section of publishedSections) {
             await page.goto(section.path);
-            const barBox = await findBox(page.getByRole('banner'));
-            const contentTop = await page.getByRole('main').evaluate((main) => {
+            const gap = await page.getByRole('main').evaluate((main) => {
                 const column = main.firstElementChild!;
-                return column.getBoundingClientRect().top + parseFloat(getComputedStyle(column).paddingTop);
+                const contentTop = column.getBoundingClientRect().top + parseFloat(getComputedStyle(column).paddingTop);
+                return contentTop - (main.getBoundingClientRect().top + main.clientTop);
             });
-            const gap = contentTop - (barBox.y + barBox.height);
             expect(gap, section.label).toBe(GAP_BELOW_TOP_NAVIGATION_BAR_PX);
         }
     });
@@ -1864,10 +1856,7 @@ test.describe('desktop layout', () => {
         await page.setViewportSize(SHORT_LAPTOP_VIEWPORT);
         await page.goto('/');
 
-        const overflow = await page.evaluate(
-            () => document.documentElement.scrollHeight - document.documentElement.clientHeight,
-        );
-        expect(overflow).toBeLessThanOrEqual(0);
+        expect(await measureContentCardOverflow(page)).toBeLessThanOrEqual(0);
     });
 
     test('centres the Profile vertically on a screen taller than it', async ({ page }) => {
@@ -2318,11 +2307,6 @@ test.describe('theme switch', () => {
         expect(consoleProblems).toEqual([]);
     });
 });
-
-/** Saves `theme` as the visitor's choice before every page load, so the page starts in it. */
-const saveThemeBeforeLoad = async (page: Page, theme: Theme): Promise<void> => {
-    await page.addInitScript(([key, value]) => localStorage.setItem(key, value), [THEME_STORAGE_KEY, theme] as const);
-};
 
 /**
  * Records on the root element the theme at first paint and the switches' state once parsed. Nothing paints before

@@ -55,8 +55,6 @@ const hasAside = Astro.slots.has('aside');
         grid-template-columns: var(--when-width) minmax(0, var(--measure));
         gap: 0 var(--rail-gap);
         padding-bottom: 3rem;
-        /* Keeps a linked entry's heading clear of the sticky Top Navigation Bar on narrow screens. */
-        scroll-margin-top: calc(var(--top-navigation-bar-height) + 1rem);
     }
     .entry::before {
         content: '';

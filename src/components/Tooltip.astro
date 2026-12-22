@@ -66,15 +66,25 @@ const { text, align = 'center', placement = 'below' } = Astro.props;
         inset: 100% 0 calc(-1 * var(--tooltip-gap));
     }
     /*
-     * :focus rather than :focus-visible, so a tap shows it too. Browsers that do not focus a tapped element keep it
-     * hovered instead.
+     * :focus-visible keeps keyboard access while avoiding a tooltip stuck on touch after its button stays focused.
      */
-    :global(:hover) > .tooltip,
-    :global(:focus) > .tooltip {
+    @media (hover: hover) {
+        :global(:hover) > .tooltip {
+            /* Above the parent's positioned siblings, such as the next row of a wrapping list of icons. */
+            z-index: 1;
+            opacity: 1;
+            pointer-events: auto;
+        }
+    }
+    :global(:focus-visible) > .tooltip {
         /* Above the parent's positioned siblings, such as the next row of a wrapping list of icons. */
         z-index: 1;
         opacity: 1;
         pointer-events: auto;
+    }
+    .tooltip[data-touch-shown] {
+        z-index: 1;
+        opacity: 1;
     }
     /* Important, so a dismissed tooltip stays hidden while its parent is hovered or focused, in any rule order. */
     .tooltip[data-dismissed] {
@@ -84,7 +94,7 @@ const { text, align = 'center', placement = 'below' } = Astro.props;
 </style>
 
 <script>
-    const SHOWN_PARENT_SELECTOR = ':hover, :focus';
+    const SHOWN_PARENT_SELECTOR = ':hover, :focus-visible';
 
     const findTooltips = (): HTMLElement[] => [...document.querySelectorAll<HTMLElement>('[data-tooltip]')];
 
@@ -107,6 +117,17 @@ const { text, align = 'center', placement = 'below' } = Astro.props;
                 delete tooltip.dataset.dismissed;
             }
         };
+        let touchTooltipTimeout: number | undefined;
+        parent?.addEventListener('pointerup', (event) => {
+            if (event.pointerType !== 'touch') {
+                return;
+            }
+            window.clearTimeout(touchTooltipTimeout);
+            tooltip.dataset.touchShown = '';
+            touchTooltipTimeout = window.setTimeout(() => {
+                delete tooltip.dataset.touchShown;
+            }, 1500);
+        });
         parent?.addEventListener('mouseleave', restoreOnceLeft);
         parent?.addEventListener('focusout', restoreOnceLeft);
     }
