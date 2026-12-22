@@ -267,7 +267,9 @@ test.describe('Skills', () => {
                 'aria-selected',
                 'true',
             );
-            await expect.poll(() => measureDistanceFromRailCenter(page, 'Sensor Fusion & Hardware')).toBeLessThanOrEqual(1);
+            await expect
+                .poll(() => measureDistanceFromRailCenter(page, 'Sensor Fusion & Hardware'))
+                .toBeLessThanOrEqual(1);
         });
 
         test('centers the category a link opens', async ({ page }) => {

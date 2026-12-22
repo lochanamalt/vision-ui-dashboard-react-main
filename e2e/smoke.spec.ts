@@ -7,7 +7,8 @@ import { isPlaceholder } from '../src/lib/util/placeholder';
 import { findPublishedSections, type SectionId } from '../src/lib/sections/sections';
 import { orderTechStack } from '../src/lib/techStackOrder/techStackOrder';
 import { DARK_THEME, LIGHT_THEME, THEME_STORAGE_KEY, type Theme } from '../src/lib/theme/theme';
-import { findBox, HEADLINE, saveThemeBeforeLoad, THEMES, type Box } from './helpers';
+import { PREFERS_DARK_QUERY } from '../src/lib/util/constants';
+import { findBox, HEADLINE, saveThemeBeforeLoad, THEME_NAMES, THEME_SWITCH_NAME, THEMES, type Box } from './helpers';
 
 const publishedSections = findPublishedSections();
 /** The bare domain every canonical and link preview URL points at, whichever host the page was served from. */
@@ -150,7 +151,7 @@ const HIGHLIGHT_DESCRIPTIONS = [
 
 /** The theme switch for the current layout: the side panel's on desktop, the Top Navigation Bar's on mobile. */
 const findVisibleThemeSwitch = (page: Page): Locator =>
-    page.getByRole('switch', { name: 'Dark theme', exact: true }).filter({ visible: true });
+    page.getByRole('switch', { name: THEME_SWITCH_NAME, exact: true }).filter({ visible: true });
 
 /**
  * Everything on a page that a person, a screen reader or a link preview could read: the title, the meta tags, the text
@@ -1620,7 +1621,7 @@ test.describe('mobile menu', () => {
         for (const control of [
             panel.getByRole('button', { name: 'Search', includeHidden: true }),
             panel.getByRole('button', { name: 'Copy link', exact: true, includeHidden: true }),
-            panel.getByRole('switch', { name: 'Dark theme', includeHidden: true }),
+            panel.getByRole('switch', { name: THEME_SWITCH_NAME, includeHidden: true }),
         ]) {
             await expect(control).toHaveCount(1);
             await expect(control).toBeHidden();
@@ -1673,9 +1674,7 @@ test.describe('Top Navigation Bar', () => {
 
     for (const { width, name: nameText, isCvWorded } of BAR_BY_WIDTH) {
         const cvForm = isCvWorded ? 'the word CV' : 'a download icon';
-        test(`shows ${nameText} on one line and ${cvForm} at ${width}px, with nothing cut off`, async ({
-            page,
-        }) => {
+        test(`shows ${nameText} on one line and ${cvForm} at ${width}px, with nothing cut off`, async ({ page }) => {
             await page.setViewportSize({ width, height: VIEWPORT_HEIGHT });
             await page.goto('/projects');
             const name = findTopNavigationBarName(page);
@@ -2078,10 +2077,10 @@ const expectTooltipShown = async (scope: Locator, name: string, isShown: boolean
 };
 
 test.describe('theme switch', () => {
-    // A light system theme proves the dark default does not come from the system preference.
-    test.use({ colorScheme: 'light' });
+    // With nothing saved the site follows the system theme, so a dark one starts each test in the dark theme.
+    test.use({ colorScheme: DARK_THEME });
 
-    test('is announced as "Dark theme" and toggles the theme from the keyboard', async ({ page }) => {
+    test(`is announced as "${THEME_SWITCH_NAME}" and toggles the theme from the keyboard`, async ({ page }) => {
         await page.goto('/');
         const themeSwitch = findVisibleThemeSwitch(page);
         const root = page.locator('html');
@@ -2171,32 +2170,71 @@ test.describe('theme switch', () => {
         const themeSwitch = findVisibleThemeSwitch(page);
 
         if (isMobile) {
-            await expect(page.getByRole('banner').getByRole('switch', { name: 'Dark theme' })).toBeVisible();
+            await expect(page.getByRole('banner').getByRole('switch', { name: THEME_SWITCH_NAME })).toBeVisible();
             return;
         }
-        await expect(findSidePanel(page).getByRole('switch', { name: 'Dark theme' })).toBeVisible();
+        await expect(findSidePanel(page).getByRole('switch', { name: THEME_SWITCH_NAME })).toBeVisible();
         const switchBox = await themeSwitch.boundingBox();
         const dividerBox = await findSidePanel(page).getByRole('separator').boundingBox();
         expect((switchBox?.y ?? 0) + (switchBox?.height ?? 0)).toBeLessThan(dividerBox?.y ?? 0);
     });
 
-    test('shows the dark theme from first paint on every page while no choice is saved', async ({ page }) => {
-        await recordThemeAtFirstPaint(page);
+    for (const theme of THEMES) {
+        test(`shows the system's ${theme} theme from first paint on every page while no choice is saved`, async ({
+            page,
+        }) => {
+            await page.emulateMedia({ colorScheme: theme });
+            await recordThemeAtFirstPaint(page);
 
-        for (const section of publishedSections) {
-            await page.goto(section.path);
-            await expectThemeFromFirstPaint(page, DARK_THEME);
-        }
-    });
+            for (const section of publishedSections) {
+                await page.goto(section.path);
+                await expectThemeFromFirstPaint(page, theme);
+            }
+        });
+    }
 
-    test('ignores system theme changes while no choice is saved', async ({ page }) => {
+    test('follows a system theme change while no choice is saved', async ({ page }) => {
         await page.goto('/');
         const root = page.locator('html');
+        const themeSwitch = findVisibleThemeSwitch(page);
 
-        await page.emulateMedia({ colorScheme: 'dark' });
-        await page.emulateMedia({ colorScheme: 'light' });
+        await page.emulateMedia({ colorScheme: LIGHT_THEME });
+        await expect(root).toHaveAttribute('data-theme', LIGHT_THEME);
+        await expect(themeSwitch).not.toBeChecked();
+        await expect(findTooltip(themeSwitch, THEME_NAMES[DARK_THEME])).toHaveCount(1);
+
+        await page.emulateMedia({ colorScheme: DARK_THEME });
         await expect(root).toHaveAttribute('data-theme', DARK_THEME);
-        await expect(findVisibleThemeSwitch(page)).toBeChecked();
+        await expect(themeSwitch).toBeChecked();
+    });
+
+    test('toggles from the theme it last followed after a system theme change', async ({ page }) => {
+        await page.goto('/');
+        const root = page.locator('html');
+        await page.emulateMedia({ colorScheme: LIGHT_THEME });
+        await expect(root).toHaveAttribute('data-theme', LIGHT_THEME);
+
+        await findVisibleThemeSwitch(page).click();
+        await expect(root).toHaveAttribute('data-theme', DARK_THEME);
+    });
+
+    test('keeps a choice made on the page when storage is blocked and the system theme changes', async ({ page }) => {
+        await page.addInitScript(() => {
+            Object.defineProperty(window, 'localStorage', {
+                get: () => {
+                    throw new DOMException('Storage is disabled', 'SecurityError');
+                },
+            });
+        });
+        await page.goto('/');
+        const root = page.locator('html');
+        await findVisibleThemeSwitch(page).click();
+        await expect(root).toHaveAttribute('data-theme', LIGHT_THEME);
+
+        await emulateSystemTheme(page, LIGHT_THEME);
+        await emulateSystemTheme(page, DARK_THEME);
+        await expect(root).toHaveAttribute('data-theme', LIGHT_THEME);
+        await expect(findVisibleThemeSwitch(page)).not.toBeChecked();
     });
 
     test('keeps a saved choice when the system theme changes', async ({ page }) => {
@@ -2205,7 +2243,8 @@ test.describe('theme switch', () => {
         await findVisibleThemeSwitch(page).click();
         await expect(root).toHaveAttribute('data-theme', LIGHT_THEME);
 
-        await page.emulateMedia({ colorScheme: 'dark' });
+        await emulateSystemTheme(page, LIGHT_THEME);
+        await emulateSystemTheme(page, DARK_THEME);
         await expect(root).toHaveAttribute('data-theme', LIGHT_THEME);
     });
 
@@ -2242,6 +2281,25 @@ test.describe('theme switch', () => {
 });
 
 /**
+ * Switches the emulated system theme to `theme` and waits until the page has handled the change, so a check that the
+ * theme did not change cannot pass by running before the change event.
+ */
+const emulateSystemTheme = async (page: Page, theme: Theme): Promise<void> => {
+    // The page's own listeners were added first, so they have run once this one does; the timeout lets them finish.
+    // Wrapped in an object, as Playwright would otherwise wait for the promise before emulating the change.
+    const change = await page.evaluateHandle(
+        (query) => ({
+            isHandled: new Promise<void>((resolve) =>
+                matchMedia(query).addEventListener('change', () => setTimeout(resolve), { once: true }),
+            ),
+        }),
+        PREFERS_DARK_QUERY,
+    );
+    await page.emulateMedia({ colorScheme: theme });
+    await change.evaluate(({ isHandled }) => isHandled);
+};
+
+/**
  * Records on the root element the theme at first paint and the switches' state once parsed. Nothing paints before
  * <body> exists, so the theme at that moment is the one the visitor first sees. Once <main> is parsed both switches
  * exist but deferred module scripts have not run, so their state then is what a screen reader can announce straight
@@ -2274,6 +2332,9 @@ const expectThemeFromFirstPaint = async (page: Page, theme: Theme): Promise<void
 };
 
 test.describe('page controls', () => {
+    // With nothing saved a light system theme is shown, so the theme switch offers the dark one.
+    test.use({ colorScheme: LIGHT_THEME });
+
     test('centers search, copy link and the theme switch, in that order, as a row on desktop', async ({
         page,
         isMobile,
@@ -2285,7 +2346,7 @@ test.describe('page controls', () => {
             [
                 panel.getByRole('button', { name: 'Search' }),
                 panel.getByRole('button', { name: 'Copy link', exact: true }),
-                panel.getByRole('switch', { name: 'Dark theme' }),
+                panel.getByRole('switch', { name: THEME_SWITCH_NAME }),
             ].map(async (control) => (await control.boundingBox()) ?? { x: 0, y: 0, width: 0, height: 0 }),
         );
         const dividerBox = (await panel.getByRole('separator').boundingBox()) ?? { x: 0, y: 0, width: 0, height: 0 };
@@ -2348,8 +2409,7 @@ test.describe('page controls', () => {
 
         for (const [control, text] of [
             [panel.getByRole('button', { name: 'Copy link', exact: true }), 'Copy link'],
-            // The dark theme is shown by default, so the switch offers the light one.
-            [panel.getByRole('switch', { name: 'Dark theme' }), 'Light theme'],
+            [panel.getByRole('switch', { name: THEME_SWITCH_NAME }), THEME_NAMES[DARK_THEME]],
         ] as const) {
             const tooltip = control.locator('[data-tooltip]');
             await control.focus();
@@ -2366,11 +2426,11 @@ test.describe('page controls', () => {
         const themeSwitch = findVisibleThemeSwitch(page);
         const tooltip = themeSwitch.locator('[data-tooltip]');
 
-        await expect(tooltip).toHaveText('Light theme');
+        await expect(tooltip).toHaveText(THEME_NAMES[DARK_THEME]);
         await themeSwitch.click();
-        await expect(tooltip).toHaveText('Dark theme');
+        await expect(tooltip).toHaveText(THEME_NAMES[LIGHT_THEME]);
         // Its own label still names it, whatever the tooltip says.
-        await expect(themeSwitch).toHaveAccessibleName('Dark theme');
+        await expect(themeSwitch).toHaveAccessibleName(THEME_SWITCH_NAME);
     });
 });
 
@@ -2540,13 +2600,16 @@ test.describe('site search', () => {
         await expect(page.getByRole('combobox', { name: 'Search' })).toHaveAttribute('aria-expanded', 'false');
     });
 
-    test('has no accessibility violations while open with results', async ({ page }) => {
-        await page.goto('/');
-        await page.keyboard.press('ControlOrMeta+k');
-        await page.getByRole('combobox', { name: 'Search' }).fill('pytorch');
-        await expect(page.getByRole('option').first()).toBeVisible();
+    for (const theme of THEMES) {
+        test(`has no accessibility violations while open with results in the ${theme} theme`, async ({ page }) => {
+            await saveThemeBeforeLoad(page, theme);
+            await page.goto('/');
+            await page.keyboard.press('ControlOrMeta+k');
+            await page.getByRole('combobox', { name: 'Search' }).fill('pytorch');
+            await expect(page.getByRole('option').first()).toBeVisible();
 
-        const results = await new AxeBuilder({ page }).include('[data-search-dialog]').analyze();
-        expect(results.violations).toEqual([]);
-    });
+            const results = await new AxeBuilder({ page }).include('[data-search-dialog]').analyze();
+            expect(results.violations).toEqual([]);
+        });
+    }
 });

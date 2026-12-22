@@ -5,6 +5,7 @@ import {
     measureLargestPixelDifference,
     readScreenPixels,
     saveThemeBeforeLoad,
+    THEME_SWITCH_NAME,
     THEMES,
     type Box,
 } from './helpers';
@@ -168,7 +169,7 @@ test.describe('wide screens', () => {
     test('leaves Space to the theme switch and typing to the search field, scrolling nothing', async ({ page }) => {
         await page.setViewportSize(LAPTOP_VIEWPORT);
         await page.goto('/experience');
-        const themeSwitch = page.getByRole('complementary').getByRole('switch', { name: 'Dark theme' });
+        const themeSwitch = page.getByRole('complementary').getByRole('switch', { name: THEME_SWITCH_NAME });
         const wasDark = await themeSwitch.getAttribute('aria-checked');
         await themeSwitch.focus();
 

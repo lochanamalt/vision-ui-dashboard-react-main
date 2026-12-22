@@ -307,6 +307,13 @@ const serializedIndex = JSON.stringify(buildSearchIndex()).replaceAll('<', '\\u0
         color: var(--accent);
         font: var(--font-label);
     }
+    /*
+     * The plain accent falls short of 4.5:1 on the light theme's selected tint, so the selected row uses the strong
+     * one.
+     */
+    .results :global([aria-selected='true'] .kind) {
+        color: var(--accent-strong);
+    }
     .results :global(.context) {
         grid-column: 1 / -1;
         color: var(--muted);

@@ -5,10 +5,20 @@ import { projects as allProjects, type Project } from '../../data/project';
 import { publications as allPublications, type Publication } from '../../data/publication';
 import { roles as allRoles, type Role } from '../../data/role';
 import { serviceActivities as allServiceActivities, type ServiceActivity } from '../../data/service';
-import { formatSkillCategoryAnchorId, skillCategories as allSkillCategories, type SkillCategory } from '../../data/skill';
+import {
+    formatSkillCategoryAnchorId,
+    skillCategories as allSkillCategories,
+    type SkillCategory,
+} from '../../data/skill';
 import { isPlaceholder, type Fact } from '../util/placeholder';
 import type { SearchEntry } from './search';
-import { findAnchorHref, findPublishedSections, findSectionHref, type Section, type SectionId } from '../sections/sections';
+import {
+    findAnchorHref,
+    findPublishedSections,
+    findSectionHref,
+    type Section,
+    type SectionId,
+} from '../sections/sections';
 
 /** The content the site search covers; every Section's own data unless stated otherwise. */
 export interface SearchableContent {

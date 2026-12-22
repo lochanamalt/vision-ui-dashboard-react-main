@@ -9,6 +9,15 @@ import { DARK_THEME, LIGHT_THEME, THEME_STORAGE_KEY, type Theme } from '../src/l
 /** Both themes, light first. */
 export const THEMES = [LIGHT_THEME, DARK_THEME] as const;
 
+/** Each theme's name as the site shows it, such as in the theme switch's tooltip. */
+export const THEME_NAMES: Readonly<Record<Theme, string>> = {
+    [LIGHT_THEME]: 'Light theme',
+    [DARK_THEME]: 'Dark theme',
+};
+
+/** The theme switch's accessible name, which stays the dark theme's name whichever theme is shown. */
+export const THEME_SWITCH_NAME = THEME_NAMES[DARK_THEME];
+
 /** The Profile headline under the name. */
 export const HEADLINE = 'PhD Candidate | Agricultural Automation · IoT · Computer Vision';
 

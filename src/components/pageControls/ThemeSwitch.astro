@@ -22,7 +22,7 @@ const { tooltipAlign, tooltipPlacement } = Astro.props;
     class="icon-button theme-switch"
     role="switch"
     aria-checked="true"
-    aria-label="Dark theme"
+    aria-label={THEME_LABELS[DARK_THEME]}
     data-theme-switch
 >
     <svg class="sun" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24">
@@ -51,16 +51,26 @@ const { tooltipAlign, tooltipPlacement } = Astro.props;
 </script>
 
 <script>
-    import { DARK_THEME, resolveTheme, THEME_LABELS, THEME_STORAGE_KEY, toggleTheme, type Theme } from '../../lib/theme/theme';
-    import { storeValue } from '../../lib/util/storage';
+    import {
+        DARK_THEME,
+        resolveTheme,
+        THEME_LABELS,
+        THEME_STORAGE_KEY,
+        toggleTheme,
+        type Theme,
+    } from '../../lib/theme/theme';
+    import { readStoredValue, storeValue } from '../../lib/util/storage';
     import { calculateRevealRadius } from '../../lib/theme/themeReveal';
-    import { REDUCED_MOTION_QUERY } from '../../lib/util/constants';
+    import { PREFERS_DARK_QUERY, REDUCED_MOTION_QUERY } from '../../lib/util/constants';
 
     const root = document.documentElement;
     const themeSwitches = document.querySelectorAll<HTMLButtonElement>('[data-theme-switch]');
+    const prefersDark = matchMedia(PREFERS_DARK_QUERY);
     let activeReveal: ViewTransition | undefined;
     // Kept apart from `data-theme`, which a reveal only updates a frame later, so quick presses still alternate.
-    let chosenTheme: Theme = resolveTheme(root.dataset.theme ?? null);
+    let chosenTheme: Theme = resolveTheme(root.dataset.theme ?? null, prefersDark.matches);
+    // A press on this page is a choice even when blocked storage cannot keep it, so the system theme no longer applies.
+    let hasChosenOnPage = false;
 
     const showTheme = (theme: Theme): void => {
         root.dataset.theme = theme;
@@ -110,11 +120,25 @@ const { tooltipAlign, tooltipPlacement } = Astro.props;
 
     themeSwitches.forEach((themeSwitch) =>
         themeSwitch.addEventListener('click', () => {
+            hasChosenOnPage = true;
             chosenTheme = toggleTheme(chosenTheme);
             revealTheme(chosenTheme, themeSwitch);
             storeValue(() => localStorage, THEME_STORAGE_KEY, chosenTheme);
         }),
     );
+
+    // Until the visitor picks a theme, keep following the system one, including changes made while the page is open.
+    // Only a press starts a reveal, so stopping here after one also keeps a change from racing a reveal in progress.
+    prefersDark.addEventListener('change', (event) => {
+        if (hasChosenOnPage) {
+            return;
+        }
+        chosenTheme = resolveTheme(
+            readStoredValue(() => localStorage, THEME_STORAGE_KEY),
+            event.matches,
+        );
+        showTheme(chosenTheme);
+    });
 </script>
 
 <style>

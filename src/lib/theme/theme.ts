@@ -1,3 +1,4 @@
+import { PREFERS_DARK_QUERY } from '../util/constants';
 import { readStoredValue } from '../util/storage';
 
 export const LIGHT_THEME = 'light';
@@ -6,12 +7,9 @@ export const DARK_THEME = 'dark';
 /** The colour theme applied to the whole site through the root element's `data-theme`. */
 export type Theme = typeof LIGHT_THEME | typeof DARK_THEME;
 
-/**
- * Returns the saved theme when there is a valid one, otherwise the dark theme. The system preference is deliberately
- * ignored until the light theme is finished (see the Decisions in `docs/resources/requirements.md`).
- */
-export const resolveTheme = (saved: string | null): Theme =>
-    saved === LIGHT_THEME || saved === DARK_THEME ? saved : DARK_THEME;
+/** Returns the saved theme when there is a valid one, otherwise the theme matching the system preference. */
+export const resolveTheme = (saved: string | null, prefersDark: boolean): Theme =>
+    saved === LIGHT_THEME || saved === DARK_THEME ? saved : prefersDark ? DARK_THEME : LIGHT_THEME;
 
 /** Each theme's name as the site shows it, such as in the theme switch's tooltip. */
 export const THEME_LABELS: Readonly<Record<Theme, string>> = {
@@ -36,5 +34,6 @@ export const INITIAL_THEME_SCRIPT = `(() => {
     const resolveTheme = ${resolveTheme};
     const readStoredValue = ${readStoredValue};
     const saved = readStoredValue(() => localStorage, ${JSON.stringify(THEME_STORAGE_KEY)});
-    document.documentElement.dataset.theme = resolveTheme(saved);
+    const prefersDark = matchMedia(${JSON.stringify(PREFERS_DARK_QUERY)}).matches;
+    document.documentElement.dataset.theme = resolveTheme(saved, prefersDark);
 })();`;
