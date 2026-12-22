@@ -38,6 +38,12 @@ const { current } = Astro.props;
     li {
         padding: 0.3rem 0;
     }
+    /* Tighter on short screens, so all ten Sections fit in the side panel without scrolling. */
+    @media (--height-medium) {
+        li {
+            padding-block: 0.15rem;
+        }
+    }
     a {
         color: var(--text);
         text-decoration: none;

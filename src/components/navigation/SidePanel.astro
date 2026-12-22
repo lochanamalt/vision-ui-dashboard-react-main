@@ -131,8 +131,13 @@ const PHOTO_DISPLAY_WIDTH = 56;
     /* Tighter spacing, rather than a scrollbar, keeps every panel item in view at once. */
     @media (--height-medium) {
         .panel {
-            gap: 1.5rem;
-            padding-block: 2rem 1.25rem;
+            gap: 1rem;
+            padding-block: 1.5rem 1rem;
+        }
+        /* Ten Sections and a name that wraps to two lines leave the Photo the room to give up. */
+        .photo-link {
+            width: 40px;
+            height: 40px;
         }
     }
 

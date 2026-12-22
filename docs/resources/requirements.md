@@ -64,6 +64,11 @@ Lochana's.
   search entry breaks.
 - **Delivery:** done all at once on one branch, `feat/portfolio-look-and-feel` off `development`, with one
   conventional commit per ported feature and a single PR.
+- **Side panel on short screens:** with ten Sections and a name on two lines, the side panel did not fit a short
+  laptop screen (1440 × 754). On screens under 860px tall the Section list, the panel's gaps and padding tighten and
+  the Photo shrinks from 56px to 40px, so every item fits without scrolling; taller screens are unchanged (decided on
+  2026-12-22).
+- **Project cards:** no card links to a Role or an Achievement, as in the portfolio (confirmed on 2026-12-22).
 - **Verification:** the portfolio's new end-to-end specs (content reveal, Not-found page, shell, Skills) are ported
   and adapted to Lochana's content; `astro check`, Prettier, Vitest and Playwright with axe pass, and both themes are
   checked in screenshots at desktop and phone widths before the PR opens.
