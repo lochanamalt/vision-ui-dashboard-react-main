@@ -3,7 +3,7 @@
 // pictures in. Without it, Google squeezes the wide Link preview image into a square thumbnail.
 import { getImage } from 'astro:assets';
 import { identity } from '../data/profile';
-import { buildProfilePageStructuredData, serializeStructuredData } from '../lib/seo';
+import { buildProfilePageStructuredData, serializeStructuredData } from '../lib/seo/seo';
 
 interface Props {
     /** The Profile page's canonical URL. */

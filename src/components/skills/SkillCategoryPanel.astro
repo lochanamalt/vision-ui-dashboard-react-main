@@ -1,0 +1,198 @@
+---
+// One category's panel in the Skills Section: a header with its symbol, its position, its name and its tagline, then
+// each skill as a square tile with its logo above its name. Skills are never rated, and tiles are not controls.
+// SkillCategoryRail turns the panel into a tab panel; without JavaScript every panel shows, one after another.
+import { formatSkillCategoryAnchorId, type skillCategories } from '../../data/skill';
+import { calculateRevealDelay } from '../../lib/contentReveal/contentReveal';
+import { formatCategoryPosition } from '../../lib/skills/skillCategoryRail';
+import { SKILL_CATEGORY_SYMBOLS, SKILL_LOGOS } from '../../presentation/skills/skillLogos';
+import BrandLogo from '../shared/BrandLogo.astro';
+import Icon from '../shared/Icon.astro';
+import KnownFact from '../shared/KnownFact.astro';
+
+interface Props {
+    category: (typeof skillCategories)[number];
+    /** The category's zero-based position in the CV's order. */
+    index: number;
+    categoryCount: number;
+}
+
+/** Sets an entrance step's stagger, the same as the content reveal's, for the cascade replayed on each selection. */
+const formatEntranceDelay = (position: number): string => `--entrance-delay: ${calculateRevealDelay(position)}ms`;
+
+const { category, index, categoryCount } = Astro.props;
+const { id, name, tagline, skills } = category;
+const panelId = formatSkillCategoryAnchorId(id);
+const headingId = `${panelId}-heading`;
+---
+
+<section class="panel" id={panelId} aria-labelledby={headingId} data-skill-panel>
+    <header class="header" style={formatEntranceDelay(0)}>
+        <div class="icon-tile">
+            <Icon {...SKILL_CATEGORY_SYMBOLS[id]} />
+        </div>
+        <div>
+            <p class="eyebrow">
+                Area {formatCategoryPosition(index)} / {formatCategoryPosition(categoryCount - 1)}
+            </p>
+            <h2 id={headingId}>{name}</h2>
+            <KnownFact fact={tagline}>{(known: string) => <p class="tagline">{known}</p>}</KnownFact>
+        </div>
+    </header>
+    <ul class="tiles" aria-labelledby={headingId}>
+        {skills.map((skill, skillIndex) => {
+            const logo = SKILL_LOGOS[skill];
+            return (
+                <li class="tile" style={formatEntranceDelay(skillIndex + 1)}>
+                    <span class="logo">
+                        {logo ? (
+                            <BrandLogo logo={logo} />
+                        ) : (
+                            <span class="initial" aria-hidden="true">
+                                {skill[0]}
+                            </span>
+                        )}
+                    </span>
+                    <span class="name">{skill}</span>
+                </li>
+            );
+        })}
+    </ul>
+</section>
+
+<style>
+    .panel {
+        padding: 1.75rem;
+    }
+    .panel[hidden] {
+        display: none;
+    }
+    .header {
+        display: flex;
+        gap: 1.25rem;
+        align-items: center;
+        padding-bottom: 1.5rem;
+        border-bottom: 1px solid var(--line);
+    }
+    .icon-tile {
+        --icon-size: 32px;
+        display: grid;
+        flex: none;
+        place-items: center;
+        width: 4.5rem;
+        height: 4.5rem;
+        border-radius: 18px;
+        background: linear-gradient(140deg, var(--accent), var(--accent-strong));
+        box-shadow: 0 10px 24px color-mix(in srgb, var(--accent) 35%, transparent);
+        color: var(--on-accent);
+        rotate: -4deg;
+    }
+    .eyebrow {
+        margin: 0 0 0.3rem;
+        color: var(--accent);
+        font: 600 var(--font-label);
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+    }
+    h2 {
+        margin: 0;
+        font-size: 2.4rem;
+        line-height: 1.05;
+        letter-spacing: -0.02em;
+    }
+    .tagline {
+        margin: 0.4rem 0 0;
+        color: var(--muted);
+    }
+    .tiles {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr));
+        gap: 0.75rem;
+        margin: 1.5rem 0 0;
+        padding: 0;
+        list-style: none;
+    }
+    .tile {
+        display: grid;
+        gap: 0.6rem;
+        justify-items: center;
+        align-content: center;
+        padding: 1.1rem 0.5rem 0.9rem;
+        border: 1px solid var(--skill-tile-line);
+        border-radius: 14px;
+        background: var(--skill-tile-bg);
+        box-shadow: var(--skill-tile-shadow);
+        text-align: center;
+        transition:
+            border-color 150ms,
+            translate 150ms;
+    }
+    .tile:hover {
+        border-color: var(--skill-tile-hover-line);
+        translate: 0 -2px;
+    }
+    .logo {
+        --icon-size: 30px;
+        display: grid;
+        place-items: center;
+        height: 2rem;
+    }
+    /* A skill with no logo keeps the tile's shape with its initial in the logo's place. */
+    .initial {
+        display: grid;
+        place-items: center;
+        width: 30px;
+        height: 30px;
+        border-radius: 8px;
+        background: color-mix(in srgb, var(--accent) 14%, transparent);
+        color: var(--accent);
+        font-weight: 700;
+    }
+    .name {
+        font-size: 0.88rem;
+        font-weight: 500;
+        line-height: 1.25;
+    }
+    /*
+     * Each time the rail shows a panel, its header and tiles replay the content reveal's entrance in a cascade: a panel
+     * leaving `display: none` starts its animations again. Only where reveals are on, so never with reduced motion.
+     */
+    :global(:root[data-reveal-enabled] [data-skill-rail-enhanced]) :is(.header, .tile) {
+        animation: content-reveal var(--reveal-duration) var(--reveal-easing) var(--entrance-delay, 0ms) backwards;
+    }
+    /* Tighter on a short laptop screen, keeping the tagline. */
+    @media (--height-small) {
+        .panel {
+            padding: 1.25rem;
+        }
+        .header {
+            gap: 1rem;
+            padding-bottom: 1rem;
+        }
+        .icon-tile {
+            --icon-size: 26px;
+            width: 3.5rem;
+            height: 3.5rem;
+            border-radius: 14px;
+        }
+        h2 {
+            font-size: 2rem;
+        }
+        .tiles {
+            gap: 0.6rem;
+            margin-top: 1rem;
+        }
+        .tile {
+            gap: 0.45rem;
+            padding: 0.8rem 0.5rem 0.7rem;
+        }
+    }
+    @media (--width-small) {
+        .panel {
+            padding: 1.25rem;
+        }
+        h2 {
+            font-size: 1.8rem;
+        }
+    }
+</style>

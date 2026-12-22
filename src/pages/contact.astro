@@ -1,6 +1,7 @@
 ---
-import ContactForm from '../components/ContactForm.astro';
-import ContactLinkDetailList from '../components/ContactLinkDetailList.astro';
+import { REVEAL_ITEM_ATTRIBUTES } from '../lib/contentReveal/contentReveal';
+import ContactForm from '../components/contact/ContactForm.astro';
+import ContactLinkDetailList from '../components/contact/ContactLinkDetailList.astro';
 import { CONTACT_INTRO } from '../data/contact';
 import { identity } from '../data/profile';
 import SiteLayout from '../layouts/SiteLayout.astro';
@@ -11,10 +12,12 @@ import SiteLayout from '../layouts/SiteLayout.astro';
     description={`Get in touch with ${identity.name}: send a message, or reach out by email, LinkedIn or GitHub.`}
     section="contact"
 >
-    <h1>Contact</h1>
+    <h1 {...REVEAL_ITEM_ATTRIBUTES}>Contact</h1>
     <div class="links-and-form">
         <div class="reach-out">
-            <p class="intro">{CONTACT_INTRO}</p>
+            <p class="intro" {...REVEAL_ITEM_ATTRIBUTES}>
+                {CONTACT_INTRO}
+            </p>
             <ContactLinkDetailList />
         </div>
         <ContactForm />
@@ -22,10 +25,6 @@ import SiteLayout from '../layouts/SiteLayout.astro';
 </SiteLayout>
 
 <style>
-    h1 {
-        margin: 0.25rem 0 2rem;
-        font-size: clamp(2rem, 5vw, 3rem);
-    }
     .links-and-form {
         display: grid;
         grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);

@@ -1,6 +1,6 @@
 // The Roles on the Experience timeline.
-import { PRESENT, type DateRange } from '../lib/dateRange';
-import type { Fact } from '../lib/placeholder';
+import { PRESENT, type DateRange } from '../lib/util/dateRange';
+import type { Fact } from '../lib/util/placeholder';
 import type { Technology } from './technology';
 
 /** Each Role's anchor on the Experience page, which other Sections link to (for example `/experience#wsu`). */

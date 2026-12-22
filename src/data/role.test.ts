@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { orderByStartDate } from '../lib/dateRange';
+import { orderByStartDate } from '../lib/util/dateRange';
 import { roles } from './role';
 
 describe('roles', () => {

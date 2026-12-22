@@ -1,7 +1,7 @@
 // Identity and the Profile's content.
 import type { ImageMetadata } from 'astro';
 import photo from '../assets/photo.png';
-import type { SectionId } from '../lib/sections';
+import type { SectionId } from '../lib/sections/sections';
 import type { AchievementId } from './achievement';
 
 /** The Photo, in the two crops the Personal site shows. */

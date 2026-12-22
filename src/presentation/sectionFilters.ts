@@ -2,7 +2,7 @@
 // it filters.
 import { PROJECT_KINDS, PROJECT_TAGS, type Project } from '../data/project';
 import { PUBLICATION_TAGS, type Publication } from '../data/publication';
-import type { FilterRowDefinition, ItemValues } from '../lib/filter';
+import type { FilterRowDefinition, ItemValues } from '../lib/util/filter';
 
 /** The Projects filter's query parameters, for example `?type=research-engineering&tags=iot,ai-ml`. */
 export const PROJECT_FILTER_PARAMETER = { type: 'type', tags: 'tags' } as const;

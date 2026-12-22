@@ -2,21 +2,27 @@
 import { Font } from 'astro:assets';
 import '../styles/global.css';
 import ProfileStructuredData from '../components/ProfileStructuredData.astro';
-import SearchDialog from '../components/SearchDialog.astro';
-import SidePanel from '../components/SidePanel.astro';
-import TopNavigationBar from '../components/TopNavigationBar.astro';
+import SearchDialog from '../components/pageControls/SearchDialog.astro';
+import SidePanel from '../components/navigation/SidePanel.astro';
+import TopNavigationBar from '../components/navigation/TopNavigationBar.astro';
 import { LINK_PREVIEW_IMAGE_SIZE, linkPreviewImage } from '../data/linkPreview';
 import { identity } from '../data/profile';
-import { findSectionPath, type SectionId } from '../lib/sections';
-import { buildCanonicalUrl, requireSite } from '../lib/seo';
-import { INITIAL_THEME_SCRIPT } from '../lib/theme';
+import { findSectionPath, type SectionId } from '../lib/sections/sections';
+import { buildCanonicalUrl, requireSite } from '../lib/seo/seo';
+import { INITIAL_POINTER_SCRIPT } from '../lib/background/pointerFollowScript';
+import { INITIAL_REVEAL_SCRIPT } from '../lib/contentReveal/contentRevealScript';
+import { INITIAL_THEME_SCRIPT } from '../lib/theme/theme';
 
 interface Props {
     /** Unique to the page: search results and link previews show it. */
     title: string;
     /** Unique to the page: the summary search results and link previews show under the title. */
     description: string;
-    section: SectionId;
+    /**
+     * The Section the page shows. Omitted only for the Not-found page, which is kept out of search engines and has no
+     * canonical URL or Link preview, and highlights no Section.
+     */
+    section?: SectionId;
     /** Centres content shorter than the screen in its middle; otherwise it starts at the top, like every long Section. */
     isCentredVertically?: boolean;
 }
@@ -24,7 +30,7 @@ interface Props {
 const { title, description, section, isCentredVertically = false } = Astro.props;
 const site = requireSite(Astro.site);
 // From the Section, not the request: a page is built to `/projects.html` but served and indexed as `/projects`.
-const canonicalUrl = buildCanonicalUrl(findSectionPath(section), site);
+const canonicalUrl = section && buildCanonicalUrl(findSectionPath(section), site);
 const previewImageUrl = new URL(linkPreviewImage.path, site).href;
 ---
 
@@ -35,74 +41,304 @@ const previewImageUrl = new URL(linkPreviewImage.path, site).href;
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <title>{title}</title>
         <meta name="description" content={description} />
-        <link rel="canonical" href={canonicalUrl} />
-        {/* Lets search results show the Link preview or Photo large, rather than as a small thumbnail at most. */}
-        <meta name="robots" content="max-image-preview:large" />
-        {section === 'profile' && <ProfileStructuredData url={canonicalUrl} />}
         {/* The SVG for browsers; the rasters for Google, which wants a multiple of 48px, and for older browsers and iOS. */}
         <link rel="icon" href="/favicon.ico" sizes="32x32 48x48" />
         <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
         <link rel="icon" href="/favicon-192.png" type="image/png" sizes="192x192" />
         <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-        <meta property="og:type" content="website" />
-        <meta property="og:site_name" content={identity.name} />
-        <meta property="og:title" content={title} />
-        <meta property="og:description" content={description} />
-        <meta property="og:url" content={canonicalUrl} />
-        <meta property="og:image" content={previewImageUrl} />
-        <meta property="og:image:width" content={String(LINK_PREVIEW_IMAGE_SIZE.width)} />
-        <meta property="og:image:height" content={String(LINK_PREVIEW_IMAGE_SIZE.height)} />
-        <meta property="og:image:alt" content={linkPreviewImage.description} />
-        <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content={title} />
-        <meta name="twitter:description" content={description} />
-        <meta name="twitter:image" content={previewImageUrl} />
-        <meta name="twitter:image:alt" content={linkPreviewImage.description} />
+        {canonicalUrl ? (
+            <>
+                <link rel="canonical" href={canonicalUrl} />
+                {/* Lets search results show the Link preview or Photo large, rather than as a small thumbnail at most. */}
+                <meta name="robots" content="max-image-preview:large" />
+                {section === 'profile' && <ProfileStructuredData url={canonicalUrl} />}
+                <meta property="og:type" content="website" />
+                <meta property="og:site_name" content={identity.name} />
+                <meta property="og:title" content={title} />
+                <meta property="og:description" content={description} />
+                <meta property="og:url" content={canonicalUrl} />
+                <meta property="og:image" content={previewImageUrl} />
+                <meta property="og:image:width" content={String(LINK_PREVIEW_IMAGE_SIZE.width)} />
+                <meta property="og:image:height" content={String(LINK_PREVIEW_IMAGE_SIZE.height)} />
+                <meta property="og:image:alt" content={linkPreviewImage.description} />
+                <meta name="twitter:card" content="summary_large_image" />
+                <meta name="twitter:title" content={title} />
+                <meta name="twitter:description" content={description} />
+                <meta name="twitter:image" content={previewImageUrl} />
+                <meta name="twitter:image:alt" content={linkPreviewImage.description} />
+            </>
+        ) : (
+            <meta name="robots" content="noindex" />
+        )}
         <Font cssVariable="--font-inter" preload />
         <script is:inline set:html={INITIAL_THEME_SCRIPT} />
+        <script is:inline set:html={INITIAL_REVEAL_SCRIPT} />
+        <script is:inline set:html={INITIAL_POINTER_SCRIPT} />
+        {/* A page's own scripts that must run before the first paint. */}
+        <slot name="head" />
     </head>
     <body>
+        {/* The interactive background, decorative; see the shell in `global.css`. */}
+        <div class="backdrop" data-follows-pointer="glow" aria-hidden="true"></div>
         <TopNavigationBar />
         <SidePanel current={section} />
-        <main class:list={['content', { centred: isCentredVertically }]}>
+        {/* A Tab stop, as it scrolls inside itself and may hold nothing else to focus, such as on Skills. */}
+        <main class:list={['content', { centred: isCentredVertically }]} tabindex="0" data-follows-pointer="shadow">
             <div class="column">
                 <slot />
             </div>
         </main>
         <SearchDialog />
+        <script>
+            import '../lib/contentReveal/contentRevealController';
+            import '../lib/contentCard/contentCardController';
+            import '../lib/background/pointerFollowController';
+        </script>
     </body>
 </html>
 
 <style>
+    /*
+     * The content card: fixed to the window beside the side panel card and as tall, scrolling inside itself and never
+     * sideways, without passing its scrolling on to the page. It keeps room for its own scrollbar, so a Section is as
+     * wide whether or not one shows: otherwise a layout on the edge, such as the Skills cards on a short screen, fits
+     * only without one, and once a scrollbar has shown stays laid out for the narrower width.
+     */
     .content {
+        /* The column's top padding, which the pinned heading reaches up into. */
+        --column-top: clamp(1.5rem, 4vh, 2rem);
+        position: fixed;
+        inset: var(--card-gap) var(--card-gap) var(--card-gap) calc(var(--panel-width) + var(--card-gap));
         display: flex;
         flex-direction: column;
-        min-height: 100vh;
-        margin-left: var(--panel-width);
-    }
-    /* Content shorter than the screen sits in its middle rather than under a gap at the bottom. */
-    .centred {
-        justify-content: center;
+        border: 1px solid var(--card-edge);
+        border-radius: var(--card-radius);
+        background: var(--card-face);
+        box-shadow: var(--card-depth);
+        overflow: hidden auto;
+        overscroll-behavior: contain;
+        scrollbar-gutter: stable;
+        /*
+         * Whatever the card scrolls to, such as a linked Project, Role or Achievement, lands 1rem below the pinned
+         * header, whose height the layout's script measures.
+         */
+        scroll-padding-top: calc(var(--pinned-header-height, 0px) + 1rem);
     }
     /*
-     * The column is centred in the space beside the panel; extra width goes to side columns, not longer lines. Its
-     * width is set because a flex item's auto margins would otherwise shrink it to its content. Its vertical padding
-     * follows the screen's height, so a short laptop screen isn't left scrolling for the sake of empty space.
+     * The card's top edge and lit line, painted again above the content. Where a screen's scale puts the card's clipped
+     * top edge part way through a pixel, the content and the pinned header each cover only part of that pixel, so a
+     * little of the content showed through. Fixed, so the card's clip, which makes that partial pixel, does not cut it,
+     * and kept clear of the rounded corners. Drawn the way the card draws itself: its edge as a border and its lit line
+     * as an inset shadow, over its face as the window shows it.
+     */
+    .content::before {
+        position: fixed;
+        top: var(--card-gap);
+        right: calc(var(--card-gap) + var(--card-radius));
+        left: calc(var(--panel-width) + var(--card-gap) + var(--card-radius));
+        z-index: 4;
+        height: 3px;
+        border-top: 1px solid var(--card-edge);
+        content: '';
+        background: var(--content-card-face-fixed);
+        background-attachment: fixed;
+        box-shadow: inset 0 1px 0 var(--card-highlight);
+        pointer-events: none;
+    }
+    /* Outlined like the site's links and buttons when reached by Tab. */
+    .content:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+    }
+    /*
+     * Content shorter than the card sits in its middle rather than over a gap at the bottom. Taller content starts at
+     * the top instead, as centered it would spill past the top of the card where it cannot be scrolled to.
+     */
+    .centred {
+        justify-content: safe center;
+    }
+    /*
+     * The column is centered in the card; extra width goes to side columns, not longer lines. Its width is set
+     * because a flex item's auto margins would otherwise shrink it to its content. Its vertical padding follows the
+     * screen's height, so a short laptop screen isn't left scrolling for the sake of empty space.
      */
     .column {
         width: 100%;
         max-width: var(--content-width);
         margin: 0 auto;
-        padding: clamp(1.5rem, 4vh, 2rem) clamp(1rem, 3vw, 2rem);
+        padding: var(--column-top) clamp(1rem, 3vw, 2rem) clamp(1.5rem, 4vh, 2rem);
     }
-    @media (--width-small) {
+
+    /*
+     * A slim rounded thumb inside the card's edge, with no track, kept clear of the rounded corners. Chrome and Safari
+     * take this styling only while `scrollbar-width` and `scrollbar-color` are unset; Firefox, which has no such
+     * styling, gets its thin scrollbar in the same colors instead.
+     */
+    .content {
+        /* The room kept for the scrollbar, and how far the thumb sits inside it on each side: a 6px thumb. */
+        --scrollbar-gutter-width: 14px;
+        --scrollbar-thumb-inset: 4px;
+    }
+    .content::-webkit-scrollbar {
+        width: var(--scrollbar-gutter-width);
+    }
+    .content::-webkit-scrollbar-track {
+        margin-block: var(--card-radius);
+        background: transparent;
+    }
+    .content::-webkit-scrollbar-thumb {
+        border: var(--scrollbar-thumb-inset) solid transparent;
+        border-radius: var(--radius-pill);
+        background: var(--scrollbar-thumb) padding-box;
+    }
+    .content::-webkit-scrollbar-thumb:hover {
+        background-color: var(--scrollbar-thumb-hover);
+    }
+    @supports not selector(::-webkit-scrollbar) {
         .content {
-            min-height: calc(100vh - var(--top-navigation-bar-height));
-            margin-left: 0;
+            scrollbar-width: thin;
+            scrollbar-color: var(--scrollbar-thumb) transparent;
         }
-        /* The Top Navigation Bar already sets the content off from the top, so the gap under it stays small. */
-        .column {
-            padding-top: 1rem;
+    }
+
+    /*
+     * The pinned header: a Section's heading that opens the column stays at the top of the content card while the rest
+     * scrolls under it, and so does a Filter directly after it, at the heading's measured height. Profile's name sits
+     * inside its introduction and scrolls with it. The heading reaches up into the column's top padding, so it sits
+     * where it would unpinned. The space under it, `--heading-space-below`, is part padding, so the pinned heading has
+     * room under its text, and the rest margin.
+     */
+    /*
+     * A Section's heading: sized to the screen, with 2rem under it. No specificity, so a page's own rule for its `h1`
+     * changes either, such as a tighter space over a Filter or a smaller heading on a short screen.
+     */
+    :global(:where(.content > .column > h1:first-child)) {
+        --heading-space-below: 2rem;
+        font-size: clamp(2rem, 5vw, 3rem);
+    }
+    .column > :global(h1:first-child) {
+        --pinned-padding-below: min(1.25rem, var(--heading-space-below));
+        position: sticky;
+        top: 0;
+        z-index: 3;
+        margin: calc(-1 * var(--column-top)) 0 calc(var(--heading-space-below) - var(--pinned-padding-below));
+        padding: calc(var(--column-top) + 0.25rem) 0 var(--pinned-padding-below);
+    }
+    /*
+     * Followed by a Filter, all of it is padding: the Filter pins right under the heading's box, so a margin between
+     * them would make the Filter jump up by that much as it pinned.
+     */
+    .column > :global(h1:first-child:has(+ .filter)) {
+        --pinned-padding-below: var(--heading-space-below);
+    }
+    /* The Filter's own space below it, 1.5rem, split the same way. */
+    .column > :global(h1:first-child + .filter) {
+        position: sticky;
+        top: var(--heading-height, 0px);
+        z-index: 2;
+        margin-bottom: 0.5rem;
+        padding-bottom: 1rem;
+    }
+    /*
+     * What hides the content scrolling under the pinned header: the card's face repainted exactly as the window shows
+     * it, so it cannot be told apart from the card. It spans the card's full width, which clips it, so nothing shows
+     * beside a narrower column. It reaches 2px above each pinned item, overlapping the card's edge or the heading above
+     * rather than meeting it edge to edge, where sub-pixel rounding let content show through a hairline.
+     */
+    .column > :global(h1:first-child)::before,
+    .column > :global(h1:first-child + .filter)::before {
+        position: absolute;
+        inset: -2px -100vw 0;
+        z-index: -1;
+        content: '';
+        background: var(--content-card-face-fixed);
+        background-attachment: fixed;
+    }
+    /* The card's lit top edge, which the heading covers: 1px below the 2px overlap. */
+    .column > :global(h1:first-child)::before {
+        box-shadow: inset 0 3px 0 var(--card-highlight);
+    }
+    /*
+     * A soft exit: under the last pinned item, a strip of the same face fades from solid to clear, so content dissolves
+     * into the header rather than being cut off. Only once the card has scrolled; at rest it would wash over the first
+     * items.
+     */
+    .column > :global(h1:first-child:not(:has(+ .filter:not([hidden]))))::after,
+    .column > :global(h1:first-child + .filter)::after {
+        position: absolute;
+        top: 100%;
+        right: -100vw;
+        left: -100vw;
+        height: 2rem;
+        z-index: -1;
+        content: '';
+        background: var(--content-card-face-fixed);
+        background-attachment: fixed;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 200ms;
+        mask-image: linear-gradient(to bottom, black, transparent);
+    }
+    .content[data-scrolled] > .column > :global(h1:first-child)::after,
+    .content[data-scrolled] > .column > :global(h1:first-child + .filter)::after {
+        opacity: 1;
+    }
+    /*
+     * The pinned items fade in with the content reveal but never lift. A window-fixed background inside a moving
+     * element is painted as if it scrolled, and Chromium does not repaint it once the lift ends, so the header would
+     * show a misplaced face until the pointer moved. Overriding `translate` alone is not enough: Chromium still runs
+     * the reveal's lift on the compositor, so the entrance plays a fade of its own. Only the entrance: the fallback
+     * that shows items when the reveal script is late keeps its own animation.
+     */
+    .column > :global(h1:first-child[data-reveal]),
+    .column > :global(h1:first-child + .filter[data-reveal]) {
+        translate: none !important;
+    }
+    :global(:root[data-reveal-enabled]) .column > :global(h1:first-child[data-revealed='animated']),
+    :global(:root[data-reveal-enabled]) .column > :global(h1:first-child + .filter[data-revealed='animated']) {
+        animation-name: content-reveal-fade;
+    }
+
+    @media (--width-small) {
+        /*
+         * Under the Top Navigation Bar card, filling the rest of the screen. The bar already sets the content off from
+         * the top, so the column's top padding stays small.
+         */
+        .content {
+            --column-top: 1rem;
+            inset: var(--content-card-top) var(--card-gap) var(--card-gap);
+        }
+        .content::before {
+            top: var(--content-card-top);
+            left: calc(var(--card-gap) + var(--card-radius));
+        }
+    }
+
+    @media print {
+        .content {
+            position: static;
+            display: block;
+            margin-left: var(--panel-width);
+            border: 0;
+            background: none;
+            box-shadow: none;
+            overflow: visible;
+        }
+        .column > :global(h1:first-child),
+        .column > :global(h1:first-child + .filter) {
+            position: static;
+        }
+        .content::before,
+        .column > :global(h1:first-child)::before,
+        .column > :global(h1:first-child + .filter)::before,
+        .column > :global(h1:first-child)::after,
+        .column > :global(h1:first-child + .filter)::after {
+            display: none;
+        }
+    }
+    @media print and (--width-small) {
+        .content {
+            margin-left: 0;
         }
     }
 </style>

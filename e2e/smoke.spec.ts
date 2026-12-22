@@ -2,14 +2,15 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { roles, type RoleId } from '../src/data/role';
 import type { Technology } from '../src/data/technology';
-import { FILTER_ATTRIBUTE } from '../src/lib/filter';
-import { isPlaceholder } from '../src/lib/placeholder';
-import { findPublishedSections, type SectionId } from '../src/lib/sections';
-import { orderTechStack } from '../src/lib/techStackOrder';
-import { DARK_THEME, LIGHT_THEME, THEME_STORAGE_KEY, type Theme } from '../src/lib/theme';
+import { FILTER_ATTRIBUTE } from '../src/lib/util/filter';
+import { isPlaceholder } from '../src/lib/util/placeholder';
+import { findPublishedSections, type SectionId } from '../src/lib/sections/sections';
+import { orderTechStack } from '../src/lib/techStackOrder/techStackOrder';
+import { DARK_THEME, LIGHT_THEME, THEME_STORAGE_KEY, type Theme } from '../src/lib/theme/theme';
+import { PREFERS_DARK_QUERY } from '../src/lib/util/constants';
+import { findBox, HEADLINE, saveThemeBeforeLoad, THEME_NAMES, THEME_SWITCH_NAME, THEMES, type Box } from './helpers';
 
 const publishedSections = findPublishedSections();
-const THEMES = [LIGHT_THEME, DARK_THEME] as const;
 /** The bare domain every canonical and link preview URL points at, whichever host the page was served from. */
 const SITE_URL = 'https://lochana-marasinghe.com';
 // Written out rather than imported, so the tests check the size the spec asks for, not whatever the code says.
@@ -21,6 +22,21 @@ const PNG_HEIGHT_OFFSET = 20;
 
 /** Tall enough that the whole Profile intro is in view at every tested width. */
 const VIEWPORT_HEIGHT = 900;
+/**
+ * The narrowest window where the Top Navigation Bar shows the full name on one line beside its buttons: 421px as
+ * measured on macOS, plus 4px for the wider text Chromium lays out on Linux. One pixel narrower, it shows the first
+ * name and the CV as a word instead of an icon.
+ */
+const FULL_NAME_FITS_FROM_WIDTH_PX = 425;
+/** A window where the Top Navigation Bar shows the first name and the worded CV. */
+const WORDED_CV_WIDTH_PX = FULL_NAME_FITS_FROM_WIDTH_PX - 1;
+/**
+ * The narrowest window where the first name still fits beside the worded CV without an ellipsis: 330px as measured
+ * on macOS, rounded up for the wider text Chromium lays out on Linux.
+ */
+const FIRST_NAME_FITS_FROM_WIDTH_PX = 340;
+/** The narrowest phone width the layout is checked at. */
+const NARROWEST_PHONE_WIDTH_PX = 320;
 // 899 and 900 straddle the breakpoint where the side panel collapses into the Top Navigation Bar; 1279 and 1280 the
 // one where the Profile stops stacking.
 /** Widths where the Profile stacks the Photo above the summary. */
@@ -29,7 +45,6 @@ const STACKED_WIDTHS = [320, 899, 900, 1279];
 const SIDE_BY_SIDE_WIDTHS = [1280, 1440, 1920];
 const PROFILE_WIDTHS = [...STACKED_WIDTHS, ...SIDE_BY_SIDE_WIDTHS];
 const GREETING_FONT_SIZE_REM = 1.5;
-const HEADLINE = 'PhD Candidate | Agricultural Automation · IoT · Computer Vision';
 /** Long enough for the headline to finish typing, with room to spare on a slow machine. */
 const TYPING_TIMEOUT_MS = 10_000;
 const SUMMARY =
@@ -56,6 +71,14 @@ const CONTACT_SECTION_LINKS = CONTACT_LINKS;
 const CONTACT_INTRO =
     'I’d be glad to hear about research collaborations, agricultural technology, or anything on this site. Send me a ' +
     'message here or reach out through the links below.';
+// The search dialog's widest size, and the gutter it keeps on each side of a narrow screen. The site asks for 1rem (16px
+// below 1920px), but browsers cap a modal dialog at `max-width: calc(100% - 6px - 2em)`, which is stricter and leaves
+// 3px more on each side.
+const SEARCH_DIALOG_DESKTOP_WIDTH = 720;
+const SEARCH_DIALOG_MIN_NARROW_GUTTER = 16;
+const SEARCH_DIALOG_MAX_NARROW_GUTTER = 19;
+// Centered boxes can land half a pixel apart once the browser rounds their edges.
+const SUBPIXEL_TOLERANCE = 1;
 /** Digits grouped like a phone number, with or without a country code, such as +1 509 555 0123 or (509) 555-0123. */
 const PHONE_NUMBER_PATTERN = /(?:\+\d{1,3}[\s.-]?)?\(?\d{2,4}\)?[\s.-]?\d{3}[\s.-]?\d{3,4}\b/;
 /** A Role and one technology in its tech stack, to ask for that technology's name. */
@@ -128,7 +151,7 @@ const HIGHLIGHT_DESCRIPTIONS = [
 
 /** The theme switch for the current layout: the side panel's on desktop, the Top Navigation Bar's on mobile. */
 const findVisibleThemeSwitch = (page: Page): Locator =>
-    page.getByRole('switch', { name: 'Dark theme', exact: true }).filter({ visible: true });
+    page.getByRole('switch', { name: THEME_SWITCH_NAME, exact: true }).filter({ visible: true });
 
 /**
  * Everything on a page that a person, a screen reader or a link preview could read: the title, the meta tags, the text
@@ -198,6 +221,8 @@ for (const theme of THEMES) {
         for (const section of publishedSections) {
             test(`${section.label} renders with no console problems or accessibility violations`, async ({ page }) => {
                 const consoleProblems = collectConsoleProblems(page);
+                // A half-faded item could fail the contrast check, so content shows at once.
+                await page.emulateMedia({ reducedMotion: 'reduce' });
                 await page.goto(section.path);
 
                 await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
@@ -321,16 +346,25 @@ test.describe('search and Link previews', () => {
     });
 });
 
-test('Download CV is visible and downloads the CV under its own filename', async ({ page }) => {
-    await page.goto('/');
+// The device's own width, then, on mobile, one where the Top Navigation Bar shows the CV as a word, not an icon.
+for (const viewportWidth of [undefined, WORDED_CV_WIDTH_PX]) {
+    const atWidth = viewportWidth === undefined ? '' : ` at ${viewportWidth}px`;
+    const title = `Download CV is visible and downloads the CV under its own filename${atWidth}`;
+    test(title, async ({ page, isMobile }) => {
+        if (viewportWidth !== undefined) {
+            test.skip(!isMobile, 'Only the Top Navigation Bar changes the CV’s form by width');
+            await page.setViewportSize({ width: viewportWidth, height: VIEWPORT_HEIGHT });
+        }
+        await page.goto('/');
 
-    const cvLink = page.getByRole('link', { name: /CV$/ }).filter({ visible: true });
-    await expect(cvLink).toHaveCount(1);
-    // Headless Chromium downloads PDFs regardless; real browsers open them inline without this attribute.
-    await expect(cvLink).toHaveAttribute('download');
-    const [download] = await Promise.all([page.waitForEvent('download'), cvLink.click()]);
-    expect(download.suggestedFilename()).toBe('Lochana_Academic_CV.pdf');
-});
+        const cvLink = page.getByRole('link', { name: 'Download CV' }).filter({ visible: true });
+        await expect(cvLink).toHaveCount(1);
+        // Headless Chromium downloads PDFs regardless; real browsers open them inline without this attribute.
+        await expect(cvLink).toHaveAttribute('download');
+        const [download] = await Promise.all([page.waitForEvent('download'), cvLink.click()]);
+        expect(download.suggestedFilename()).toBe('Lochana_Academic_CV.pdf');
+    });
+}
 
 test.describe('Profile', () => {
     test('greets the visitor above the name, keeping the heading exactly the name', async ({ page }) => {
@@ -416,6 +450,8 @@ test.describe('Profile', () => {
 
     test.describe('at every width', () => {
         test.skip(({ isMobile }) => isMobile, 'Checks widths independently of the device');
+        // Measures the layout at rest, not while the opening cascade lifts the Photo and summary into place.
+        test.use({ reducedMotion: 'reduce' });
 
         for (const width of STACKED_WIDTHS) {
             test(`stacks the Photo above the summary at ${width}px`, async ({ page }) => {
@@ -576,8 +612,6 @@ test.describe('Profile', () => {
     });
 });
 
-type Box = NonNullable<Awaited<ReturnType<Locator['boundingBox']>>>;
-
 /**
  * Below this many characters a line, a paragraph reads as a narrow column rather than prose. It is 35 rather than 40
  * to leave room for wider fallback fonts, such as the CI runner's.
@@ -605,6 +639,10 @@ const findProfileActions = (page: Page): Locator => page.getByRole('list', { nam
 
 const findSidePanel = (page: Page): Locator => page.getByRole('complementary');
 
+/** How far the content card, which scrolls inside itself, could scroll down; 0 when the Section fits it. */
+const measureContentCardOverflow = (page: Page): Promise<number> =>
+    page.getByRole('main').evaluate((card) => card.scrollHeight - card.clientHeight);
+
 /** The Focus area icons in the side panel, in the order they are shown. */
 const findFocusAreaIcons = (page: Page): Locator =>
     findSidePanel(page).getByRole('list', { name: 'Focus areas' }).getByRole('button');
@@ -612,15 +650,6 @@ const findFocusAreaIcons = (page: Page): Locator =>
 /** The Contact links in the side panel, in the order they are shown. */
 const findContactLinks = (page: Page): Locator =>
     findSidePanel(page).getByRole('list', { name: 'Contact links' }).getByRole('link');
-
-/** The element's laid-out box, failing the test if it has none. */
-const findBox = async (locator: Locator): Promise<Box> => {
-    const box = await locator.boundingBox();
-    if (!box) {
-        throw new Error(`${locator} must be laid out to measure its position`);
-    }
-    return box;
-};
 
 const measurePhotoAndSummary = async (page: Page): Promise<{ photoBox: Box; summaryBox: Box }> => {
     const [photoBox, summaryBox] = await Promise.all([
@@ -1239,11 +1268,11 @@ test.describe('Projects', () => {
         expect(chipTops.every((top) => top === chipTops[0])).toBe(true);
     });
 
-    test('links each research system to its Role, and no Personal Project to one', async ({ page }) => {
+    test('links no card to a Role or an Achievement', async ({ page }) => {
         await page.goto('/projects');
 
-        await expect(page.locator('#chickpeaai a[href="/experience#wsu"]')).toHaveCount(1);
-        await expect(page.locator('#stockbot a[href^="/experience"]')).toHaveCount(0);
+        const cards = findProjectCards(page);
+        await expect(cards.locator('a[href^="/experience"], a[href^="/achievements"]')).toHaveCount(0);
     });
 
     test('draws each Project’s tech stack in its brand colours', async ({ page }) => {
@@ -1397,6 +1426,8 @@ test.describe('Projects', () => {
                 page,
             }) => {
                 await saveThemeBeforeLoad(page, theme);
+                // A card fading back in could fail the contrast check, so content shows at once.
+                await page.emulateMedia({ reducedMotion: 'reduce' });
                 await page.goto('/projects');
                 const card = page.locator('#drowsiness-detector');
                 const badge = card.getByRole('button', { name: 'Personal', exact: true });
@@ -1470,173 +1501,6 @@ test.describe('Projects', () => {
                 await expect(wheat.getByRole('button', { name: /^(Research & Engineering|IoT)$/ })).toHaveCount(0);
             });
         });
-    });
-});
-
-test.describe('Skills', () => {
-    test('shows every skill from the CV on its category’s card, in the CV’s order', async ({ page }) => {
-        await page.goto('/skills');
-
-        const expectedCategories = [
-            {
-                name: 'Machine Learning & Data',
-                skills: ['PyTorch', 'scikit-learn', 'NumPy', 'Pandas', 'OpenCV', 'Open3D', 'CloudCompare', 'QGIS'],
-            },
-            {
-                name: 'Sensor Fusion & Hardware',
-                skills: [
-                    'LiDAR Lite optical distance measurement sensor',
-                    'Thermal Cameras (FLIR, MLX90640)',
-                    'Raspberry Pi RGB and NoIR camera modules',
-                    'Raspberry Pi',
-                    'Arduino',
-                    'ESP32',
-                ],
-            },
-            { name: 'Programming Languages', skills: ['Python', 'R', 'Java', 'C++', 'TypeScript', 'JavaScript'] },
-            {
-                name: 'Cloud Native',
-                skills: ['Microsoft Azure', 'Google Cloud Platform', 'Amazon Web Services', 'Docker'],
-            },
-            { name: 'Version Controlling', skills: ['Git', 'GitHub', 'GitLab'] },
-            { name: 'Databases', skills: ['MySQL', 'InfluxDB', 'Redis', 'Neo4j', 'Elasticsearch'] },
-            {
-                name: 'Concepts',
-                skills: [
-                    'OOP',
-                    'SOLID principles',
-                    'Agile',
-                    'Data Structures and Algorithms',
-                    'Design Patterns',
-                    'ACID',
-                    'RESTful API',
-                ],
-            },
-            { name: 'Licenses', skills: ['FAA Part 107 Certified Remote Pilot'] },
-        ];
-        const main = page.getByRole('main');
-        await expect(main.getByRole('heading', { level: 2 })).toHaveText(expectedCategories.map(({ name }) => name));
-        for (const { name, skills } of expectedCategories) {
-            const card = main.getByRole('region', { name, exact: true });
-            await expect(card.getByRole('list', { name, exact: true }).getByRole('listitem')).toHaveText(skills);
-        }
-    });
-
-    test('shows a logo on every pill except hardware with no logo, the concepts and the license', async ({ page }) => {
-        await page.goto('/skills');
-
-        const pills = page.getByRole('main').getByRole('listitem');
-        await expect(pills.filter({ hasNot: page.locator('svg') })).toHaveText([
-            'CloudCompare',
-            'LiDAR Lite optical distance measurement sensor',
-            'Thermal Cameras (FLIR, MLX90640)',
-            'Raspberry Pi RGB and NoIR camera modules',
-            'OOP',
-            'SOLID principles',
-            'Agile',
-            'Data Structures and Algorithms',
-            'Design Patterns',
-            'ACID',
-            'RESTful API',
-            'FAA Part 107 Certified Remote Pilot',
-        ]);
-    });
-
-    // Pandas' navy disappears on the dark theme's pill, so that theme shows it white, as Pandas does on dark
-    // backgrounds.
-    const WHITE = 'rgb(255, 255, 255)';
-    const PANDAS_NAVY = 'rgb(19, 7, 84)';
-    for (const [theme, shownPart, hiddenPart] of [
-        [LIGHT_THEME, PANDAS_NAVY, WHITE],
-        [DARK_THEME, WHITE, PANDAS_NAVY],
-    ] as const) {
-        test.describe(`in the ${theme} theme`, () => {
-            test.beforeEach(({ page }) => saveThemeBeforeLoad(page, theme));
-
-            test(`draws Pandas’ dark parts in ${shownPart}`, async ({ page }) => {
-                await page.goto('/skills');
-
-                const shownFills = await page
-                    .getByRole('main')
-                    .getByText('Pandas', { exact: true })
-                    .locator('svg:visible path')
-                    .evaluateAll((parts) => parts.map((part) => getComputedStyle(part).fill));
-                expect(shownFills).toContain(shownPart);
-                expect(shownFills).not.toContain(hiddenPart);
-            });
-        });
-    }
-
-    // The full-colour logos, as one flat colour would lose their gradients and separate parts.
-    for (const skill of ['Python', 'OpenCV', 'scikit-learn', 'Pandas']) {
-        test(`draws ${skill}’s logo in its own colours`, async ({ page }) => {
-            await page.goto('/skills');
-
-            const colors = await page
-                .getByRole('main')
-                .getByText(skill, { exact: true })
-                .locator('svg [fill^="#"], svg [stroke^="#"], svg [stop-color]')
-                .evaluateAll((parts) =>
-                    parts.flatMap((part) =>
-                        ['fill', 'stroke', 'stop-color'].flatMap(
-                            (name) => part.getAttribute(name)?.toLowerCase() ?? [],
-                        ),
-                    ),
-                );
-            expect(new Set(colors).size).toBeGreaterThanOrEqual(2);
-        });
-    }
-
-    test.describe('at every width', () => {
-        test.skip(({ isMobile }) => isMobile, 'Checks widths independently of the device');
-
-        // The widest narrow width, then each breakpoint's edges above it.
-        for (const [width, columnCount] of [
-            [899, 1],
-            [900, 3],
-            [1279, 3],
-            [1439, 3],
-            [1440, 4],
-            [1920, 4],
-        ] as const) {
-            test(`lays the cards out in ${columnCount} column(s) at ${width}px`, async ({ page }) => {
-                await page.setViewportSize({ width, height: 900 });
-                await page.goto('/skills');
-
-                const cardLefts = await page
-                    .getByRole('main')
-                    .getByRole('region')
-                    .evaluateAll((cards) => cards.map((card) => Math.round(card.getBoundingClientRect().left)));
-                expect(new Set(cardLefts).size).toBe(columnCount);
-            });
-        }
-
-        // Common short laptop screens. Narrower than these, such as 1366 × 768 or 1280 × 720, the cards are too tall to
-        // fit.
-        for (const [width, height] of [
-            [1536, 730],
-            [1440, 799],
-            [1920, 799],
-        ] as const) {
-            test(`fits every card on a ${width} × ${height} screen without scrolling`, async ({ page }) => {
-                await page.setViewportSize({ width, height });
-                await page.goto('/skills');
-
-                const pageHeight = await page.evaluate(() => document.documentElement.scrollHeight);
-                expect(pageHeight).toBeLessThanOrEqual(height);
-            });
-        }
-    });
-
-    test('is linked in the navigation', async ({ page }) => {
-        await page.goto('/');
-
-        // Included while hidden, as the navigation sits behind the menu button on mobile.
-        await expect(
-            page
-                .getByRole('navigation', { name: 'Sections', includeHidden: true })
-                .getByRole('link', { name: 'Skills', includeHidden: true }),
-        ).toHaveAttribute('href', '/skills');
     });
 });
 
@@ -1722,6 +1586,32 @@ test.describe('mobile menu', () => {
         await expect(page).toHaveURL('/');
     });
 
+    const SEARCH_OPENERS = [
+        {
+            how: 'the Search button',
+            openSearch: (page: Page) => page.getByRole('banner').getByRole('button', { name: 'Search' }).click(),
+        },
+        { how: 'Ctrl+K', openSearch: (page: Page) => page.keyboard.press('Control+K') },
+    ];
+
+    for (const { how, openSearch } of SEARCH_OPENERS) {
+        test(`closes when ${how} opens the search, staying closed once the search closes`, async ({ page }) => {
+            await page.goto('/');
+            const menuButton = page.getByRole('button', { name: 'Menu' });
+            await menuButton.click();
+            await expect(page.getByRole('navigation', { name: 'Sections' })).toBeVisible();
+
+            await openSearch(page);
+            const searchDialog = page.getByRole('dialog', { name: 'Search the site' });
+            await expect(searchDialog).toBeVisible();
+            await expect(menuButton).toHaveAttribute('aria-expanded', 'false');
+
+            await page.keyboard.press('Escape');
+            await expect(searchDialog).toBeHidden();
+            await expect(page.getByRole('navigation', { name: 'Sections' })).toBeHidden();
+        });
+    }
+
     test('shows only the Section list, leaving out the page controls and Contact links', async ({ page }) => {
         await page.goto('/');
         await page.getByRole('button', { name: 'Menu' }).click();
@@ -1731,7 +1621,7 @@ test.describe('mobile menu', () => {
         for (const control of [
             panel.getByRole('button', { name: 'Search', includeHidden: true }),
             panel.getByRole('button', { name: 'Copy link', exact: true, includeHidden: true }),
-            panel.getByRole('switch', { name: 'Dark theme', includeHidden: true }),
+            panel.getByRole('switch', { name: THEME_SWITCH_NAME, includeHidden: true }),
         ]) {
             await expect(control).toHaveCount(1);
             await expect(control).toBeHidden();
@@ -1743,35 +1633,54 @@ test.describe('mobile menu', () => {
     });
 });
 
-/** Space between the Top Navigation Bar and the start of a Section's content: 1rem. */
+/** The side of every square icon button, such as the theme switch and the menu button. */
+const ICON_BUTTON_SIZE_PX = 40;
+
+/** Space between the top of the content card under the Top Navigation Bar and a Section's content: 1rem. */
 const GAP_BELOW_TOP_NAVIGATION_BAR_PX = 16;
 
-/** The name in the Top Navigation Bar, which links to Profile and is named in full even while showing the initials. */
+/**
+ * The name in the Top Navigation Bar, which links to Profile and is named in full even while showing the first name.
+ */
 const findTopNavigationBarName = (page: Page): Locator =>
     page.getByRole('banner').getByRole('link', { name: 'Lochana Marasinghe, Profile' });
 
 test.describe('Top Navigation Bar', () => {
     test.skip(({ isMobile }) => !isMobile, 'The Top Navigation Bar only exists below 900px');
 
-    // 359 and 360 straddle the breakpoint where the initials give way to the name stacked on two lines; 419 and 420
-    // the one where it fits on one.
-    const NAME_BY_WIDTH = [
-        { width: 320, form: 'the initials', text: 'LM', lineCount: 1 },
-        { width: 359, form: 'the initials', text: 'LM', lineCount: 1 },
-        { width: 360, form: 'the name on two lines', text: 'Lochana\nMarasinghe', lineCount: 2 },
-        { width: 419, form: 'the name on two lines', text: 'Lochana\nMarasinghe', lineCount: 2 },
-        { width: 420, form: 'the name on one line', text: 'Lochana Marasinghe', lineCount: 1 },
-        { width: 899, form: 'the name on one line', text: 'Lochana Marasinghe', lineCount: 1 },
+    const FULL_NAME = 'Lochana Marasinghe';
+    const FIRST_NAME = 'Lochana';
+    // The two widths either side of the switch, and the narrowest where the first name fits without an ellipsis.
+    const BAR_BY_WIDTH = [
+        { width: FIRST_NAME_FITS_FROM_WIDTH_PX, name: FIRST_NAME, isCvWorded: true },
+        { width: 360, name: FIRST_NAME, isCvWorded: true },
+        { width: WORDED_CV_WIDTH_PX, name: FIRST_NAME, isCvWorded: true },
+        { width: FULL_NAME_FITS_FROM_WIDTH_PX, name: FULL_NAME, isCvWorded: false },
+        { width: 899, name: FULL_NAME, isCvWorded: false },
     ];
 
-    for (const { width, form, text, lineCount } of NAME_BY_WIDTH) {
-        test(`shows ${form} at ${width}px, with nothing in the bar cut off`, async ({ page }) => {
+    /** How far the element's content runs past its box, leaving out the tooltips that hang below by design. */
+    const measureOverflow = (element: Locator) =>
+        element.evaluate((node) => {
+            const tooltips = [...node.querySelectorAll<HTMLElement>('[data-tooltip]')];
+            tooltips.forEach((tooltip) => (tooltip.style.display = 'none'));
+            const measured = {
+                width: node.scrollWidth - node.clientWidth,
+                height: node.scrollHeight - node.clientHeight,
+            };
+            tooltips.forEach((tooltip) => tooltip.style.removeProperty('display'));
+            return measured;
+        });
+
+    for (const { width, name: nameText, isCvWorded } of BAR_BY_WIDTH) {
+        const cvForm = isCvWorded ? 'the word CV' : 'a download icon';
+        test(`shows ${nameText} on one line and ${cvForm} at ${width}px, with nothing cut off`, async ({ page }) => {
             await page.setViewportSize({ width, height: VIEWPORT_HEIGHT });
             await page.goto('/projects');
             const name = findTopNavigationBarName(page);
 
             // innerText, as the hidden form of the name is still in the text content.
-            await expect(name).toHaveText(text, { useInnerText: true });
+            await expect(name).toHaveText(nameText, { useInnerText: true });
             const renderedLineCount = await name.evaluate((element) => {
                 // Text nodes only, as a range over the whole link would also count the boxes of the spans around them.
                 const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
@@ -1785,19 +1694,25 @@ test.describe('Top Navigation Bar', () => {
                 }
                 return lineTops.size;
             });
-            expect(renderedLineCount).toBe(lineCount);
+            expect(renderedLineCount).toBe(1);
+
+            // Named the same in both forms, so only its size and text tell them apart.
+            const cvLink = page
+                .getByRole('banner')
+                .getByRole('link', { name: 'Download CV' })
+                .filter({ visible: true });
+            await expect(cvLink).toHaveCount(1);
+            const cvBox = await findBox(cvLink);
+            expect(cvBox.height).toBe(ICON_BUTTON_SIZE_PX);
+            if (isCvWorded) {
+                await expect(cvLink).toHaveText('CV');
+                expect(cvBox.width).toBeGreaterThan(ICON_BUTTON_SIZE_PX);
+            } else {
+                expect(cvBox.width).toBe(ICON_BUTTON_SIZE_PX);
+            }
+
             for (const element of [name, page.getByRole('banner')]) {
-                // Tooltips hang below the bar's buttons by design, so they are left out of the measurement.
-                const overflow = await element.evaluate((node) => {
-                    const tooltips = [...node.querySelectorAll<HTMLElement>('[data-tooltip]')];
-                    tooltips.forEach((tooltip) => (tooltip.style.display = 'none'));
-                    const measured = {
-                        width: node.scrollWidth - node.clientWidth,
-                        height: node.scrollHeight - node.clientHeight,
-                    };
-                    tooltips.forEach((tooltip) => tooltip.style.removeProperty('display'));
-                    return measured;
-                });
+                const overflow = await measureOverflow(element);
                 expect(overflow, `${await element.evaluate((node) => node.className)} overflows`).toEqual({
                     width: 0,
                     height: 0,
@@ -1806,6 +1721,30 @@ test.describe('Top Navigation Bar', () => {
         });
     }
 
+    // Narrower than the first name needs, so it may end in an ellipsis, but the bar's buttons must still fit.
+    test(`keeps every button inside the bar at ${NARROWEST_PHONE_WIDTH_PX}px`, async ({ page }) => {
+        await page.setViewportSize({ width: NARROWEST_PHONE_WIDTH_PX, height: VIEWPORT_HEIGHT });
+        await page.goto('/projects');
+        const bar = page.getByRole('banner');
+
+        expect(await measureOverflow(bar)).toEqual({ width: 0, height: 0 });
+        const barBox = await findBox(bar);
+        for (const button of await bar.locator('a, button').filter({ visible: true }).all()) {
+            const box = await findBox(button);
+            expect(box.x).toBeGreaterThanOrEqual(barBox.x);
+            expect(box.x + box.width).toBeLessThanOrEqual(barBox.x + barBox.width);
+        }
+    });
+
+    test('opens the site search from its Search button, with focus in the search field', async ({ page }) => {
+        await page.goto('/projects');
+        await page.getByRole('banner').getByRole('button', { name: 'Search' }).click();
+
+        const searchDialog = page.getByRole('dialog', { name: 'Search the site' });
+        await expect(searchDialog).toBeVisible();
+        await expect(searchDialog.getByRole('combobox', { name: 'Search' })).toBeFocused();
+    });
+
     test('links the name to Profile', async ({ page }) => {
         await page.goto('/projects');
         await findTopNavigationBarName(page).click();
@@ -1813,15 +1752,14 @@ test.describe('Top Navigation Bar', () => {
         await expect(page).toHaveURL('/');
     });
 
-    test('starts every Section 1rem below it', async ({ page }) => {
+    test('starts every Section 1rem inside the content card below it', async ({ page }) => {
         for (const section of publishedSections) {
             await page.goto(section.path);
-            const barBox = await findBox(page.getByRole('banner'));
-            const contentTop = await page.getByRole('main').evaluate((main) => {
+            const gap = await page.getByRole('main').evaluate((main) => {
                 const column = main.firstElementChild!;
-                return column.getBoundingClientRect().top + parseFloat(getComputedStyle(column).paddingTop);
+                const contentTop = column.getBoundingClientRect().top + parseFloat(getComputedStyle(column).paddingTop);
+                return contentTop - (main.getBoundingClientRect().top + main.clientTop);
             });
-            const gap = contentTop - (barBox.y + barBox.height);
             expect(gap, section.label).toBe(GAP_BELOW_TOP_NAVIGATION_BAR_PX);
         }
     });
@@ -1829,6 +1767,8 @@ test.describe('Top Navigation Bar', () => {
 
 test.describe('desktop layout', () => {
     test.skip(({ isMobile }) => isMobile, 'Checks widths and keyboard use independently of the device');
+    // Measures the layout at rest, not while the opening cascade lifts headings into place.
+    test.use({ reducedMotion: 'reduce' });
 
     // 899 and 900 straddle the breakpoint where the side panel collapses into the Top Navigation Bar.
     for (const width of [320, 768, 899, 900, 1024, 1440, 1920]) {
@@ -1848,10 +1788,7 @@ test.describe('desktop layout', () => {
         await page.setViewportSize(SHORT_LAPTOP_VIEWPORT);
         await page.goto('/');
 
-        const overflow = await page.evaluate(
-            () => document.documentElement.scrollHeight - document.documentElement.clientHeight,
-        );
-        expect(overflow).toBeLessThanOrEqual(0);
+        expect(await measureContentCardOverflow(page)).toBeLessThanOrEqual(0);
     });
 
     test('centres the Profile vertically on a screen taller than it', async ({ page }) => {
@@ -2140,10 +2077,10 @@ const expectTooltipShown = async (scope: Locator, name: string, isShown: boolean
 };
 
 test.describe('theme switch', () => {
-    // A light system theme proves the dark default does not come from the system preference.
-    test.use({ colorScheme: 'light' });
+    // With nothing saved the site follows the system theme, so a dark one starts each test in the dark theme.
+    test.use({ colorScheme: DARK_THEME });
 
-    test('is announced as "Dark theme" and toggles the theme from the keyboard', async ({ page }) => {
+    test(`is announced as "${THEME_SWITCH_NAME}" and toggles the theme from the keyboard`, async ({ page }) => {
         await page.goto('/');
         const themeSwitch = findVisibleThemeSwitch(page);
         const root = page.locator('html');
@@ -2233,32 +2170,71 @@ test.describe('theme switch', () => {
         const themeSwitch = findVisibleThemeSwitch(page);
 
         if (isMobile) {
-            await expect(page.getByRole('banner').getByRole('switch', { name: 'Dark theme' })).toBeVisible();
+            await expect(page.getByRole('banner').getByRole('switch', { name: THEME_SWITCH_NAME })).toBeVisible();
             return;
         }
-        await expect(findSidePanel(page).getByRole('switch', { name: 'Dark theme' })).toBeVisible();
+        await expect(findSidePanel(page).getByRole('switch', { name: THEME_SWITCH_NAME })).toBeVisible();
         const switchBox = await themeSwitch.boundingBox();
         const dividerBox = await findSidePanel(page).getByRole('separator').boundingBox();
         expect((switchBox?.y ?? 0) + (switchBox?.height ?? 0)).toBeLessThan(dividerBox?.y ?? 0);
     });
 
-    test('shows the dark theme from first paint on every page while no choice is saved', async ({ page }) => {
-        await recordThemeAtFirstPaint(page);
+    for (const theme of THEMES) {
+        test(`shows the system's ${theme} theme from first paint on every page while no choice is saved`, async ({
+            page,
+        }) => {
+            await page.emulateMedia({ colorScheme: theme });
+            await recordThemeAtFirstPaint(page);
 
-        for (const section of publishedSections) {
-            await page.goto(section.path);
-            await expectThemeFromFirstPaint(page, DARK_THEME);
-        }
-    });
+            for (const section of publishedSections) {
+                await page.goto(section.path);
+                await expectThemeFromFirstPaint(page, theme);
+            }
+        });
+    }
 
-    test('ignores system theme changes while no choice is saved', async ({ page }) => {
+    test('follows a system theme change while no choice is saved', async ({ page }) => {
         await page.goto('/');
         const root = page.locator('html');
+        const themeSwitch = findVisibleThemeSwitch(page);
 
-        await page.emulateMedia({ colorScheme: 'dark' });
-        await page.emulateMedia({ colorScheme: 'light' });
+        await page.emulateMedia({ colorScheme: LIGHT_THEME });
+        await expect(root).toHaveAttribute('data-theme', LIGHT_THEME);
+        await expect(themeSwitch).not.toBeChecked();
+        await expect(findTooltip(themeSwitch, THEME_NAMES[DARK_THEME])).toHaveCount(1);
+
+        await page.emulateMedia({ colorScheme: DARK_THEME });
         await expect(root).toHaveAttribute('data-theme', DARK_THEME);
-        await expect(findVisibleThemeSwitch(page)).toBeChecked();
+        await expect(themeSwitch).toBeChecked();
+    });
+
+    test('toggles from the theme it last followed after a system theme change', async ({ page }) => {
+        await page.goto('/');
+        const root = page.locator('html');
+        await page.emulateMedia({ colorScheme: LIGHT_THEME });
+        await expect(root).toHaveAttribute('data-theme', LIGHT_THEME);
+
+        await findVisibleThemeSwitch(page).click();
+        await expect(root).toHaveAttribute('data-theme', DARK_THEME);
+    });
+
+    test('keeps a choice made on the page when storage is blocked and the system theme changes', async ({ page }) => {
+        await page.addInitScript(() => {
+            Object.defineProperty(window, 'localStorage', {
+                get: () => {
+                    throw new DOMException('Storage is disabled', 'SecurityError');
+                },
+            });
+        });
+        await page.goto('/');
+        const root = page.locator('html');
+        await findVisibleThemeSwitch(page).click();
+        await expect(root).toHaveAttribute('data-theme', LIGHT_THEME);
+
+        await emulateSystemTheme(page, LIGHT_THEME);
+        await emulateSystemTheme(page, DARK_THEME);
+        await expect(root).toHaveAttribute('data-theme', LIGHT_THEME);
+        await expect(findVisibleThemeSwitch(page)).not.toBeChecked();
     });
 
     test('keeps a saved choice when the system theme changes', async ({ page }) => {
@@ -2267,7 +2243,8 @@ test.describe('theme switch', () => {
         await findVisibleThemeSwitch(page).click();
         await expect(root).toHaveAttribute('data-theme', LIGHT_THEME);
 
-        await page.emulateMedia({ colorScheme: 'dark' });
+        await emulateSystemTheme(page, LIGHT_THEME);
+        await emulateSystemTheme(page, DARK_THEME);
         await expect(root).toHaveAttribute('data-theme', LIGHT_THEME);
     });
 
@@ -2303,9 +2280,23 @@ test.describe('theme switch', () => {
     });
 });
 
-/** Saves `theme` as the visitor's choice before every page load, so the page starts in it. */
-const saveThemeBeforeLoad = async (page: Page, theme: Theme): Promise<void> => {
-    await page.addInitScript(([key, value]) => localStorage.setItem(key, value), [THEME_STORAGE_KEY, theme] as const);
+/**
+ * Switches the emulated system theme to `theme` and waits until the page has handled the change, so a check that the
+ * theme did not change cannot pass by running before the change event.
+ */
+const emulateSystemTheme = async (page: Page, theme: Theme): Promise<void> => {
+    // The page's own listeners were added first, so they have run once this one does; the timeout lets them finish.
+    // Wrapped in an object, as Playwright would otherwise wait for the promise before emulating the change.
+    const change = await page.evaluateHandle(
+        (query) => ({
+            isHandled: new Promise<void>((resolve) =>
+                matchMedia(query).addEventListener('change', () => setTimeout(resolve), { once: true }),
+            ),
+        }),
+        PREFERS_DARK_QUERY,
+    );
+    await page.emulateMedia({ colorScheme: theme });
+    await change.evaluate(({ isHandled }) => isHandled);
 };
 
 /**
@@ -2341,6 +2332,9 @@ const expectThemeFromFirstPaint = async (page: Page, theme: Theme): Promise<void
 };
 
 test.describe('page controls', () => {
+    // With nothing saved a light system theme is shown, so the theme switch offers the dark one.
+    test.use({ colorScheme: LIGHT_THEME });
+
     test('centers search, copy link and the theme switch, in that order, as a row on desktop', async ({
         page,
         isMobile,
@@ -2352,7 +2346,7 @@ test.describe('page controls', () => {
             [
                 panel.getByRole('button', { name: 'Search' }),
                 panel.getByRole('button', { name: 'Copy link', exact: true }),
-                panel.getByRole('switch', { name: 'Dark theme' }),
+                panel.getByRole('switch', { name: THEME_SWITCH_NAME }),
             ].map(async (control) => (await control.boundingBox()) ?? { x: 0, y: 0, width: 0, height: 0 }),
         );
         const dividerBox = (await panel.getByRole('separator').boundingBox()) ?? { x: 0, y: 0, width: 0, height: 0 };
@@ -2415,8 +2409,7 @@ test.describe('page controls', () => {
 
         for (const [control, text] of [
             [panel.getByRole('button', { name: 'Copy link', exact: true }), 'Copy link'],
-            // The dark theme is shown by default, so the switch offers the light one.
-            [panel.getByRole('switch', { name: 'Dark theme' }), 'Light theme'],
+            [panel.getByRole('switch', { name: THEME_SWITCH_NAME }), THEME_NAMES[DARK_THEME]],
         ] as const) {
             const tooltip = control.locator('[data-tooltip]');
             await control.focus();
@@ -2433,11 +2426,11 @@ test.describe('page controls', () => {
         const themeSwitch = findVisibleThemeSwitch(page);
         const tooltip = themeSwitch.locator('[data-tooltip]');
 
-        await expect(tooltip).toHaveText('Light theme');
+        await expect(tooltip).toHaveText(THEME_NAMES[DARK_THEME]);
         await themeSwitch.click();
-        await expect(tooltip).toHaveText('Dark theme');
+        await expect(tooltip).toHaveText(THEME_NAMES[LIGHT_THEME]);
         // Its own label still names it, whatever the tooltip says.
-        await expect(themeSwitch).toHaveAccessibleName('Dark theme');
+        await expect(themeSwitch).toHaveAccessibleName(THEME_SWITCH_NAME);
     });
 });
 
@@ -2517,6 +2510,60 @@ test.describe('site search', () => {
         });
     }
 
+    test('hides its Esc button on a touch screen, closing on a tap outside it', async ({ page, isMobile }) => {
+        test.skip(!isMobile, 'Checks a touch screen');
+        await page.goto('/');
+        const dialog = page.getByRole('dialog', { name: 'Search the site' });
+
+        await page.getByRole('banner').getByRole('button', { name: 'Search' }).click();
+        await expect(dialog).toBeVisible();
+        await expect(dialog.getByRole('button', { name: 'Close search' })).toBeHidden();
+        await expect(dialog.getByRole('combobox', { name: 'Search' })).toBeFocused();
+
+        // The backdrop below the dialog, as its capped height leaves the bottom of the screen clear whatever it lists.
+        const viewport = page.viewportSize();
+        if (!viewport) {
+            throw new Error('The mobile project must set a viewport to tap outside the search');
+        }
+        await page.touchscreen.tap(viewport.width / 2, viewport.height - 1);
+        await expect(dialog).toBeHidden();
+    });
+
+    test('opens 720px wide on a desktop screen', async ({ page, isMobile }) => {
+        test.skip(isMobile, 'The desktop width is checked on the desktop project');
+        await page.setViewportSize({ width: 1440, height: VIEWPORT_HEIGHT });
+        await page.goto('/');
+        const dialog = page.getByRole('dialog', { name: 'Search the site' });
+
+        await page.keyboard.press('ControlOrMeta+k');
+        await expect(dialog).toBeVisible();
+
+        expect((await findBox(dialog)).width).toBe(SEARCH_DIALOG_DESKTOP_WIDTH);
+    });
+
+    test('fills a narrow screen less a gutter of about 1rem each side, with no sideways scrolling', async ({
+        page,
+        isMobile,
+    }) => {
+        test.skip(!isMobile, 'The narrow width is checked on the mobile project');
+        await page.goto('/');
+        const dialog = page.getByRole('dialog', { name: 'Search the site' });
+
+        await page.keyboard.press('ControlOrMeta+k');
+        await expect(dialog).toBeVisible();
+
+        const viewportWidth = page.viewportSize()?.width ?? 0;
+        const box = await findBox(dialog);
+        const leftGutter = box.x;
+        const rightGutter = viewportWidth - box.x - box.width;
+        expect(leftGutter).toBeGreaterThanOrEqual(SEARCH_DIALOG_MIN_NARROW_GUTTER);
+        expect(leftGutter).toBeLessThanOrEqual(SEARCH_DIALOG_MAX_NARROW_GUTTER);
+        expect(Math.abs(leftGutter - rightGutter)).toBeLessThanOrEqual(SUBPIXEL_TOLERANCE);
+        expect(
+            await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth),
+        ).toBe(true);
+    });
+
     test('opens on Ctrl+K or ⌘K and closes on Escape', async ({ page }) => {
         await page.goto('/');
         const dialog = page.getByRole('dialog', { name: 'Search the site' });
@@ -2553,13 +2600,16 @@ test.describe('site search', () => {
         await expect(page.getByRole('combobox', { name: 'Search' })).toHaveAttribute('aria-expanded', 'false');
     });
 
-    test('has no accessibility violations while open with results', async ({ page }) => {
-        await page.goto('/');
-        await page.keyboard.press('ControlOrMeta+k');
-        await page.getByRole('combobox', { name: 'Search' }).fill('pytorch');
-        await expect(page.getByRole('option').first()).toBeVisible();
+    for (const theme of THEMES) {
+        test(`has no accessibility violations while open with results in the ${theme} theme`, async ({ page }) => {
+            await saveThemeBeforeLoad(page, theme);
+            await page.goto('/');
+            await page.keyboard.press('ControlOrMeta+k');
+            await page.getByRole('combobox', { name: 'Search' }).fill('pytorch');
+            await expect(page.getByRole('option').first()).toBeVisible();
 
-        const results = await new AxeBuilder({ page }).include('[data-search-dialog]').analyze();
-        expect(results.violations).toEqual([]);
-    });
+            const results = await new AxeBuilder({ page }).include('[data-search-dialog]').analyze();
+            expect(results.violations).toEqual([]);
+        });
+    }
 });

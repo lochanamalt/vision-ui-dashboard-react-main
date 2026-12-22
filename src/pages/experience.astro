@@ -1,9 +1,10 @@
 ---
-import RoleEntry from '../components/RoleEntry.astro';
-import Timeline from '../components/Timeline.astro';
+import { REVEAL_ITEM_ATTRIBUTES } from '../lib/contentReveal/contentReveal';
+import RoleEntry from '../components/timeline/RoleEntry.astro';
+import Timeline from '../components/timeline/Timeline.astro';
 import { identity } from '../data/profile';
 import { roles } from '../data/role';
-import { orderByStartDate } from '../lib/dateRange';
+import { orderByStartDate } from '../lib/util/dateRange';
 import SiteLayout from '../layouts/SiteLayout.astro';
 ---
 
@@ -12,17 +13,10 @@ import SiteLayout from '../layouts/SiteLayout.astro';
     description={`${identity.name}’s research and industry experience: each Role, what it involved and the tech stack it used.`}
     section="experience"
 >
-    <h1>Experience</h1>
+    <h1 {...REVEAL_ITEM_ATTRIBUTES}>Experience</h1>
     <Timeline label="Roles">
         {orderByStartDate(roles).map((role) => (
             <RoleEntry role={role} />
         ))}
     </Timeline>
 </SiteLayout>
-
-<style>
-    h1 {
-        margin: 0.25rem 0 2rem;
-        font-size: clamp(2rem, 5vw, 3rem);
-    }
-</style>

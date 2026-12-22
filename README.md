@@ -38,13 +38,13 @@ Every fact on the site lives in the content module, one file per kind of content
 | `project.ts`      | Projects, their tags and links                              |
 | `achievement.ts`  | Achievements                                                |
 | `service.ts`      | Service activities                                          |
-| `skill.ts`        | Skills, under the CV's categories                           |
+| `skill.ts`        | Skills, under the CV's categories, each with its tagline    |
 | `education.ts`    | Qualifications                                              |
 | `contact.ts`      | Contact links, the Contact intro and the Contact form's key |
 | `technology.ts`   | Technologies a tech stack can name (each needs a logo)      |
 
 Edit the file, then run the checks. Everything shown must come from the Source material. When a fact is missing, use
-`placeholder('what is missing')` from `src/lib/placeholder.ts` rather than inventing one: the page marks it, and a
+`placeholder('what is missing')` from `src/lib/util/placeholder.ts` rather than inventing one: the page marks it, and a
 production build fails and lists every Placeholder until it is replaced. Every file in `src/data/` is scanned, so a new
 one needs no extra wiring.
 

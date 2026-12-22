@@ -1,4 +1,4 @@
-// The technologies a tech stack can name. A new one needs a logo in `src/presentation/techStackLogos.ts`, which the
+// The technologies a tech stack can name. A new one needs a logo in `src/presentation/icons/techStackLogos.ts`, which the
 // type checker enforces.
 
 /** A technology's name exactly as the site shows it. */

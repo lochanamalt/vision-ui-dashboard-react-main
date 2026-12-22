@@ -1,4 +1,5 @@
 ---
+import { REVEAL_ITEM_ATTRIBUTES } from '../lib/contentReveal/contentReveal';
 import ServiceEntry from '../components/ServiceEntry.astro';
 import { identity } from '../data/profile';
 import { serviceActivities } from '../data/service';
@@ -10,7 +11,7 @@ import SiteLayout from '../layouts/SiteLayout.astro';
     description={`${identity.name}’s academic service, leadership and outreach.`}
     section="service"
 >
-    <h1>Service</h1>
+    <h1 {...REVEAL_ITEM_ATTRIBUTES}>Service</h1>
     <ol aria-label="Service activities">
         {serviceActivities.map((activity) => (
             <ServiceEntry activity={activity} />
@@ -19,10 +20,6 @@ import SiteLayout from '../layouts/SiteLayout.astro';
 </SiteLayout>
 
 <style>
-    h1 {
-        margin: 0.25rem 0 2rem;
-        font-size: clamp(2rem, 5vw, 3rem);
-    }
     ol {
         margin: 0;
         padding: 0;

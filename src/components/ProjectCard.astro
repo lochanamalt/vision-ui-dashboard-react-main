@@ -4,18 +4,19 @@
 // are labels the Projects filter turns into toggles for their chips.
 import { PROJECT_KIND_LABELS, PROJECT_TAGS, type Project } from '../data/project';
 import type { Technology } from '../data/technology';
-import { isPlaceholder } from '../lib/placeholder';
-import { hasNoProjectLinks, labelProjectLinks } from '../lib/projectLinks';
-import { formatItemAttributes, formatToggleAttributes, pickItemValues } from '../lib/filter';
-import { orderTechStack } from '../lib/techStackOrder';
-import { PROJECT_LINK_LOGOS } from '../presentation/projectLinkLogos';
+import { isPlaceholder } from '../lib/util/placeholder';
+import { REVEAL_ITEM_ATTRIBUTES } from '../lib/contentReveal/contentReveal';
+import { hasNoProjectLinks, labelProjectLinks } from '../lib/projects/projectLinks';
+import { formatItemAttributes, formatToggleAttributes, pickItemValues } from '../lib/util/filter';
+import { orderTechStack } from '../lib/techStackOrder/techStackOrder';
+import { PROJECT_LINK_LOGOS } from '../presentation/icons/projectLinkLogos';
 import { formatProjectFilterValues, PROJECT_FILTER_PARAMETER } from '../presentation/sectionFilters';
-import Badge from './Badge.astro';
-import BrandLogo from './BrandLogo.astro';
-import IconTarget from './IconTarget.astro';
-import KnownFact from './KnownFact.astro';
-import PlaceholderMark from './PlaceholderMark.astro';
-import TechStackChips from './TechStackChips.astro';
+import Badge from './shared/Badge.astro';
+import BrandLogo from './shared/BrandLogo.astro';
+import IconTarget from './shared/IconTarget.astro';
+import KnownFact from './shared/KnownFact.astro';
+import PlaceholderMark from './shared/PlaceholderMark.astro';
+import TechStackChips from './shared/TechStackChips.astro';
 
 interface Props {
     project: Project;
@@ -29,7 +30,7 @@ const linksLabelId = `${id}-links`;
 const tagValues = pickItemValues(PROJECT_TAGS, tags);
 ---
 
-<li class="project" id={id} {...formatItemAttributes(formatProjectFilterValues(project))}>
+<li class="project" id={id} {...REVEAL_ITEM_ATTRIBUTES} {...formatItemAttributes(formatProjectFilterValues(project))}>
     <article aria-labelledby={headingId}>
         <header>
             <Badge
@@ -107,10 +108,6 @@ const tagValues = pickItemValues(PROJECT_TAGS, tags);
         grid-row: span 5;
         grid-template-rows: subgrid;
         row-gap: 0.75rem;
-    }
-    .project {
-        /* Linked to from other Sections, so it must not land under the Top Navigation Bar. */
-        scroll-margin-top: calc(var(--top-navigation-bar-height) + 1rem);
     }
     article {
         position: relative;

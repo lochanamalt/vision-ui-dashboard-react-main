@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { placeholder } from '../lib/placeholder';
+import { placeholder } from '../lib/util/placeholder';
 import { judgePlaceholders } from './placeholderGate';
 
 const contentWithPlaceholder = { identity: { photo: placeholder('Photo not supplied yet') } };

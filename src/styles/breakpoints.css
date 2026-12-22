@@ -3,15 +3,16 @@
  * these names; postcss-global-data makes them visible to every stylesheet and postcss-custom-media compiles them away.
  */
 
-/* Too narrow for even the stacked name, so the Top Navigation Bar shows the initials. */
-@custom-media --width-xxsmall (width < 360px);
-/* Too narrow for the Top Navigation Bar to fit the full name on one line beside its buttons, so it stacks it. */
-@custom-media --width-xsmall (width < 420px);
 /* The side panel is hidden and the Top Navigation Bar's menu takes its place. */
 @custom-media --width-small (width < 900px);
 /* The side panel shows, but the content beside it is still too narrow for columns of cards next to a picture. */
 @custom-media --width-medium (900px <= width < 1280px);
 @custom-media --width-large (width >= 1440px);
 @custom-media --width-xlarge (width >= 1920px);
-/* Too short for the side panel's full spacing, like a 1440×900 laptop screen once the browser's toolbars are drawn. */
+/* Too short for the Skills cards' full spacing, like a 1440×900 laptop screen once the browser's toolbars are drawn. */
 @custom-media --height-small (height < 800px);
+/*
+ * Too short for the side panel's full spacing. Higher than --height-small, as the side panel card is inset from the
+ * window and so 24px shorter than it.
+ */
+@custom-media --height-medium (height < 860px);

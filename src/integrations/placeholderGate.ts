@@ -1,5 +1,5 @@
 import type { AstroIntegration } from 'astro';
-import { describePlaceholders, findPlaceholders } from '../lib/placeholder';
+import { describePlaceholders, findPlaceholders } from '../lib/util/placeholder';
 
 export interface PlaceholderGateOptions {
     /**

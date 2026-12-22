@@ -1,0 +1,28 @@
+---
+import type { ProfileActionKind, ProfileAction } from '../../lib/profileActions/profileActions';
+import { CONTACT_LINK_ICONS } from '../../presentation/icons/contactLinkIcons';
+import { ARROW_SYMBOL } from '../../presentation/icons/genericSymbols';
+import type { IconShape } from '../../presentation/icons/iconShape';
+import ActionButton from '../shared/ActionButton.astro';
+
+interface Props {
+    action: ProfileAction;
+}
+
+interface ActionIcon extends IconShape {
+    /** Follows the label: an arrow points onward, while the other icons name the destination and so lead it. */
+    readonly isTrailing: boolean;
+}
+
+const PROJECTS_ICON: ActionIcon = { ...ARROW_SYMBOL, isTrailing: true };
+
+const findActionIcon = (kind: ProfileActionKind): ActionIcon =>
+    kind === 'projects' ? PROJECTS_ICON : { ...CONTACT_LINK_ICONS[kind], isTrailing: false };
+
+const { action } = Astro.props;
+const icon = findActionIcon(action.kind);
+---
+
+<ActionButton href={action.url} icon={icon} isIconTrailing={icon.isTrailing}>
+    {action.label}
+</ActionButton>

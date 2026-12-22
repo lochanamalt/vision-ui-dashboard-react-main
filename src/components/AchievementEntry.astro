@@ -1,6 +1,7 @@
 ---
 // One Achievement: its title, where it was held and the placing, with its year in a column of its own.
 import type { Achievement } from '../data/achievement';
+import { REVEAL_ITEM_ATTRIBUTES } from '../lib/contentReveal/contentReveal';
 
 interface Props {
     achievement: Achievement;
@@ -9,7 +10,7 @@ interface Props {
 const { id, title, host, result, year } = Astro.props.achievement;
 ---
 
-<li class="achievement" id={id}>
+<li class="achievement" id={id} {...REVEAL_ITEM_ATTRIBUTES}>
     <div class="details">
         <h2>{title}</h2>
         <p class="host">{host}</p>
@@ -25,8 +26,6 @@ const { id, title, host, result, year } = Astro.props.achievement;
         gap: 2rem;
         padding: 1.75rem 0;
         border-top: 1px solid var(--line);
-        /* Linked to from other Sections, so it must not land under the Top Navigation Bar. */
-        scroll-margin-top: calc(var(--top-navigation-bar-height) + 1rem);
     }
     .details {
         display: grid;

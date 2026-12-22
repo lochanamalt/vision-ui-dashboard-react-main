@@ -1,6 +1,6 @@
 import type { APIRoute } from 'astro';
-import { findPublishedSections } from '../lib/sections';
-import { buildCanonicalUrl, buildSitemap, requireSite } from '../lib/seo';
+import { findPublishedSections } from '../lib/sections/sections';
+import { buildCanonicalUrl, buildSitemap, requireSite } from '../lib/seo/seo';
 
 export const GET: APIRoute = ({ site }) => {
     const siteUrl = requireSite(site);
